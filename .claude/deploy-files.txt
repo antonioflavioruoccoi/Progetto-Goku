@@ -226,7 +226,7 @@ assets/pokemon-cardmarket-100-500/48-charizard-stormfront-103-100.webp
 assets/pokeprice/castelia-poster.webp
 assets/pokeprice/hilda-and-tepig-watching-castelia-city-pokemon-pixel-moewalls-com.mp4
 assets/pokeprice/nunito-latin.woff2
-assets/puzzle/049e0618b00d8ae089a0.webp
+assets/puzzle/73fc4e946ab251d3e4bf.webp
 assets/puzzle/22bb7fe2c2e41eb56374.webp
 assets/puzzle/249874478dcec223a8f9.webp
 assets/puzzle/2a6c4ba678b6c38f76d3.webp
@@ -379,3 +379,6 @@ surfingpikachusfondo.jpg
 timerball.png
 version.json
 wht.116.joltik.png
+flashback.css
+flashback.js
+assets/interface/newspaper.svg

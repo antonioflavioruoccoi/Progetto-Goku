@@ -36,7 +36,7 @@
   "logo-discord.png": { "nome": "Discord", "categoria": "Loghi", "zona": "il simbolo", "colore": "#5865f2" },
   "logo-airbnb.png": { "nome": "Airbnb", "categoria": "Loghi", "zona": "il simbolo", "colore": "#ff5a5f" },
   "logo-microsoft.png": { "nome": "Microsoft", "categoria": "Loghi", "zona": "il quadrato verde", "colore": "#7fba00" },
-  "logo-mastercard.png": { "nome": "Mastercard", "categoria": "Loghi", "zona": "il cerchio rosso", "colore": "#eb001b" },
+  "logo-mastercard.png": { "nome": "Mastercard", "categoria": "Loghi", "zona": "il cerchio", "colore": "#eb001b" },
   "logo-dhl.png": { "nome": "DHL", "categoria": "Loghi", "zona": "lo sfondo", "colore": "#ffcc00" },
   "logo-toyota.png": { "nome": "Toyota", "categoria": "Loghi", "zona": "le ellissi", "colore": "#eb0a1e" },
   "logo-linkedin.png": { "nome": "LinkedIn", "categoria": "Loghi", "zona": "il quadrato", "colore": "#0a66c2" },
