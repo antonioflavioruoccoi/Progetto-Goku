@@ -7,7 +7,12 @@ Quiz multiplayer online con licenza. Repo: `antonioflavioruoccoi/Progetto-Goku`.
 - Usa le skill disponibili: risparmiano token e riducono l'AI Slop.
 - Stile: molto catchy (animazioni, immagini, giochi interattivi), **mobile first** (touch, schermo verticale, vibrazione), tono da quizzer professionista, UX semplice e fluida.
 - Codice: pensa prima di scrivere e dichiara le ipotesi; il minimo codice che risolve; modifiche mirate nello stile esistente (segnala il codice morto altrui, non cancellarlo); definisci come verificare e controlla prima di dire "fatto".
-- Risparmio token (God Mode): [.claudeignore](.claudeignore) e [.serena/project.yml](.serena/project.yml). `app.js` e `app.css` sono enormi: cerca prima, poi apri solo le righe giuste.
+- Risparmio token (God Mode): [.claudeignore](.claudeignore) e [.serena/project.yml](.serena/project.yml). `app.js`, `app.css` e `server/worker-index.js` sono enormi: cerca prima, poi apri solo le righe giuste.
+  - Le modalità (ponytail, caveman, God Mode) sono già attive da sole: non servono nel messaggio.
+  - Verifica nel browser leggendo la pagina (`read_page`, `javascript_tool`); screenshot solo per giudicare la grafica, al massimo uno finale per lo schermo (telefono in verticale). Non rileggere le foto già viste.
+  - Un compito per sessione: finito e pubblicato, suggerisci di aprirne una nuova.
+  - Subagent (modello `haiku`) solo se fanno risparmiare: cercare in molti file, leggere log lunghi, documentazione. Non per una modifica piccola o un file già noto.
+  - Niente sessioni cloud sugli stessi file del computer: prima di pubblicare controlla di avere l'ultima versione (vedi memoria "Branch cloud sovrascritti").
 
 ## Dove intervenire
 - **Quiz originale Pixelcard** (giocatore singolo): [index.html](index.html), [style.css](style.css), [game.js](game.js). 6 carte Pokémon, 30 secondi, immagine che si de-pixela. Pokédex in `pokemon_pokedex_nazionale.txt`, caricato con `fetch` (serve un server HTTP). In `game.js`: `cards`, `loadGame`, `renderPixels`, `resolveName`, `finishRound`. Shift+N salta alla carta successiva.
