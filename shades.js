@@ -101,7 +101,10 @@ function hint(mine, target) {
 function renderBoard(s) {
   const board = el("shades-board");
   const picks = new Map(s.shades.picks.map((p) => [p.user_id, p]));
-  const rows = s.players.slice(0, 6);
+  // Sul telefono bastano il podio del round e la tua riga: niente classifica che esce dallo schermo
+  const mine = s.players.find((p) => p.user_id === s.me?.user_id);
+  const top = s.players.slice(0, s.can_control ? 6 : 3);
+  const rows = mine && !top.includes(mine) ? [...top, mine] : top;
   const signature = JSON.stringify(rows.map((p) => [p.user_id, p.score, p.rank, picks.get(p.user_id)?.points]));
   if (board.dataset.signature === signature) return;
   board.dataset.signature = signature;
@@ -230,7 +233,7 @@ function draggable(node, apply) {
     if (node.hasAttribute("data-disabled")) return;
     event.preventDefault();
     node.setPointerCapture(event.pointerId);
-    node.setAttribute("data-drag", "");
+    node.setAttribute("data-drag", event.pointerType || "mouse");
     at(event);
   });
   node.addEventListener("pointermove", (event) => { if (node.hasPointerCapture(event.pointerId)) at(event); });

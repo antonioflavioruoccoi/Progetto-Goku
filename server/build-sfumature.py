@@ -25,6 +25,8 @@ WORKER = os.path.join(ROOT, "server", "worker-index.js")
 DEPLOY = os.path.join(ROOT, ".claude", "deploy-files.txt")
 START, END = "// shades-data:start", "// shades-data:end"
 ROUNDS, SIDE, OUTLINE = 6, 640, (28, 26, 34)
+# Margine trasparente attorno al disegno: il contorno scuro della zona non viene mai tagliato dal bordo
+PAD = 10
 
 
 def fail(errors):
@@ -67,6 +69,9 @@ def build(file, item):
     img = Image.open(os.path.join(SOURCE, file)).convert("RGBA")
     scale = SIDE / max(img.size)
     img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+    framed = Image.new("RGBA", (img.width + 2 * PAD, img.height + 2 * PAD), (0, 0, 0, 0))
+    framed.paste(img, (PAD, PAD))
+    img = framed
     px = np.asarray(img).astype(np.float32)
     seed = np.array([int(item["colore"][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
     near = item.get("tolleranza", 24)
@@ -90,7 +95,7 @@ def build(file, item):
     base[ring] = [*OUTLINE, 255]
     mask = np.zeros(px.shape[:2] + (2,), np.uint8)
     mask[..., 1] = np.where(painted & ~ring, 255, 0)
-    code = hashlib.sha256(open(os.path.join(SOURCE, file), "rb").read() + item["colore"].encode()).hexdigest()[:20]
+    code = hashlib.sha256(open(os.path.join(SOURCE, file), "rb").read() + item["colore"].encode() + f"pad{PAD}".encode()).hexdigest()[:20]
     paths = (f"{ASSETS}/{code}.png", f"{ASSETS}/{code}-m.png")
     Image.fromarray(base.round().astype(np.uint8), "RGBA").save(os.path.join(ROOT, paths[0]), optimize=True)
     Image.fromarray(mask, "LA").save(os.path.join(ROOT, paths[1]), optimize=True)
