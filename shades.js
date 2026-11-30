@@ -92,6 +92,8 @@ function setupRound(s, host) {
 function hint(mine, target) {
   const a = hexToHsv(mine), b = hexToHsv(target);
   const hue = Math.min(Math.abs(a.h - b.h), 360 - Math.abs(a.h - b.h));
+  // Prima l'errore piu' grosso: con la tinta sbagliata (es. verde al posto del rosso) chiaro/scuro non conta
+  if (hue >= 25 && a.s >= 15 && b.s >= 15) return "Tinta sbagliata: il colore era in un altro punto della barra arcobaleno.";
   if (Math.abs(a.v - b.v) >= 8) return a.v > b.v ? "Un po' troppo chiaro: serviva più in basso nel quadrato." : "Un po' troppo scuro: serviva più in alto nel quadrato.";
   if (Math.abs(a.s - b.s) >= 8) return a.s > b.s ? "Troppo acceso: serviva più a sinistra nel quadrato." : "Troppo spento: serviva più a destra nel quadrato.";
   if (hue >= 8) return "Chiarezza giusta: ritocca la tinta sulla barra arcobaleno.";
@@ -101,7 +103,10 @@ function hint(mine, target) {
 function renderBoard(s) {
   const board = el("shades-board");
   const picks = new Map(s.shades.picks.map((p) => [p.user_id, p]));
-  const rows = s.players.slice(0, 6);
+  // Sul telefono bastano il podio del round e la tua riga: niente classifica che esce dallo schermo
+  const mine = s.players.find((p) => p.user_id === s.me?.user_id);
+  const top = s.players.slice(0, s.can_control ? 6 : 3);
+  const rows = mine && !top.includes(mine) ? [...top, mine] : top;
   const signature = JSON.stringify(rows.map((p) => [p.user_id, p.score, p.rank, picks.get(p.user_id)?.points]));
   if (board.dataset.signature === signature) return;
   board.dataset.signature = signature;
@@ -230,7 +235,7 @@ function draggable(node, apply) {
     if (node.hasAttribute("data-disabled")) return;
     event.preventDefault();
     node.setPointerCapture(event.pointerId);
-    node.setAttribute("data-drag", "");
+    node.setAttribute("data-drag", event.pointerType || "mouse");
     at(event);
   });
   node.addEventListener("pointermove", (event) => { if (node.hasPointerCapture(event.pointerId)) at(event); });
@@ -242,6 +247,8 @@ draggable(pad, (r, event) => {
   bars.s.value = Math.round(clamp01((event.clientX - r.left) / r.width) * 100);
   bars.v.value = Math.round((1 - clamp01((event.clientY - r.top) / r.height)) * 100);
 });
+// Barra orizzontale: il centro del bottone va da meta' altezza a sinistra a meta' altezza a destra
 draggable(hueStrip, (r, event) => {
-  bars.h.value = Math.min(359, Math.round(clamp01((event.clientY - r.top) / r.height) * 360));
+  const inset = r.height / 2;
+  bars.h.value = Math.min(359, Math.round(clamp01((event.clientX - r.left - inset) / (r.width - 2 * inset)) * 360));
 });
