@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fb">
+<title>Punti di vista</title>
+<link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pdv.css">
+</head>
+<body>
+<!-- Icone: Lucide (lucide.dev, licenza ISC) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" /></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
+</svg>
+
+<template id="stage-tpl">
+  <div class="obj ref"><i class="sil"></i></div>
+  <div class="obj tgt"><i class="sil"></i></div>
+  <div class="ground">
+    <p class="tag ref-tag"><b class="ref-name"></b><span class="ref-size"></span></p>
+    <p class="tag tgt-tag"><b class="tgt-name"></b><span class="tgt-q">?</span></p>
+  </div>
+  <div class="bar"><span></span></div>
+</template>
+
+<template id="timer-tpl">
+  <svg class="ico"><use href="#i-timer"/></svg><span>45</span><i class="track"><i></i></i>
+</template>
+
+<!-- SCHERMO GRANDE -->
+<main id="host" class="host" hidden>
+  <header class="h-top">
+    <h1 class="logo"><span>Punti</span> <span>di vista</span></h1>
+    <p class="chip" id="h-round"></p>
+  </header>
+
+  <section class="h-lobby" id="h-lobby">
+    <div class="card h-join">
+      <p class="lbl">Apri sul telefono</p>
+      <strong id="h-url">…</strong>
+      <p class="sub">Stessa Wi-Fi del computer</p>
+    </div>
+    <div class="card h-how">
+      <svg class="ico big"><use href="#i-ruler"/></svg>
+      <p>Ingrandisci la sagoma rosa finché, in scala, non è grande quanto quella vera accanto all'oggetto blu.</p>
+      <p class="sub">Sei paragoni, 45 secondi l'uno. Fino a 200 punti, più 50 se sbagli meno dell'1%.</p>
+    </div>
+    <div class="card h-who">
+      <p class="lbl"><svg class="ico"><use href="#i-users"/></svg><span id="h-count">0 giocatori</span></p>
+      <ul id="h-lobby-list"></ul>
+      <button class="btn" id="h-start" disabled>Inizia la partita</button>
+    </div>
+    <p class="credits" id="h-credits"></p>
+  </section>
+
+  <section class="h-game" id="h-game" hidden>
+    <div class="stage" id="h-stage"></div>
+    <aside class="h-side">
+      <div class="timer" id="h-timer"></div>
+      <div class="card verdict" id="h-verdict" hidden>
+        <p class="truth"></p>
+        <p class="note"></p>
+        <p class="best"></p>
+      </div>
+      <ol class="players" id="h-players"></ol>
+      <button class="btn" id="h-next" hidden>Prossimo paragone</button>
+      <button class="btn ghost-btn" id="h-pause" hidden></button>
+    </aside>
+    <p class="count3" id="h-count3" hidden></p>
+  </section>
+
+  <section class="h-final" id="h-final" hidden>
+    <h2><svg class="ico"><use href="#i-trophy"/></svg>Classifica finale</h2>
+    <ol class="podium" id="h-podium"></ol>
+    <ol class="rest" id="h-rest"></ol>
+    <button class="btn" id="h-again">Gioca ancora</button>
+  </section>
+</main>
+
+<!-- TELEFONO -->
+<main id="player" class="player" hidden>
+  <section class="p-join" id="p-join">
+    <h1 class="logo"><span>Punti</span> <span>di vista</span></h1>
+    <p>Indovina quanto sono grandi le cose, a occhio.</p>
+    <form id="p-join-form">
+      <input id="p-name" maxlength="16" placeholder="Il tuo nome" autocomplete="nickname" enterkeyhint="go" required>
+      <button class="btn">Entra</button>
+    </form>
+  </section>
+
+  <section class="p-game" id="p-game" hidden>
+    <header class="p-top">
+      <span id="p-me"></span>
+      <span class="chip" id="p-round"></span>
+      <span class="chip score"><svg class="ico"><use href="#i-trophy"/></svg><b id="p-score">0</b></span>
+    </header>
+    <div class="timer" id="p-timer"></div>
+    <div class="stage" id="p-stage"></div>
+    <p class="est"><span id="p-est-l">La tua stima</span><b id="p-est">…</b></p>
+    <div class="slider">
+      <button class="step" id="p-minus" aria-label="Più piccola" disabled><svg class="ico"><use href="#i-minus"/></svg></button>
+      <input type="range" class="tape" id="p-range" min="0" max="1000" value="500" aria-label="Grandezza della sagoma rosa" disabled>
+      <button class="step" id="p-plus" aria-label="Più grande" disabled><svg class="ico"><use href="#i-plus"/></svg></button>
+    </div>
+    <button class="btn send" id="p-send" disabled></button>
+    <div class="over" id="p-over" hidden></div>
+    <p class="count3" id="p-count3" hidden></p>
+    <div class="fx" id="p-fx"></div>
+  </section>
+</main>
+
+<script>
+  for (const s of document.querySelectorAll(".stage")) s.append(document.querySelector("#stage-tpl").content.cloneNode(true));
+  for (const t of document.querySelectorAll(".timer")) t.append(document.querySelector("#timer-tpl").content.cloneNode(true));
+</script>
+<script src="pdv-lib.js"></script>
+<script src="pdv.js"></script>
+</body>
+</html>

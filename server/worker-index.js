@@ -1742,6 +1742,55 @@ var FLASHBACK_WEEKDAYS = ["domenica", "luned\xEC", "marted\xEC", "mercoled\xEC",
 var flashbackDay = /* @__PURE__ */ __name((date) => `${+date.slice(8)} ${FLASHBACK_MONTHS[+date.slice(5, 7) - 1]}`, "flashbackDay");
 var flashbackFullDate = /* @__PURE__ */ __name((date) => `${FLASHBACK_WEEKDAYS[new Date(date + "T12:00:00Z").getUTCDay()]} ${flashbackDay(date)} ${date.slice(0, 4)}`, "flashbackFullDate");
 
+// worker/punti.js (manche 9 "Punti di vista"): si ingrandisce la sagoma rosa finché, in scala, è grande quanto quella vera.
+// Dati copiati da punti-di-vista/paragoni.json (server/punti-score.test.mjs controlla che coincidano). Sagome in punti-di-vista/sagome/.
+var PUNTI_SHAPES = {"giraffa": {"nome": "Giraffa", "misura": "h", "m": 5.5, "nota": "Maschio adulto, fino agli ossiconi"}, "trex": {"nome": "Tirannosauro", "misura": "w", "m": 12.3, "nota": "Sue, il T. rex più completo mai trovato"}, "elefante": {"nome": "Elefante africano", "misura": "h", "m": 3.3, "nota": "Maschio adulto di savana, alla spalla"}, "a380": {"nome": "Airbus A380", "misura": "w", "m": 72.7, "nota": "Il più grande aereo di linea, dal muso alla coda"}, "eiffel": {"nome": "Torre Eiffel", "misura": "h", "m": 330, "nota": "Antenne in cima comprese"}, "skytree": {"nome": "Tokyo Skytree", "misura": "h", "m": 634, "nota": "La torre più alta del mondo"}, "ulma": {"nome": "Duomo di Ulma", "misura": "h", "m": 161.5, "nota": "Il campanile di chiesa più alto del mondo"}, "brandeburgo": {"nome": "Porta di Brandeburgo", "misura": "h", "m": 26, "nota": "Con la quadriga in cima"}, "frauenkirche": {"nome": "Frauenkirche di Dresda", "misura": "h", "m": 91.2, "nota": "Ricostruita nel 2005, in parte con le pietre originali"}, "iss": {"nome": "Stazione spaziale", "misura": "w", "m": 109, "parola": "larghezza", "nota": "La ISS è larga quanto un campo da calcio"}, "squalo": {"nome": "Squalo bianco", "misura": "w", "m": 4.5, "nota": "Femmina adulta: le femmine sono più grandi dei maschi"}, "coccodrillo": {"nome": "Coccodrillo del Nilo", "misura": "w", "m": 4.5, "nota": "Maschio adulto, dal muso alla coda"}, "struzzo": {"nome": "Struzzo", "misura": "h", "m": 2.5, "nota": "Il più grande uccello vivente"}, "bicicletta": {"nome": "Bicicletta", "misura": "w", "m": 1.75, "nota": "Una bici da adulto, da ruota a ruota"}, "kiwi": {"nome": "Kiwi", "misura": "h", "m": 0.35, "nota": "Kiwi bruno adulto: depone uova enormi per la sua taglia"}, "gatto": {"nome": "Gatto accucciato", "misura": "w", "m": 0.5, "nota": "Un gatto di casa raggomitolato"}, "topo": {"nome": "Topolino", "misura": "w", "m": 0.17, "nota": "Topo domestico, coda compresa"}, "cammello": {"nome": "Dromedario", "misura": "h", "m": 2.2, "nota": "Adulto, fino alla testa"}, "mucca": {"nome": "Mucca frisona", "misura": "h", "m": 1.5, "nota": "Alla groppa: la razza da latte più diffusa"}, "puma": {"nome": "Puma", "misura": "w", "m": 2.2, "nota": "Maschio adulto, coda compresa"}, "orso": {"nome": "Orso grizzly", "misura": "h", "m": 2.4, "nota": "Maschio adulto in piedi sulle zampe posteriori"}};
+var PUNTI_PAIRS = [["giraffa", "trex"], ["elefante", "trex"], ["mucca", "elefante"], ["cammello", "giraffa"], ["gatto", "topo"], ["kiwi", "gatto"], ["bicicletta", "coccodrillo"], ["squalo", "coccodrillo"], ["mucca", "cammello"], ["orso", "puma"], ["trex", "a380"], ["a380", "frauenkirche"], ["frauenkirche", "eiffel"], ["eiffel", "skytree"], ["ulma", "eiffel"], ["brandeburgo", "frauenkirche"], ["iss", "a380"], ["iss", "ulma"], ["brandeburgo", "trex"], ["elefante", "brandeburgo"], ["struzzo", "kiwi"], ["giraffa", "brandeburgo"], ["orso", "squalo"], ["kiwi", "topo"]];
+var PUNTI_ROUNDS = 6;
+var PUNTI_DURATION = 45e3;
+var PUNTI_INTRO = 3e3;
+var PUNTI_MAX = 250;
+var PUNTI_SPAN = Math.log(64);
+// 200 punti se esatto, scendono in linea retta fino a 0 al 50% di errore; +50 entro l'1%
+function puntiScore(guess, truth) {
+  const delta = Math.abs(guess - truth) / truth;
+  return (delta >= 0.5 ? 0 : Math.round(200 * (1 - delta / 0.5))) + (delta <= 0.01 ? 50 : 0);
+}
+// 6 paragoni senza oggetti ripetuti; ognuno ha il suo cursore logaritmico (da 1/8 a 8 volte) con la misura vera tra il 20% e l'80%
+function drawPunti(rnd = Math.random) {
+  for (let t = 0; t < 400; t++) {
+    const used = new Set(), out = [];
+    for (const p of shuffle3(PUNTI_PAIRS.map((_, i) => i))) {
+      if (out.length === PUNTI_ROUNDS || PUNTI_PAIRS[p].some((k) => used.has(k))) continue;
+      PUNTI_PAIRS[p].forEach((k) => used.add(k));
+      const truth = PUNTI_SHAPES[PUNTI_PAIRS[p][1]].m, u = 0.2 + rnd() * 0.6, min = truth * Math.exp(-u * PUNTI_SPAN);
+      let start = 0.1 + rnd() * 0.8;
+      if (Math.abs(start - u) < 0.15) start = u < 0.5 ? u + 0.3 : u - 0.3;
+      out.push({ p, min, max: min * Math.exp(PUNTI_SPAN), start });
+    }
+    if (out.length === PUNTI_ROUNDS) return out;
+  }
+  throw new Error("Punti di vista: non ci sono abbastanza paragoni con oggetti tutti diversi");
+}
+var puntiShape = (k, withSize) => {
+  const { m, nota, ...shape } = PUNTI_SHAPES[k];
+  return { key: k, ...shape, ...withSize ? { m } : {} };
+};
+var puntiSnapshot = (r, q, revealed) => {
+  const [rk, tk] = PUNTI_PAIRS[q.p];
+  return {
+    total: PUNTI_ROUNDS,
+    max: PUNTI_MAX,
+    ref: puntiShape(rk, true),
+    tgt: puntiShape(tk, revealed),
+    range: { min: q.min, max: q.max, start: q.start },
+    ...revealed ? {
+      nota: PUNTI_SHAPES[tk].nota || "",
+      picks: Object.entries(r.answers).filter(([id, a]) => a.choice && r.players[id]).map(([id, a]) => ({ user_id: id, nickname: r.players[id].nickname, m: a.choice, points: a.points })).sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname))
+    } : {}
+  };
+};
+
 // worker/index.js
 var quizOf = /* @__PURE__ */ __name((r) => r.quiz || "pokemon", "quizOf");
 var cultureStages = [
@@ -1752,7 +1801,8 @@ var cultureStages = [
   { id: "vault", count: VAULT_ROUNDS, duration: VAULT_DURATION },
   { id: "album", count: ALBUM_ROUNDS, duration: ALBUM_DURATION },
   { id: "shades", count: SHADES_ROUNDS, duration: SHADES_DURATION },
-  { id: "flashback", count: FLASHBACK_ROUNDS, duration: FLASHBACK_DURATION }
+  { id: "flashback", count: FLASHBACK_ROUNDS, duration: FLASHBACK_DURATION },
+  { id: "punti", count: PUNTI_ROUNDS, duration: PUNTI_DURATION }
 ];
 // Stanze create prima dell'inversione delle manche 3 e 5 (26/11/2026): finiscono la partita nel vecchio ordine
 var legacyCultureStages = [0, 1, 4, 3, 2, 5].map((i) => cultureStages[i]);
@@ -1766,6 +1816,7 @@ var puzzleItem = /* @__PURE__ */ __name((r) => PUZZLE_IMAGES[r.puzzleOrder[r.rou
 var isAlbum = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "album", "isAlbum");
 var isShades = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "shades", "isShades");
 var isFlashback = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "flashback", "isFlashback");
+var isPunti = (r) => cultureStage(r)?.id === "punti";
 var isTimeline = /* @__PURE__ */ __name((r) => isChronology(r) || isMeadow(r), "isTimeline");
 var MEADOW_INTRO = 3e3;
 var MEADOW_REVEAL = 15e3;
@@ -2005,7 +2056,7 @@ var Goku = class {
     return s && r && (s.role === "admin" || s.id === r.host_id || r.players[s.id]);
   }
   publicRoom(r) {
-    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, albumOrder, shadesOrder, flashbackOrder, vaultResult, polling, settled, culture_order, ...publicData } = r;
+    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, albumOrder, shadesOrder, flashbackOrder, puntiOrder, vaultResult, polling, settled, culture_order, ...publicData } = r;
     publicData.quiz ||= "pokemon";
     publicData.manche ||= publicData.quiz === "culture" ? 1 : "cards";
     if (publicData.quiz === "culture") {
@@ -2045,7 +2096,7 @@ var Goku = class {
     delete r.chronology_view;
     if (isChronology(r)) r.chronology_points = CHRONOLOGY_POINTS;
     if (isVault(r)) delete r.vaultResult;
-    r.starts_at = now + (isVault(r) ? vaultIntro(r.round) : isChronology(r) ? CHRONOLOGY_INTRO : isMeadow(r) ? MEADOW_INTRO : isPuzzle(r) ? PUZZLE_INTRO : isAlbum(r) ? ALBUM_INTRO : isShades(r) ? SHADES_INTRO : isFlashback(r) ? r.round === 1 ? FLASHBACK_INTRO_FIRST : FLASHBACK_INTRO : r.manche === "price" ? 0 : 2e3);
+    r.starts_at = now + (isVault(r) ? vaultIntro(r.round) : isChronology(r) ? CHRONOLOGY_INTRO : isMeadow(r) ? MEADOW_INTRO : isPuzzle(r) ? PUZZLE_INTRO : isAlbum(r) ? ALBUM_INTRO : isShades(r) ? SHADES_INTRO : isFlashback(r) ? r.round === 1 ? FLASHBACK_INTRO_FIRST : FLASHBACK_INTRO : isPunti(r) ? PUNTI_INTRO : r.manche === "price" ? 0 : 2e3);
     r.remaining_ms = roundDuration(r);
     r.deadline = r.starts_at + r.remaining_ms;
     r.answers = {};
@@ -2067,13 +2118,13 @@ var Goku = class {
   settle(r, force = false, now = Date.now()) {
     let changed = false;
     const complete = /* @__PURE__ */ __name(() => {
-      const ids = isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
+      const ids = isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
       return ids.length > 0 && ids.every((id) => r.answers[id]?.done);
     }, "complete");
     const allAnswered = r.phase === "question" && now >= r.starts_at && now < r.deadline && complete();
     if (r.phase === "question" && (r.deadline <= now || allAnswered)) {
       if (quizOf(r) === "culture") {
-        if (isChronology(r) || isAlbum(r) || isShades(r) || isFlashback(r)) {
+        if (isChronology(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r)) {
           if (isChronology(r)) r.chronology_view = "solution";
           r.remaining_ms = 0;
           r.deadline = null;
@@ -2162,6 +2213,7 @@ var Goku = class {
     if (isAlbum(r)) return ALBUM_VIPS[r.albumOrder[r.round - 1]];
     if (isShades(r)) return SHADES_ITEMS[r.shadesOrder[r.round - 1]];
     if (isFlashback(r)) return FLASHBACK_NEWS[r.flashbackOrder[r.round - 1]];
+    if (isPunti(r)) return r.puntiOrder[r.round - 1];
     if (quizOf(r) === "culture") return r.population_pairs ? populationsFor(r).pairs[r.round - 1] : populationsFor(r).pairs[r.order[r.round - 1]];
     return r.manche === "clues" ? quiz_default.clues[r.clueOrder[r.round - 7]] : quiz_default.cards[r.order[r.round - 1]];
   }
@@ -2215,6 +2267,7 @@ var Goku = class {
     const album = isAlbum(r) && question;
     const shades = isShades(r) && question;
     const flashback = isFlashback(r) && question;
+    const punti = isPunti(r) && question;
     const participants = (chronology || meadow) && (/* @__PURE__ */ new Set([
       ...this.chronologyParticipants(r, connected),
       ...Object.keys(r.answers).filter((id) => r.answers[id].done)
@@ -2225,7 +2278,8 @@ var Goku = class {
       room: this.publicRoom(r),
       server_now: Date.now(),
       remaining_ms: remaining,
-      ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle || album || shades || flashback ? { duration_ms: roundDuration(r) } : {},
+      ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle || album || shades || flashback || punti ? { duration_ms: roundDuration(r) } : {},
+      ...punti ? { punti: puntiSnapshot(r, punti, cultureRevealed) } : {},
       ...chronology ? {
         chronology: {
           category: chronology.category,
@@ -2331,7 +2385,7 @@ var Goku = class {
         attempts: r.answers[s.id]?.attempts || 0,
         done: r.answers[s.id]?.done || false,
         result: r.answers[s.id]?.result,
-        points: !(chronology || meadow || shades || flashback) || cultureRevealed ? r.answers[s.id]?.points || 0 : 0,
+        points: !(chronology || meadow || shades || flashback || punti) || cultureRevealed ? r.answers[s.id]?.points || 0 : 0,
         ...price ? {
           choice: r.answers[s.id]?.choice || null,
           streak: r.players[s.id].streak || 0,
@@ -2341,7 +2395,7 @@ var Goku = class {
         ...puzzle ? { first: !!r.answers[s.id]?.first } : {},
         ...album ? { bonus: !!r.answers[s.id]?.bonus } : {},
         ...shades ? { choice: r.answers[s.id]?.choice || null, accuracy: cultureRevealed ? r.answers[s.id]?.accuracy ?? null : null } : {},
-        ...flashback ? { choice: r.answers[s.id]?.choice || null } : {}
+        ...flashback || punti ? { choice: r.answers[s.id]?.choice || null } : {}
       } : null,
       can_control: this.control(s, r),
       received: Object.values(r.answers).filter((a) => a.done).length,
@@ -2574,7 +2628,7 @@ var Goku = class {
         players: {},
         answers: {},
         name_filter: p.name_filter !== false,
-        ...selectedQuiz === "culture" ? { culture_order: 2, population_year: populationYear, population_pairs: drawPopulationPairs(), chronologyOrder: drawChronology(), vaultOrder: drawVault(), meadowOrder: drawMeadow(), puzzleOrder: drawPuzzle(), albumOrder: drawAlbum(), shadesOrder: drawShades(), flashbackOrder: drawFlashback() } : {},
+        ...selectedQuiz === "culture" ? { culture_order: 2, population_year: populationYear, population_pairs: drawPopulationPairs(), chronologyOrder: drawChronology(), vaultOrder: drawVault(), meadowOrder: drawMeadow(), puzzleOrder: drawPuzzle(), albumOrder: drawAlbum(), shadesOrder: drawShades(), flashbackOrder: drawFlashback(), puntiOrder: drawPunti() } : {},
         ...selectedQuiz === "pokemon" ? { order, priceOrder: selectPriceCards(quiz_default.priceCards) } : {}
       };
       this.put("room", r2.id, r2);
@@ -2620,7 +2674,7 @@ var Goku = class {
     }
     if (action === "answer") {
       if (!r.players[s.id]) fail("Solo giocatori");
-      if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
+      if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
       const answer = r.answers[s.id] || {
         attempts: 0,
         done: false,
@@ -2653,6 +2707,22 @@ var Goku = class {
       if (answer.requests[p.request_id]) return answer.requests[p.request_id];
       if (r.phase !== "question" || now < r.starts_at || now >= r.deadline)
         fail("Risposte chiuse o timer in pausa");
+      if (isPunti(r)) {
+        const q = this.question(r);
+        // Annulla: la risposta torna modificabile, ma resta valida se il tempo scade prima di un nuovo invio
+        if (p.undo === true) r.answers[s.id] = { ...answer, done: false, requests: { ...answer.requests, [p.request_id]: { done: false } } };
+        else {
+          if (typeof p.answer !== "number" || !(p.answer >= q.min * 0.999 && p.answer <= q.max * 1.001)) fail("Misura non valida");
+          const points = puntiScore(p.answer, PUNTI_SHAPES[PUNTI_PAIRS[q.p][1]].m);
+          r.answers[s.id] = { ...answer, done: true, choice: p.answer, points, requests: { ...answer.requests, [p.request_id]: { done: true } } };
+        }
+        this.recordPoll(r, s.id, now);
+        r.revision++;
+        this.settle(r);
+        this.put("room", r.id, r);
+        this.changed.add(r.id);
+        return { done: r.answers[s.id].done };
+      }
       if (answer.done) fail("Hai gi\xE0 completato questa domanda");
       if (r.manche === "price") {
         if (!["higher", "lower"].includes(p.answer)) fail("Scegli HIGHER o LOWER");
@@ -2913,7 +2983,7 @@ var Goku = class {
   async handleDisconnect(room) {
     await this.ctx.blockConcurrencyWhile(async () => {
       const r = this.get("room", room);
-      const changed = r && (isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r)) && this.settle(r);
+      const changed = r && (isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r)) && this.settle(r);
       await this.broadcast(room);
       if (changed) await this.schedule();
     });
@@ -2926,6 +2996,10 @@ export {
   inappropriateName,
   shadesScore,
   flashbackScore,
+  puntiScore,
+  drawPunti,
+  PUNTI_SHAPES,
+  PUNTI_PAIRS,
   flashbackNews,
   drawFlashback,
   index_default as default
