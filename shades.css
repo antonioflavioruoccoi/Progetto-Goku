@@ -111,19 +111,22 @@
 #shades-mine i { border-radius: 14px 0 0 14px; background: var(--mine); }
 #shades-answer i { border-radius: 0 14px 14px 0; background: var(--answer); }
 .host #shades-answer i, #shades-mine[data-empty] + #shades-answer i { border-radius: 14px; }
-.host #shades-swatches { width: auto; }
+.host #shades-swatches { width: auto; margin-bottom: clamp(4px, 1svh, 12px); }
 .host #shades-answer { display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; background: var(--cg-panel); font-size: clamp(.95rem, 1.3vw, 1.15rem); }
 .host #shades-answer i { width: clamp(30px, 4svh, 40px); height: auto; aspect-ratio: 1; border-radius: 50%; }
 #shades-mine[data-empty] { display: none; }
 #shades-answer b { color: var(--cg-ink); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 
-/* Strumenti di pittura (solo telefono): quadrato chiaro/scuro, barra arcobaleno, consegna */
+/* Strumenti di pittura (solo telefono): quadrato chiaro/scuro a tutta larghezza, sotto la barra arcobaleno
+   orizzontale (piu' lunga = tinta piu' precisa col pollice), poi Consegna */
 #shades-tools { grid-area: tools; display: grid; gap: clamp(10px, 1.6svh, 14px); }
 .host #shades-tools, #shades-stage[data-phase="reveal"] #shades-tools { display: none; }
-#shades-mixer { display: grid; grid-template-columns: minmax(0, 1fr) clamp(40px, 11vw, 52px); gap: clamp(10px, 3vw, 14px); height: var(--mixer); }
+#shades-mixer { --hue-h: clamp(30px, 4.4svh, 40px); display: grid; grid-template-rows: minmax(0, 1fr) var(--hue-h); gap: clamp(10px, 1.6svh, 14px); height: var(--mixer); }
 #shades-pad, #shades-hue { position: relative; border-radius: 14px; touch-action: none; -webkit-user-select: none; user-select: none; box-shadow: inset 0 0 0 1px #ffffff1f, 0 10px 24px -14px #000; transition: opacity .25s, filter .25s; }
 #shades-pad { cursor: crosshair; background: linear-gradient(to top, #000, #0000), linear-gradient(to right, #fff, var(--pick-hue)); }
-#shades-hue { cursor: ns-resize; background: linear-gradient(#f00, #ff0 16.67%, #0f0 33.33%, #0ff 50%, #00f 66.67%, #f0f 83.33%, #f00); }
+#shades-hue { cursor: ew-resize; border-radius: 999px; background: linear-gradient(90deg, #f00, #ff0 16.67%, #0f0 33.33%, #0ff 50%, #00f 66.67%, #f0f 83.33%, #f00); }
+/* Area di presa piu' alta della barra: il pollice la prende anche un po' sopra o sotto */
+#shades-hue::before { content: ""; position: absolute; inset: -8px 0; }
 #shades-pad-thumb, #shades-hue-thumb {
   position: absolute; pointer-events: none; box-sizing: border-box;
   border: 3px solid #fff; box-shadow: 0 0 0 1px #0007, 0 3px 10px #0009;
@@ -137,12 +140,13 @@
 /* Col dito il cursore si alza sopra il polpastrello e si ingrandisce, come una lente: il colore resta visibile */
 #shades-pad[data-drag="touch"] > i { width: 56px; height: 56px; transform: translate(-50%, calc(-50% - 46px)); border-width: 4px; }
 #shades-pad[data-drag="mouse"] > i, #shades-pad[data-drag="pen"] > i { transform: translate(-50%, -50%) scale(1.25); }
-/* Cursore della tinta: una tacca a capsula che resta sempre dentro la striscia */
+/* Cursore della tinta: un bottone rotondo col colore puro, sempre dentro la barra */
 #shades-hue-thumb {
-  left: 4px; right: 4px; height: 16px; border-radius: 8px; background: var(--pick-hue);
-  top: calc(8px + var(--pick-h) * (100% - 16px)); transform: translateY(-50%);
+  top: 50%; width: calc(var(--hue-h) + 6px); aspect-ratio: 1; border-radius: 50%; background: var(--pick-hue);
+  left: calc(var(--hue-h) / 2 + var(--pick-h) * (100% - var(--hue-h))); transform: translate(-50%, -50%);
 }
-#shades-hue[data-drag] > i { transform: translateY(-50%) scaleY(1.35); }
+#shades-hue[data-drag] > i { transform: translate(-50%, -50%) scale(1.2); }
+#shades-hue[data-drag="touch"] > i { transform: translate(-50%, calc(-50% - 40px)) scale(1.3); }
 /* Prima del via e dopo lo scadere: strumenti spenti, in grigio, senza colori fangosi */
 :is(#shades-pad, #shades-hue)[data-disabled] { cursor: default; opacity: .4; filter: grayscale(1); }
 #shades-tools:has(:is(#shades-s, #shades-v):focus-visible) #shades-pad,
@@ -168,7 +172,7 @@
   animation: shades-rise .4s var(--shades-ease);
 }
 #shades-done i {
-  flex: none; width: 64px; aspect-ratio: 1; border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
+  flex: none; width: clamp(64px, 12svh, 96px); aspect-ratio: 1; border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
   background: var(--pick); box-shadow: inset 0 -5px 0 #0003, 0 0 0 3px #ffffff1f;
 }
 #shades-done small { display: block; margin-top: 4px; color: var(--cg-muted); font: 700 .9rem/1.3 var(--cg-text); }
@@ -225,7 +229,7 @@
     column-gap: clamp(24px, 4vw, 64px);
   }
   .player #shades-stage[data-phase="reveal"] { grid-template: "hud hud" auto "easel side" minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 420px); }
-  .player #shades-tools { align-content: center; --mixer: min(52svh, 340px); }
+  .player #shades-tools { align-content: center; --mixer: min(58svh, 400px); }
   .player #shades-stage[data-phase="reveal"] #shades-side { align-content: center; }
 }
 
