@@ -1,6 +1,6 @@
 /* Manche 9 "Punti di vista": cielo chiaro con le due sagome sulla stessa scala. Logica in punti.js, disegno in punti-di-vista/pdv-lib.js. */
 #punti-stage {
-  --ref: #3d5afe; --tgt: #ff4f6d; --sun: #ffc928; --ok: #12a26a; --ink: #1b1a33; --line: #e1e6f0; --muted: #6b6f86;
+  --ref: #3d5afe; --tgt: #ff4f6d; --sun: #ffc928; --ok: #12a26a; --ink: #1b1a33; --muted: #6b6f86;
   --gh: 46px;
   grid-area: stage;
   position: relative;

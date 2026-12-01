@@ -1012,18 +1012,6 @@ body.pokeprice {
   font-weight: 750;
   animation: chronology-enter .26s var(--motion);
 }
-#chronology-solution {
-  grid-area: solution;
-  padding: 7px 10px;
-  border-left: 3px solid var(--yellow);
-  border-radius: 0 8px 8px 0;
-  background: #214f6a;
-}
-#chronology-solution h3 { margin: 0 0 4px; font-size: .875rem; color: var(--yellow); }
-#chronology-solution ol { display: grid; gap: 3px; margin: 0; padding-left: 1.25rem; font-size: .875rem; }
-#chronology-solution li { padding-left: 3px; }
-#chronology-solution li span { display: inline-block; width: calc(100% - 3.35rem); vertical-align: top; overflow-wrap: anywhere; }
-#chronology-solution li strong { float: right; font-variant-numeric: tabular-nums; }
 .chronology-leaderboard {
   grid-area: board;
   display: grid;
@@ -1315,7 +1303,6 @@ body.pokeprice {
 /* Per un pelo */
 :is(.vault-quiz, .vault-finished) {
   --vault-night:#101629;
-  --vault-panel:#293451;
   --vault-ink:#f1f5ff;
   --vault-muted:#bac8e1;
   --vault-gold:#e8cb77;
