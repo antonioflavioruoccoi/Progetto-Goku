@@ -2,7 +2,7 @@
 #shades-stage {
   --paper: #f3f2ee;
   --paper-ink: #23202b;
-  --mixer: clamp(128px, 24svh, 250px);
+  --mixer: clamp(140px, 27svh, 260px);
   --pick: #888;
   --pick-hue: #f00;
   --pick-s: .5;
@@ -234,6 +234,15 @@
 }
 
 /* Schermi bassi (telefono in orizzontale, portatili piccoli): tutto un po' piu' compatto */
+/* Telefoni bassi (iPhone SE e simili), soluzione: classifica piu' compatta e niente consiglio,
+   cosi' il disegno colorato resta grande e leggibile */
+@media (max-height: 700px) and (orientation: portrait) {
+  .player #shades-stage[data-phase="reveal"] #shades-hint { display: none; }
+  .player #shades-board li { padding: 5px 12px; }
+  .player #shades-board { gap: 4px; }
+  .player .shades-swatch i { height: 30px; }
+}
+
 @media (max-height: 640px) {
   #shades-stage { gap: 8px; }
   #shades-phase { margin-top: 2px; }
@@ -241,6 +250,41 @@
   #shades-result { font-size: 1.05rem; }
   #shades-hint { font-size: .85rem; }
 }
+
+/* Telefono in orizzontale: il disegno a sinistra e la tavolozza a destra, mai uno sopra l'altro */
+@media (orientation: landscape) and (max-height: 560px) {
+  .player #shades-stage {
+    grid-template: "hud hud" auto "easel tools" minmax(0, 1fr) "side side" auto / minmax(0, 1fr) minmax(240px, 46%);
+    column-gap: 16px;
+  }
+  .player #shades-stage[data-phase="reveal"] { grid-template: "hud hud" auto "easel side" minmax(0, 1fr) / minmax(0, 1fr) minmax(240px, 46%); }
+  .player #shades-easel { grid-template-rows: auto minmax(60px, 1fr); }
+  .player #shades-tools { grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+  .player #shades-mixer { height: auto; min-height: 0; }
+  .player #shades-stage[data-done][data-phase="question"] #shades-done { min-height: 0; height: 100%; }
+  .player #shades-stage[data-phase="reveal"] #shades-side { align-content: center; overflow-y: auto; }
+  .player #shades-clock { width: 52px; font-size: 20px; }
+  .player #shades-title { font-size: 1.5rem; }
+  .player #shades-phase { margin-top: 2px; font-size: .85rem; }
+  /* Soluzione: esito accanto al disegno, il consiglio lascia il posto (lo spazio in altezza non basta) */
+  .player #shades-stage[data-phase="reveal"] #shades-hint { display: none; }
+  .player .shades-swatch i { height: 30px; }
+  .player .shades-swatch { font-size: .8rem; gap: 2px; }
+  .player #shades-result { font-size: 1rem; }
+}
+
+/* Maxischermo: i testi crescono con lo schermo, per essere letti dal fondo della sala */
+.host #shades-title { font-size: clamp(1.6rem, 2.7vw, 3.8rem); }
+.host #shades-phase { font-size: clamp(.95rem, 1.25vw, 1.7rem); }
+.host #shades-category { font-size: clamp(.8rem, .95vw, 1.3rem); padding: .25em .8em; }
+.host #shades-prompt strong { font-size: clamp(1.2rem, 1.9vw, 2.7rem); }
+.host #shades-prompt span { font-size: clamp(1rem, 1.25vw, 1.75rem); }
+.host #shades-stage:not([data-phase="reveal"]) #shades-count { font-size: clamp(1rem, 1.5vw, 2rem); }
+.host #shades-stage:not([data-phase="reveal"]) #shades-count b { font-size: clamp(3rem, 6.5vw, 8rem); }
+.host #shades-stage[data-phase="reveal"] #shades-count { font-size: clamp(.95rem, 1.1vw, 1.5rem); }
+.host #shades-board li { font-size: clamp(.95rem, 1.2vw, 1.7rem); padding: .6em .9em; }
+.host .shades-dab { width: clamp(30px, 2.2vw, 46px); }
+.host #shades-answer { font-size: clamp(.95rem, 1.2vw, 1.6rem); }
 
 @media (prefers-reduced-motion: reduce) {
   #shades-stage[data-urgent] #shades-clock { animation: none; }

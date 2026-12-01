@@ -120,7 +120,8 @@ function renderBoard(s) {
     if (pick) dab.style.background = pick.color;
     else dab.dataset.empty = "";
     const name = document.createElement("span");
-    name.textContent = `${p.rank}. ${p.nickname}`;
+    // Spazio unito: la posizione non resta mai da sola su una riga sopra il nome
+    name.textContent = `${p.rank}.\u00a0${p.nickname}`;
     const round = document.createElement("small");
     round.textContent = pick ? `${pick.accuracy}% · +${pick.points}` : "nessun colore";
     const total = document.createElement("strong");
