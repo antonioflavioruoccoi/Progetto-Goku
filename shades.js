@@ -3,10 +3,11 @@
 const el = (id) => document.getElementById(id);
 const stage = el("shades-stage");
 const bars = { h: el("shades-h"), s: el("shades-s"), v: el("shades-v") };
-// Quadrato colore: in orizzontale la saturazione, in verticale la luminosita' (pilota le barre s e v nascoste).
-// Accanto, la striscia verticale delle tinte (pilota la barra h nascosta). Le barre restano per la tastiera.
-const pad = el("shades-pad");
-const hueStrip = el("shades-hue");
+// Tre cursori (Tinta, Intensita', Luce) da trascinare col dito o col mouse: ognuno pilota la sua barra
+// nascosta (che resta per la tastiera e i lettori di schermo). Ogni striscia mostra il colore che otterresti.
+const mixer = el("shades-mixer");
+const tracks = [...mixer.querySelectorAll(".shades-track")];
+const NAMES = { h: "Tinta", s: "Intensità", v: "Luce" };
 const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
 // Colori dei tubetti: titolo multicolore e "macchie" della tavolozza
@@ -55,9 +56,9 @@ function paintBars() {
   stage.style.setProperty("--pick-s", c.s / 100);
   stage.style.setProperty("--pick-v", c.v / 100);
   stage.style.setProperty("--pick-h", c.h / 360);
-  setText(el("shades-h-value"), `${c.h}°`);
-  setText(el("shades-s-value"), `${c.s}%`);
-  setText(el("shades-v-value"), `${c.v}%`);
+  bars.h.setAttribute("aria-valuetext", `${NAMES.h} ${c.h}°`);
+  bars.s.setAttribute("aria-valuetext", `${NAMES.s} ${c.s}%`);
+  bars.v.setAttribute("aria-valuetext", `${NAMES.v} ${c.v}%`);
 }
 
 function setupRound(s, host) {
@@ -93,10 +94,10 @@ function hint(mine, target) {
   const a = hexToHsv(mine), b = hexToHsv(target);
   const hue = Math.min(Math.abs(a.h - b.h), 360 - Math.abs(a.h - b.h));
   // Prima l'errore piu' grosso: con la tinta sbagliata (es. verde al posto del rosso) chiaro/scuro non conta
-  if (hue >= 25 && a.s >= 15 && b.s >= 15) return "Tinta sbagliata: il colore era in un altro punto della barra arcobaleno.";
-  if (Math.abs(a.v - b.v) >= 8) return a.v > b.v ? "Un po' troppo chiaro: serviva più in basso nel quadrato." : "Un po' troppo scuro: serviva più in alto nel quadrato.";
-  if (Math.abs(a.s - b.s) >= 8) return a.s > b.s ? "Troppo acceso: serviva più a sinistra nel quadrato." : "Troppo spento: serviva più a destra nel quadrato.";
-  if (hue >= 8) return "Chiarezza giusta: ritocca la tinta sulla barra arcobaleno.";
+  if (hue >= 25 && a.s >= 15 && b.s >= 15) return "Tinta sbagliata: il colore era in un altro punto della striscia Tinta.";
+  if (Math.abs(a.v - b.v) >= 8) return a.v > b.v ? "Un po' troppo chiaro: serviva meno Luce." : "Un po' troppo scuro: serviva più Luce.";
+  if (Math.abs(a.s - b.s) >= 8) return a.s > b.s ? "Troppo acceso: serviva meno Intensità." : "Troppo spento: serviva più Intensità.";
+  if (hue >= 8) return "Luce e Intensità giuste: ritocca appena la Tinta.";
   return "Occhio da pittore!";
 }
 
@@ -120,7 +121,8 @@ function renderBoard(s) {
     if (pick) dab.style.background = pick.color;
     else dab.dataset.empty = "";
     const name = document.createElement("span");
-    name.textContent = `${p.rank}. ${p.nickname}`;
+    // Spazio unito: la posizione non resta mai da sola su una riga sopra il nome
+    name.textContent = `${p.rank}.\u00a0${p.nickname}`;
     const round = document.createElement("small");
     round.textContent = pick ? `${pick.accuracy}% · +${pick.points}` : "nessun colore";
     const total = document.createElement("strong");
@@ -178,16 +180,14 @@ window.goShadesTick = (s, remaining, untilStart) => {
   setText(el("shades-seconds"), String(seconds).padStart(2, "0"));
   stage.toggleAttribute("data-urgent", !intro && !revealed && seconds <= 10 && s.room.phase === "question");
   el("shades-progress").firstElementChild.style.transform = `scaleX(${revealed ? 0 : Math.min(1, remaining / s.duration_ms)})`;
-  const last = s.room.round === x.total;
   setText(el("shades-phase"), s.room.phase === "paused" ? "In pausa"
-    : revealed ? (!s.can_control ? "Ecco il colore giusto" : last ? "Ecco il colore giusto. Poi il podio." : "Ecco il colore giusto. Premi Avanti.")
+    : revealed ? "Ecco il colore giusto"
     : intro ? "Prepara i pennelli…"
     : s.me?.done ? "In attesa degli altri giocatori"
     : s.can_control ? "Ricreate il colore sul telefono" : "Ricrea il colore originale");
   const canPaint = !intro && s.room.phase === "question" && remaining > 0 && !!s.me && !s.me.done && !s.can_control;
   for (const bar of Object.values(bars)) bar.disabled = !canPaint || sending;
-  pad.toggleAttribute("data-disabled", !canPaint || sending);
-  hueStrip.toggleAttribute("data-disabled", !canPaint || sending);
+  mixer.toggleAttribute("data-disabled", !canPaint || sending);
   el("shades-send").disabled = !canPaint || sending;
   // Se il tempo sta per finire e hai gia' mosso le barre, il colore parte da solo (margine per reti lente)
   if (canPaint && touched && remaining < 2500 && autoSent !== roundKey) {
@@ -223,32 +223,26 @@ async function send() {
 }
 el("shades-send").addEventListener("click", send);
 
-// Trascinamento nel quadrato e sulla striscia (mouse e touch): il dito resta "agganciato" anche se esce dal bordo
+// Trascinamento sulle strisce (mouse e touch): il dito resta "agganciato" anche se esce dal bordo.
+// Il centro del cursore va da meta' altezza a sinistra a meta' altezza a destra, sempre dentro la striscia.
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
-function draggable(node, apply) {
+for (const track of tracks) {
+  const bar = bars[track.parentElement.dataset.bar];
   const at = (event) => {
-    apply(node.getBoundingClientRect(), event);
+    const r = track.getBoundingClientRect(), inset = r.height / 2;
+    const value = Math.round(clamp01((event.clientX - r.left - inset) / (r.width - 2 * inset)) * +bar.max);
+    if (+bar.value !== value) { bar.value = value; paintBars(); }
     touched = true;
-    paintBars();
   };
-  node.addEventListener("pointerdown", (event) => {
-    if (node.hasAttribute("data-disabled")) return;
+  track.addEventListener("pointerdown", (event) => {
+    if (mixer.hasAttribute("data-disabled")) return;
     event.preventDefault();
-    node.setPointerCapture(event.pointerId);
-    node.setAttribute("data-drag", event.pointerType || "mouse");
+    track.setPointerCapture(event.pointerId);
+    track.setAttribute("data-drag", event.pointerType || "mouse");
     at(event);
   });
-  node.addEventListener("pointermove", (event) => { if (node.hasPointerCapture(event.pointerId)) at(event); });
-  const end = () => { if (node.hasAttribute("data-drag")) { node.removeAttribute("data-drag"); vibrate(8); } };
-  node.addEventListener("pointerup", end);
-  node.addEventListener("pointercancel", end);
+  track.addEventListener("pointermove", (event) => { if (track.hasPointerCapture(event.pointerId)) at(event); });
+  const end = () => { if (track.hasAttribute("data-drag")) { track.removeAttribute("data-drag"); vibrate(8); } };
+  track.addEventListener("pointerup", end);
+  track.addEventListener("pointercancel", end);
 }
-draggable(pad, (r, event) => {
-  bars.s.value = Math.round(clamp01((event.clientX - r.left) / r.width) * 100);
-  bars.v.value = Math.round((1 - clamp01((event.clientY - r.top) / r.height)) * 100);
-});
-// Barra orizzontale: il centro del bottone va da meta' altezza a sinistra a meta' altezza a destra
-draggable(hueStrip, (r, event) => {
-  const inset = r.height / 2;
-  bars.h.value = Math.min(359, Math.round(clamp01((event.clientX - r.left - inset) / (r.width - 2 * inset)) * 360));
-});
