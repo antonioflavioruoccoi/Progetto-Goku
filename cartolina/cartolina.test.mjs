@@ -33,8 +33,8 @@ test("combo +50 solo con anno esatto ed entro 25 km", () => {
   assert.equal(none.pPts, 0);
 });
 
-test("foto.json: 24 foto con file, licenza e dati validi", () => {
-  assert.equal(foto.length, 24);
+test("foto.json: 29 foto con file, licenza e dati validi", () => {
+  assert.equal(foto.length, 29);
   for (const f of foto) {
     assert.ok(existsSync(new URL(`./foto/${f.id}.jpg`, import.meta.url)), f.id);
     assert.ok(f.anno >= 1880 && f.anno <= 2026 && Math.abs(f.lat) <= 90 && Math.abs(f.lon) <= 180, f.id);
@@ -42,14 +42,14 @@ test("foto.json: 24 foto con file, licenza e dati validi", () => {
   }
 });
 
-test("partita: 6 foto, 2 per epoca, Europa e America da 2 a 3, niente ripetute", () => {
+test("partita: 6 foto, 2 per epoca, Europa da 2 a 3, America da 1 a 2, niente ripetute", () => {
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 300; i++) {
     const s = pickPhotos(foto, rnd);
     assert.equal(new Set(s.map(f => f.id)).size, 6);
     for (const e of [0, 1, 2]) assert.equal(s.filter(f => era(f.anno) === e).length, 2);
-    for (const c of ["EU", "AM"]) { const n = s.filter(f => f.continente === c).length; assert.ok(n >= 2 && n <= 3, `${c}=${n}`); }
+    for (const [c, min, max] of [["EU", 2, 3], ["AM", 1, 2]]) { const n = s.filter(f => f.continente === c).length; assert.ok(n >= min && n <= max, `${c}=${n}`); }
   }
   const played = new Set(pickPhotos(foto, rnd).map(f => f.id));
   assert.ok(pickPhotos(foto, rnd, played).every(f => !played.has(f.id)));

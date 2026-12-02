@@ -41,11 +41,11 @@ function scoreGuess(guess, truth) {
 
 const era = y => (y < 1940 ? 0 : y < 1980 ? 1 : 2);
 
-// 6 foto: 2 per epoca (prima del 1940, 1940-1979, dal 1980), Europa 2-3 e America 2-3; evita quelle già uscite se si può
+// 6 foto: 2 per epoca (prima del 1940, 1940-1979, dal 1980), Europa 2-3 e America 1-2; evita quelle già uscite se si può
 function pickPhotos(list, rnd = Math.random, played = new Set()) {
   const fresh = list.filter(f => !played.has(f.id));
   const ok = s => [0, 1, 2].every(e => s.filter(f => era(f.anno) === e).length === 2)
-    && ["EU", "AM"].every(c => { const n = s.filter(f => f.continente === c).length; return n >= 2 && n <= 3; });
+    && [["EU", 2, 3], ["AM", 1, 2]].every(([c, min, max]) => { const n = s.filter(f => f.continente === c).length; return n >= min && n <= max; });
   for (const pool of [fresh, list]) {
     for (let t = 0; t < 2000; t++) {
       const pick = [0, 1, 2].flatMap(e => shuffle(pool.filter(f => era(f.anno) === e), rnd).slice(0, 2));
