@@ -1,0 +1,96 @@
+{
+  "come_si_modifica": "Round bonus Imprevisto. Il gioco legge questo file da GitHub (branch main) circa ogni 10 minuti: modificalo dal sito e vale dalle partite successive, senza deploy. Ogni domanda: argomento, domanda, giusta, sbagliate (esattamente 3, diverse dalla giusta). Piu' costa la carta, piu' la domanda e' difficile, ma deve leggersi in 15 secondi. Le domande scritte male vengono saltate; se un costo resta senza domande, il gioco usa la sua copia interna. Battute: Biscotto ne pesca una a caso per ogni momento; 'regole' vengono dette tutte, in ordine.",
+  "domande": {
+    "50": [
+      { "argomento": "Geografia", "domanda": "Qual è la capitale della Spagna?", "giusta": "Madrid", "sbagliate": ["Barcellona", "Siviglia", "Valencia"] },
+      { "argomento": "Natura", "domanda": "Quante zampe ha un ragno?", "giusta": "8", "sbagliate": ["6", "10", "12"] },
+      { "argomento": "Storia", "domanda": "Chi arrivò in America nel 1492?", "giusta": "Cristoforo Colombo", "sbagliate": ["Amerigo Vespucci", "Marco Polo", "Ferdinando Magellano"] },
+      { "argomento": "Arte", "domanda": "Chi ha dipinto la Gioconda?", "giusta": "Leonardo da Vinci", "sbagliate": ["Michelangelo", "Raffaello", "Caravaggio"] },
+      { "argomento": "Sport", "domanda": "Quanti giocatori ha in campo una squadra di calcio?", "giusta": "11", "sbagliate": ["9", "10", "12"] },
+      { "argomento": "Musica", "domanda": "Quante corde ha una chitarra classica?", "giusta": "6", "sbagliate": ["4", "5", "7"] },
+      { "argomento": "Cinema", "domanda": "Come si chiama il leoncino protagonista de \"Il re leone\"?", "giusta": "Simba", "sbagliate": ["Mufasa", "Scar", "Nala"] },
+      { "argomento": "Cucina", "domanda": "Da quale paese arriva il sushi?", "giusta": "Giappone", "sbagliate": ["Cina", "Corea del Sud", "Thailandia"] },
+      { "argomento": "Spazio", "domanda": "Qual è il pianeta più vicino al Sole?", "giusta": "Mercurio", "sbagliate": ["Venere", "Marte", "Terra"] },
+      { "argomento": "Lingua italiana", "domanda": "Qual è il plurale di \"uovo\"?", "giusta": "Uova", "sbagliate": ["Uovi", "Uove", "Uovo"] }
+    ],
+    "100": [
+      { "argomento": "Geografia", "domanda": "Qual è il fiume più lungo d'Italia?", "giusta": "Po", "sbagliate": ["Tevere", "Adige", "Arno"] },
+      { "argomento": "Storia", "domanda": "In che anno è caduto il Muro di Berlino?", "giusta": "1989", "sbagliate": ["1979", "1985", "1991"] },
+      { "argomento": "Scienze", "domanda": "Qual è il simbolo chimico dell'oro?", "giusta": "Au", "sbagliate": ["Ag", "Or", "Go"] },
+      { "argomento": "Letteratura", "domanda": "Chi ha scritto \"I promessi sposi\"?", "giusta": "Alessandro Manzoni", "sbagliate": ["Giovanni Verga", "Ugo Foscolo", "Giacomo Leopardi"] },
+      { "argomento": "Sport", "domanda": "Quale città italiana ha ospitato le Olimpiadi invernali del 2006?", "giusta": "Torino", "sbagliate": ["Cortina d'Ampezzo", "Milano", "Bormio"] },
+      { "argomento": "Geografia", "domanda": "Qual è la capitale dell'Australia?", "giusta": "Canberra", "sbagliate": ["Sydney", "Melbourne", "Perth"] },
+      { "argomento": "Musica", "domanda": "Quale band ha cantato \"Bohemian Rhapsody\"?", "giusta": "Queen", "sbagliate": ["The Beatles", "Pink Floyd", "Led Zeppelin"] },
+      { "argomento": "Cinema", "domanda": "Chi ha diretto \"La vita è bella\"?", "giusta": "Roberto Benigni", "sbagliate": ["Giuseppe Tornatore", "Paolo Sorrentino", "Nanni Moretti"] },
+      { "argomento": "Tecnologia", "domanda": "Nella sigla WWW, cosa vuol dire la prima W?", "giusta": "World", "sbagliate": ["Web", "Wide", "Wireless"] },
+      { "argomento": "Arte", "domanda": "Dove si trova la Cappella Sistina?", "giusta": "Città del Vaticano", "sbagliate": ["Firenze", "Venezia", "Milano"] }
+    ],
+    "150": [
+      { "argomento": "Geografia", "domanda": "Qual è il lago più grande d'Italia?", "giusta": "Lago di Garda", "sbagliate": ["Lago Maggiore", "Lago di Como", "Lago Trasimeno"] },
+      { "argomento": "Storia", "domanda": "Chi fu il primo presidente della Repubblica Italiana?", "giusta": "Enrico De Nicola", "sbagliate": ["Luigi Einaudi", "Alcide De Gasperi", "Giovanni Gronchi"] },
+      { "argomento": "Corpo umano", "domanda": "Qual è l'osso più lungo del corpo umano?", "giusta": "Femore", "sbagliate": ["Tibia", "Omero", "Perone"] },
+      { "argomento": "Letteratura", "domanda": "In quale città è ambientato \"Romeo e Giulietta\"?", "giusta": "Verona", "sbagliate": ["Venezia", "Padova", "Mantova"] },
+      { "argomento": "Sport", "domanda": "Quale nazionale ha vinto più Mondiali di calcio maschili?", "giusta": "Brasile", "sbagliate": ["Germania", "Italia", "Argentina"] },
+      { "argomento": "Corpo umano", "domanda": "Quanti cromosomi ha una cellula umana?", "giusta": "46", "sbagliate": ["23", "44", "48"] },
+      { "argomento": "Musica", "domanda": "Chi ha composto \"Le quattro stagioni\"?", "giusta": "Antonio Vivaldi", "sbagliate": ["Wolfgang Amadeus Mozart", "Johann Sebastian Bach", "Gioachino Rossini"] },
+      { "argomento": "Cinema", "domanda": "Quanti Oscar ha vinto \"Titanic\"?", "giusta": "11", "sbagliate": ["7", "9", "13"] },
+      { "argomento": "Geografia", "domanda": "Qual è la capitale del Canada?", "giusta": "Ottawa", "sbagliate": ["Toronto", "Montréal", "Vancouver"] },
+      { "argomento": "Storia", "domanda": "In che anno ci fu lo sbarco in Normandia?", "giusta": "1944", "sbagliate": ["1942", "1943", "1945"] }
+    ],
+    "200": [
+      { "argomento": "Scienze", "domanda": "Qual è l'elemento più abbondante nell'universo?", "giusta": "Idrogeno", "sbagliate": ["Elio", "Ossigeno", "Carbonio"] },
+      { "argomento": "Storia", "domanda": "In che anno fu firmata la Magna Carta?", "giusta": "1215", "sbagliate": ["1066", "1315", "1492"] },
+      { "argomento": "Geografia", "domanda": "Qual è la capitale della Mongolia?", "giusta": "Ulan Bator", "sbagliate": ["Astana", "Biškek", "Taškent"] },
+      { "argomento": "Arte", "domanda": "Chi ha dipinto gli orologi molli de \"La persistenza della memoria\"?", "giusta": "Salvador Dalí", "sbagliate": ["René Magritte", "Joan Miró", "Pablo Picasso"] },
+      { "argomento": "Letteratura", "domanda": "Chi ha scritto \"Cent'anni di solitudine\"?", "giusta": "Gabriel García Márquez", "sbagliate": ["Jorge Luis Borges", "Isabel Allende", "Pablo Neruda"] },
+      { "argomento": "Fisica", "domanda": "Quanto è veloce la luce nel vuoto, più o meno?", "giusta": "300.000 km al secondo", "sbagliate": ["30.000 km al secondo", "150.000 km al secondo", "3.000.000 km al secondo"] },
+      { "argomento": "Sport", "domanda": "Dove si sono svolte le prime Olimpiadi moderne, nel 1896?", "giusta": "Atene", "sbagliate": ["Parigi", "Londra", "Roma"] },
+      { "argomento": "Musica", "domanda": "Di che nazionalità era il compositore Fryderyk Chopin?", "giusta": "Polacca", "sbagliate": ["Francese", "Austriaca", "Ungherese"] },
+      { "argomento": "Geografia", "domanda": "Qual è il paese più popoloso dell'Africa?", "giusta": "Nigeria", "sbagliate": ["Etiopia", "Egitto", "Sudafrica"] },
+      { "argomento": "Tecnologia", "domanda": "In che anno è uscito il primo iPhone?", "giusta": "2007", "sbagliate": ["2005", "2008", "2010"] }
+    ]
+  },
+  "battute": {
+    "imprevisto": [
+      "Fermi tutti! Interrompiamo le trasmissioni!",
+      "Scusate l'intrusione: è il momento più croccante della serata!",
+      "Breaking news: è arrivato Biscotto, e ha portato le carte!"
+    ],
+    "regole": [
+      "Quattro carte, quattro prezzi: 50, 100, 150 e 200 punti.",
+      "Compri una carta, scopri l'argomento e hai 15 secondi per rispondere.",
+      "Se indovini ti restituisco il doppio! E il più veloce di ogni carta si prende 50 punti in più."
+    ],
+    "negozio": [
+      "Il negozio è aperto! Chi si fa avanti?",
+      "Più costa la carta, più la domanda è tosta. Io dico solo questo.",
+      "Fortuna aiuta gli audaci… e pure i biscotti!"
+    ],
+    "nessuno": [
+      "Nessuna carta venduta? Va bene, me le mangio io!",
+      "Tutti prudenti stasera! Torniamo al quiz."
+    ],
+    "attesa": [
+      "Negozio chiuso! Girate le carte…",
+      "Si chiude! Ora si fa sul serio."
+    ],
+    "domanda": [
+      "Quindici secondi. Respirate. Ma non troppo!",
+      "Occhi sul telefono: il tempo corre!",
+      "Concentrazione massima: niente suggerimenti dal pubblico!"
+    ],
+    "risposta": [
+      "E la risposta giusta è…",
+      "Rullo di tamburi…",
+      "La busta, prego!"
+    ],
+    "nessuno_giusto": [
+      "Questa era tosta: nessuno l'ha presa!",
+      "Domanda imbattuta! Applausi alla carta."
+    ],
+    "fine": [
+      "Fine dell'imprevisto: si torna al quiz!",
+      "Linea allo studio! E tenetevi stretti i punti."
+    ]
+  }
+}

@@ -1825,6 +1825,77 @@ var musicSnapshot = (r, song, revealed, host) => ({
   ...revealed ? { title: song.title, artist: song.artist, cover: song.cover } : {}
 });
 
+// worker/bonus.js: round bonus "Imprevisto" dopo le manche 3, 6 e 9 di Cultura generale.
+// Domande e battute in bonus/domande.json, lette da GitHub (branch main); BONUS_FALLBACK è la copia di riserva.
+var BONUS_AFTER = [3, 6, 9];
+var BONUS_COSTS = [50, 100, 150, 200];
+// intro: Imprevisto + Biscotto spiega; card: domanda 4 s + risposta 4 s per ogni carta comprata
+var BONUS_T = { intro: 11e3, shop: 15e3, topic: 3e3, ask: 15e3, card: 8e3, final: 7e3, none: 5e3 };
+var BONUS_FASTEST = 50;
+var BONUS_URL = "https://raw.githubusercontent.com/antonioflavioruoccoi/Progetto-Goku/main/bonus/domande.json";
+var BONUS_FALLBACK = {"domande": {"50": [{"argomento": "Geografia", "domanda": "Qual è la capitale della Spagna?", "giusta": "Madrid", "sbagliate": ["Barcellona", "Siviglia", "Valencia"]}, {"argomento": "Natura", "domanda": "Quante zampe ha un ragno?", "giusta": "8", "sbagliate": ["6", "10", "12"]}, {"argomento": "Storia", "domanda": "Chi arrivò in America nel 1492?", "giusta": "Cristoforo Colombo", "sbagliate": ["Amerigo Vespucci", "Marco Polo", "Ferdinando Magellano"]}, {"argomento": "Arte", "domanda": "Chi ha dipinto la Gioconda?", "giusta": "Leonardo da Vinci", "sbagliate": ["Michelangelo", "Raffaello", "Caravaggio"]}, {"argomento": "Sport", "domanda": "Quanti giocatori ha in campo una squadra di calcio?", "giusta": "11", "sbagliate": ["9", "10", "12"]}, {"argomento": "Musica", "domanda": "Quante corde ha una chitarra classica?", "giusta": "6", "sbagliate": ["4", "5", "7"]}, {"argomento": "Cinema", "domanda": "Come si chiama il leoncino protagonista de \"Il re leone\"?", "giusta": "Simba", "sbagliate": ["Mufasa", "Scar", "Nala"]}, {"argomento": "Cucina", "domanda": "Da quale paese arriva il sushi?", "giusta": "Giappone", "sbagliate": ["Cina", "Corea del Sud", "Thailandia"]}, {"argomento": "Spazio", "domanda": "Qual è il pianeta più vicino al Sole?", "giusta": "Mercurio", "sbagliate": ["Venere", "Marte", "Terra"]}, {"argomento": "Lingua italiana", "domanda": "Qual è il plurale di \"uovo\"?", "giusta": "Uova", "sbagliate": ["Uovi", "Uove", "Uovo"]}], "100": [{"argomento": "Geografia", "domanda": "Qual è il fiume più lungo d'Italia?", "giusta": "Po", "sbagliate": ["Tevere", "Adige", "Arno"]}, {"argomento": "Storia", "domanda": "In che anno è caduto il Muro di Berlino?", "giusta": "1989", "sbagliate": ["1979", "1985", "1991"]}, {"argomento": "Scienze", "domanda": "Qual è il simbolo chimico dell'oro?", "giusta": "Au", "sbagliate": ["Ag", "Or", "Go"]}, {"argomento": "Letteratura", "domanda": "Chi ha scritto \"I promessi sposi\"?", "giusta": "Alessandro Manzoni", "sbagliate": ["Giovanni Verga", "Ugo Foscolo", "Giacomo Leopardi"]}, {"argomento": "Sport", "domanda": "Quale città italiana ha ospitato le Olimpiadi invernali del 2006?", "giusta": "Torino", "sbagliate": ["Cortina d'Ampezzo", "Milano", "Bormio"]}, {"argomento": "Geografia", "domanda": "Qual è la capitale dell'Australia?", "giusta": "Canberra", "sbagliate": ["Sydney", "Melbourne", "Perth"]}, {"argomento": "Musica", "domanda": "Quale band ha cantato \"Bohemian Rhapsody\"?", "giusta": "Queen", "sbagliate": ["The Beatles", "Pink Floyd", "Led Zeppelin"]}, {"argomento": "Cinema", "domanda": "Chi ha diretto \"La vita è bella\"?", "giusta": "Roberto Benigni", "sbagliate": ["Giuseppe Tornatore", "Paolo Sorrentino", "Nanni Moretti"]}, {"argomento": "Tecnologia", "domanda": "Nella sigla WWW, cosa vuol dire la prima W?", "giusta": "World", "sbagliate": ["Web", "Wide", "Wireless"]}, {"argomento": "Arte", "domanda": "Dove si trova la Cappella Sistina?", "giusta": "Città del Vaticano", "sbagliate": ["Firenze", "Venezia", "Milano"]}], "150": [{"argomento": "Geografia", "domanda": "Qual è il lago più grande d'Italia?", "giusta": "Lago di Garda", "sbagliate": ["Lago Maggiore", "Lago di Como", "Lago Trasimeno"]}, {"argomento": "Storia", "domanda": "Chi fu il primo presidente della Repubblica Italiana?", "giusta": "Enrico De Nicola", "sbagliate": ["Luigi Einaudi", "Alcide De Gasperi", "Giovanni Gronchi"]}, {"argomento": "Corpo umano", "domanda": "Qual è l'osso più lungo del corpo umano?", "giusta": "Femore", "sbagliate": ["Tibia", "Omero", "Perone"]}, {"argomento": "Letteratura", "domanda": "In quale città è ambientato \"Romeo e Giulietta\"?", "giusta": "Verona", "sbagliate": ["Venezia", "Padova", "Mantova"]}, {"argomento": "Sport", "domanda": "Quale nazionale ha vinto più Mondiali di calcio maschili?", "giusta": "Brasile", "sbagliate": ["Germania", "Italia", "Argentina"]}, {"argomento": "Corpo umano", "domanda": "Quanti cromosomi ha una cellula umana?", "giusta": "46", "sbagliate": ["23", "44", "48"]}, {"argomento": "Musica", "domanda": "Chi ha composto \"Le quattro stagioni\"?", "giusta": "Antonio Vivaldi", "sbagliate": ["Wolfgang Amadeus Mozart", "Johann Sebastian Bach", "Gioachino Rossini"]}, {"argomento": "Cinema", "domanda": "Quanti Oscar ha vinto \"Titanic\"?", "giusta": "11", "sbagliate": ["7", "9", "13"]}, {"argomento": "Geografia", "domanda": "Qual è la capitale del Canada?", "giusta": "Ottawa", "sbagliate": ["Toronto", "Montréal", "Vancouver"]}, {"argomento": "Storia", "domanda": "In che anno ci fu lo sbarco in Normandia?", "giusta": "1944", "sbagliate": ["1942", "1943", "1945"]}], "200": [{"argomento": "Scienze", "domanda": "Qual è l'elemento più abbondante nell'universo?", "giusta": "Idrogeno", "sbagliate": ["Elio", "Ossigeno", "Carbonio"]}, {"argomento": "Storia", "domanda": "In che anno fu firmata la Magna Carta?", "giusta": "1215", "sbagliate": ["1066", "1315", "1492"]}, {"argomento": "Geografia", "domanda": "Qual è la capitale della Mongolia?", "giusta": "Ulan Bator", "sbagliate": ["Astana", "Biškek", "Taškent"]}, {"argomento": "Arte", "domanda": "Chi ha dipinto gli orologi molli de \"La persistenza della memoria\"?", "giusta": "Salvador Dalí", "sbagliate": ["René Magritte", "Joan Miró", "Pablo Picasso"]}, {"argomento": "Letteratura", "domanda": "Chi ha scritto \"Cent'anni di solitudine\"?", "giusta": "Gabriel García Márquez", "sbagliate": ["Jorge Luis Borges", "Isabel Allende", "Pablo Neruda"]}, {"argomento": "Fisica", "domanda": "Quanto è veloce la luce nel vuoto, più o meno?", "giusta": "300.000 km al secondo", "sbagliate": ["30.000 km al secondo", "150.000 km al secondo", "3.000.000 km al secondo"]}, {"argomento": "Sport", "domanda": "Dove si sono svolte le prime Olimpiadi moderne, nel 1896?", "giusta": "Atene", "sbagliate": ["Parigi", "Londra", "Roma"]}, {"argomento": "Musica", "domanda": "Di che nazionalità era il compositore Fryderyk Chopin?", "giusta": "Polacca", "sbagliate": ["Francese", "Austriaca", "Ungherese"]}, {"argomento": "Geografia", "domanda": "Qual è il paese più popoloso dell'Africa?", "giusta": "Nigeria", "sbagliate": ["Etiopia", "Egitto", "Sudafrica"]}, {"argomento": "Tecnologia", "domanda": "In che anno è uscito il primo iPhone?", "giusta": "2007", "sbagliate": ["2005", "2008", "2010"]}]}, "battute": {"imprevisto": ["Fermi tutti! Interrompiamo le trasmissioni!", "Scusate l'intrusione: è il momento più croccante della serata!", "Breaking news: è arrivato Biscotto, e ha portato le carte!"], "regole": ["Quattro carte, quattro prezzi: 50, 100, 150 e 200 punti.", "Compri una carta, scopri l'argomento e hai 15 secondi per rispondere.", "Se indovini ti restituisco il doppio! E il più veloce di ogni carta si prende 50 punti in più."], "negozio": ["Il negozio è aperto! Chi si fa avanti?", "Più costa la carta, più la domanda è tosta. Io dico solo questo.", "Fortuna aiuta gli audaci… e pure i biscotti!"], "nessuno": ["Nessuna carta venduta? Va bene, me le mangio io!", "Tutti prudenti stasera! Torniamo al quiz."], "attesa": ["Negozio chiuso! Girate le carte…", "Si chiude! Ora si fa sul serio."], "domanda": ["Quindici secondi. Respirate. Ma non troppo!", "Occhi sul telefono: il tempo corre!", "Concentrazione massima: niente suggerimenti dal pubblico!"], "risposta": ["E la risposta giusta è…", "Rullo di tamburi…", "La busta, prego!"], "nessuno_giusto": ["Questa era tosta: nessuno l'ha presa!", "Domanda imbattuta! Applausi alla carta."], "fine": ["Fine dell'imprevisto: si torna al quiz!", "Linea allo studio! E tenetevi stretti i punti."]}};
+var bonusText = (v, max = 160) => typeof v === "string" && v.trim() && v.trim().length <= max ? v.trim() : null;
+function bonusQuestion(q) {
+  if (!q || typeof q !== "object" || !Array.isArray(q.sbagliate) || q.sbagliate.length !== 3) return null;
+  const out = { argomento: bonusText(q.argomento, 40), domanda: bonusText(q.domanda, 200), giusta: bonusText(q.giusta, 60), sbagliate: q.sbagliate.map((s) => bonusText(s, 60)) };
+  const all = [out.giusta, ...out.sbagliate];
+  return out.argomento && out.domanda && all.every(Boolean) && new Set(all).size === 4 ? out : null;
+}
+// Le domande scritte male si saltano; un costo o una battuta senza voci valide usa la copia di riserva
+function bonusDb(raw, fallback = BONUS_FALLBACK) {
+  const questions = {}, lines = {};
+  for (const c of BONUS_COSTS) {
+    const list = Array.isArray(raw?.domande?.[c]) ? raw.domande[c].map(bonusQuestion).filter(Boolean) : [];
+    questions[c] = list.length ? list : fallback.domande[c].map(bonusQuestion).filter(Boolean);
+  }
+  for (const [k, base] of Object.entries(fallback.battute)) {
+    const list = Array.isArray(raw?.battute?.[k]) ? raw.battute[k].map((s) => bonusText(s)).filter(Boolean) : [];
+    lines[k] = list.length ? list : base;
+  }
+  return { questions, lines };
+}
+var bonusCache = { db: bonusDb(BONUS_FALLBACK), at: 0, loading: null };
+// Aggiorna le domande da GitHub al massimo ogni 10 minuti, senza far aspettare chi gioca
+function refreshBonus(now = Date.now()) {
+  if (bonusCache.loading || now - bonusCache.at < 6e5) return;
+  bonusCache.at = now;
+  bonusCache.loading = fetch(BONUS_URL, { cf: { cacheTtl: 60 } }).then((res) => res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))).then((raw) => {
+    bonusCache.db = bonusDb(raw);
+  }).catch((e) => console.warn("Goku: domande bonus da GitHub non disponibili, uso la copia interna", e.message)).finally(() => {
+    bonusCache.loading = null;
+  });
+}
+function drawBonus(db, used = []) {
+  const seen = new Set(used);
+  const cards = {};
+  for (const c of BONUS_COSTS) {
+    const fresh = db.questions[c].filter((q) => !seen.has(q.domanda));
+    const q = pick(fresh.length ? fresh : db.questions[c], 1)[0];
+    const options = pick([q.giusta, ...q.sbagliate], 4);
+    cards[c] = { topic: q.argomento, text: q.domanda, options, correct: options.indexOf(q.giusta) };
+  }
+  const lines = Object.fromEntries(Object.entries(db.lines).map(([k, l]) => [k, k === "regole" ? l : pick(l, 1)[0]]));
+  return { cards, lines };
+}
+// Chi indovina riceve il doppio del costo (la carta era già pagata); il più veloce di ogni carta +50
+function bonusPayout(b) {
+  const result = {}, fastest = {};
+  for (const [id, cost] of Object.entries(b.picks)) {
+    if (!cost) continue;
+    const a = b.answers[id], ok = !!a && a.choice === b.cards[cost].correct;
+    result[id] = { ok, gain: ok ? cost : -cost, back: ok ? 2 * cost : 0 };
+    if (ok && (!fastest[cost] || a.at < b.answers[fastest[cost]].at)) fastest[cost] = id;
+  }
+  for (const id of Object.values(fastest)) {
+    result[id].gain += BONUS_FASTEST;
+    result[id].back += BONUS_FASTEST;
+    result[id].fastest = true;
+  }
+  return { result, fastest };
+}
+var bonusAskStart = (b) => b.shop_end + BONUS_T.topic;
+var bonusNext = (b, now) => [b.shop_end, bonusAskStart(b), b.ask_end, b.end].filter((t) => t > now).sort((a, z) => a - z)[0] ?? null;
+
 // worker/index.js
 var quizOf = /* @__PURE__ */ __name((r) => r.quiz || "pokemon", "quizOf");
 var cultureStages = [
@@ -2092,7 +2163,7 @@ var Goku = class {
     return s && r && (s.role === "admin" || s.id === r.host_id || r.players[s.id]);
   }
   publicRoom(r) {
-    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, albumOrder, shadesOrder, flashbackOrder, puntiOrder, musicOrder, vaultResult, polling, settled, culture_order, ...publicData } = r;
+    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, albumOrder, shadesOrder, flashbackOrder, puntiOrder, musicOrder, vaultResult, polling, settled, culture_order, bonus, bonus_used, bonus_done, ...publicData } = r;
     publicData.quiz ||= "pokemon";
     publicData.manche ||= publicData.quiz === "culture" ? 1 : "cards";
     if (publicData.quiz === "culture") {
@@ -2103,6 +2174,8 @@ var Goku = class {
     return publicData;
   }
   advanceRound(r, now = Date.now()) {
+    if (r.bonus) return;
+    if (this.bonusDue(r)) return this.beginBonus(r, now);
     if (quizOf(r) === "pokemon") {
       if ((r.manche ?? "cards") === "cards" && r.round === 6) return this.beginClues(r);
       if (r.manche === "clues" && r.round === PRICE_START - 1) return this.beginPrice(r);
@@ -2151,7 +2224,87 @@ var Goku = class {
     r.polling[id] = now;
     return true;
   }
+  bonusDue(r) {
+    const next = stagesOf(r)[r.manche];
+    return quizOf(r) === "culture" && stagesOf(r) === cultureStages && r.round === rounds(r) && r.phase !== "intro" && BONUS_AFTER.includes(r.manche) && !r.bonus_done?.includes(r.manche) && !!next && !!r[next.id + "Order"];
+  }
+  beginBonus(r, now) {
+    const { cards, lines } = drawBonus(bonusCache.db, r.bonus_used);
+    r.bonus_used = [...r.bonus_used || [], ...Object.values(cards).map((c) => c.text)];
+    r.bonus = { manche: r.manche, at: now, shop_end: now + BONUS_T.intro + BONUS_T.shop, picks: {}, answers: {}, cards, lines };
+    // anche se l'Host ha saltato l'ultimo round: senza fase "reveal" la sveglia del server verrebbe cancellata
+    r.phase = "reveal";
+    r.deadline = null;
+    r.remaining_ms = 0;
+    r.revision++;
+  }
+  // Tempi del bonus: negozio, argomento, domanda, rivelazione carta per carta; poi si passa alla manche dopo
+  settleBonus(r, now) {
+    const b = r.bonus;
+    let changed = false;
+    if (!b.costs && now >= b.shop_end) {
+      b.costs = [...new Set(Object.values(b.picks).filter(Boolean))].sort((a, z) => a - z);
+      b.ask_end = bonusAskStart(b) + BONUS_T.ask;
+      if (!b.costs.length) {
+        b.result = {};
+        b.fastest = {};
+        b.end = b.shop_end + BONUS_T.none;
+      }
+      changed = true;
+    }
+    if (b.costs && !b.asked && now >= bonusAskStart(b)) b.asked = changed = true;
+    if (b.costs && !b.result && now >= b.ask_end) {
+      Object.assign(b, bonusPayout(b));
+      for (const [id, res] of Object.entries(b.result)) if (r.players[id] && res.back) addPoints(r, id, res.back);
+      b.end = b.ask_end + b.costs.length * BONUS_T.card + BONUS_T.final;
+      changed = true;
+    }
+    if (b.end && now >= b.end) {
+      r.bonus_done = [...r.bonus_done || [], b.manche];
+      delete r.bonus;
+      this.advanceRound(r, now);
+      changed = true;
+    }
+    if (changed) {
+      r.revision++;
+      this.put("room", r.id, r);
+    }
+    return changed;
+  }
+  bonusView(s, r, now = Date.now()) {
+    const b = r.bonus, mine = b.picks[s.id], card = mine ? b.cards[mine] : null, open = !!b.costs && now >= bonusAskStart(b);
+    const nick = (id) => r.players[id]?.nickname ?? "?";
+    return {
+      server_now: now,
+      at: b.at,
+      intro_ms: BONUS_T.intro,
+      shop_ms: BONUS_T.shop,
+      ask_ms: BONUS_T.ask,
+      shop_end: b.shop_end,
+      ask_start: bonusAskStart(b),
+      ask_end: b.costs ? b.ask_end : null,
+      end: b.end ?? null,
+      card_ms: BONUS_T.card,
+      costs: BONUS_COSTS,
+      fastest_points: BONUS_FASTEST,
+      lines: b.lines,
+      players: Object.keys(r.players).length,
+      decided: Object.keys(b.picks).length,
+      brave: Object.entries(b.picks).filter(([, c]) => c).map(([id, cost]) => ({ nickname: nick(id), cost, answered: !!b.answers[id], ...b.result ? { gain: b.result[id].gain, ok: b.result[id].ok } : {} })),
+      me: r.players[s.id] ? {
+        score: r.players[s.id].score,
+        pick: mine ?? null,
+        choice: b.answers[s.id]?.choice ?? null,
+        topic: card && b.costs ? card.topic : null,
+        text: card && open ? card.text : null,
+        options: card && open ? card.options : null,
+        ...b.result && card ? { correct: card.correct, ...b.result[s.id] } : {}
+      } : null,
+      reveal: b.result ? b.costs.map((c) => ({ cost: c, topic: b.cards[c].topic, text: b.cards[c].text, answer: b.cards[c].options[b.cards[c].correct], fastest: b.fastest[c] ? nick(b.fastest[c]) : null })) : null
+    };
+  }
   settle(r, force = false, now = Date.now()) {
+    if (r.bonus) return this.settleBonus(r, now);
     let changed = false;
     const complete = /* @__PURE__ */ __name(() => {
       const ids = isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
@@ -2316,6 +2469,7 @@ var Goku = class {
       room: this.publicRoom(r),
       server_now: Date.now(),
       remaining_ms: remaining,
+      ...r.bonus ? { bonus: this.bonusView(s, r) } : {},
       ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle || album || shades || flashback || punti || music ? { duration_ms: roundDuration(r) } : {},
       ...punti ? { punti: puntiSnapshot(r, punti, cultureRevealed) } : {},
       ...music ? { music: musicSnapshot(r, music, cultureRevealed, this.control(s, r)) } : {},
@@ -2460,6 +2614,7 @@ var Goku = class {
   }
   async schedule() {
     const deadlines = this.all("room").filter((r) => r.phase === "question" || quizOf(r) === "culture" && r.phase === "reveal" && r.deadline !== null).map((r) => r.phase === "question" && r.manche === "clues" ? [r.starts_at, r.deadline - 2e4, r.deadline - 1e4, r.deadline].find((time) => time > Date.now()) || r.deadline : r.phase === "question" && isAlbum(r) ? [...ALBUM_CLUE_AT.map((at) => r.deadline - ALBUM_DURATION + at), r.deadline].find((time) => time > Date.now()) || r.deadline : r.deadline);
+    for (const r of this.all("room")) if (r.bonus) deadlines.push(bonusNext(r.bonus, Date.now()) ?? Date.now() + 1e3);
     const next = deadlines.length ? Math.min(...deadlines) : null;
     if (await this.ctx.storage.getAlarm() !== next) {
       if (next) await this.ctx.storage.setAlarm(next);
@@ -2488,6 +2643,7 @@ var Goku = class {
         }
         const { action, payload, auth } = await request.json();
         this.pruneTemporaryRecords(Date.now());
+        refreshBonus();
         auth.session = await this.sessionKey(auth.session);
         if (action === "login" && auth.passwordOK) auth.newHash = await this.adminSessionKey(auth.newHash);
         this.changed = /* @__PURE__ */ new Set();
@@ -2712,6 +2868,7 @@ var Goku = class {
         fail("Solo il conduttore pu\xF2 vedere la carta");
       return { asset: quiz_default.cards[r.order[r.round - 1]].opaque };
     }
+    if (action === "bonus") return this.bonusAction(s, r, p, now);
     if (action === "answer") {
       if (!r.players[s.id]) fail("Solo giocatori");
       if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
@@ -2972,6 +3129,7 @@ var Goku = class {
         if (done) return { ok: true, unchanged: true };
         fail("Comando non disponibile");
       }
+      if (r.bonus && c !== "end") fail("Aspetta la fine dell'imprevisto");
       if (p.revision !== r.revision) fail("Stato cambiato: riprova");
       if (isVault(r) && c === "next" && r.phase !== "intro" && (r.phase !== "reveal" || r.deadline - now > VAULT_REVEAL - VAULT_NEXT))
         fail("Attendi la fine della rivelazione");
@@ -2999,6 +3157,7 @@ var Goku = class {
         }
         delete r.paused_from;
       } else if (c === "end" && r.phase !== "finished") {
+        delete r.bonus;
         if (isVault(r) && !r.vaultResult) {
           r.answers = {};
           r.settled = r.round;
@@ -3012,6 +3171,36 @@ var Goku = class {
       return { ok: true };
     }
     fail("Operazione non disponibile", 400);
+  }
+  // Telefono: compra una carta (pick: 50/100/150/200, 0 = passo) o risponde (choice: 0-3)
+  bonusAction(s, r, p, now) {
+    const b = r.bonus, player = r.players[s.id];
+    if (!b || !player) fail("Il round bonus non è attivo");
+    const others = this.chronologyParticipants(r);
+    if ("pick" in p) {
+      const cost = p.pick;
+      if (cost !== 0 && !BONUS_COSTS.includes(cost)) fail("Carta non valida");
+      if (now < b.at + BONUS_T.intro || b.costs) fail("Il negozio è chiuso");
+      if (s.id in b.picks) fail("Hai già scelto");
+      if (cost > player.score) fail("Non hai abbastanza punti");
+      b.picks[s.id] = cost;
+      if (cost) addPoints(r, s.id, -cost);
+      // tutti hanno scelto: il negozio chiude subito
+      if (others.every((id) => id in b.picks)) b.shop_end = Math.min(b.shop_end, now + 1200);
+    } else {
+      const choice = p.choice, cost = b.picks[s.id];
+      if (!Number.isInteger(choice) || choice < 0 || choice > 3) fail("Risposta non valida");
+      if (!cost) fail("Non hai comprato una carta");
+      if (!b.costs || now < bonusAskStart(b) || now >= b.ask_end || b.result) fail("Tempo scaduto");
+      if (b.answers[s.id]) fail("Hai già risposto");
+      b.answers[s.id] = { choice, at: now };
+      const brave = Object.keys(b.picks).filter((id) => b.picks[id]);
+      if (brave.every((id) => b.answers[id] || !others.includes(id))) b.ask_end = Math.min(b.ask_end, now + 1200);
+    }
+    r.revision++;
+    this.put("room", r.id, r);
+    this.changed.add(r.id);
+    return { ok: true };
   }
   async alarm() {
     return this.ctx.blockConcurrencyWhile(async () => {
@@ -3046,6 +3235,10 @@ var Goku = class {
 };
 export {
   Goku,
+  bonusDb,
+  bonusPayout,
+  drawBonus,
+  BONUS_FALLBACK,
   addPoints,
   albumMatch,
   inappropriateName,

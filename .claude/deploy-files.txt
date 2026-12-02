@@ -578,3 +578,6 @@ assets/moooseca/s23-3.mp3
 assets/moooseca/s23-4.mp3
 assets/moooseca/s23-5.mp3
 assets/moooseca/s23-full.mp3
+bonus.js
+bonus.css
+assets/interface/bonus-biscotto.webp
