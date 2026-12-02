@@ -1,0 +1,6 @@
+Backup di "50 Sfumature" (manche 7 di Cultura generale) fatto il 02/12/2026 (sessione cloud) PRIMA della sesta revisione UX/UI
+e dei 18 nuovi marchi (Bluesky...Emirates). Commit Git di partenza: 0b8e69e (versione online in quel momento).
+SCADE il 05/12/2026: il primo task dopo quella data deve cancellare questa cartella.
+Contenuto: shades.js, shades.css, elementi.json (di 50sfumature/), build-sfumature.py, worker-index.js, deploy-files.txt.
+Le vecchie immagini di assets/sfumature/ restano nella cronologia Git.
+Per tornare indietro online: workflow "Pubblica online" con rollback: true.
