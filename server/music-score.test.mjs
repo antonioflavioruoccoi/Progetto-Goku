@@ -13,14 +13,14 @@ test("300 punti al primo strumento, 50 in meno per ognuno dopo", () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(musicPoints), [300, 250, 200, 150, 100]);
 });
 
-test("ogni giro: 10 s di ascolto + 5 s per scrivere, poi 5 s di pausa con il 3-2-1", () => {
+test("ogni giro: 10 s di ascolto + 10 s per scrivere, poi 5 s di pausa con il 3-2-1", () => {
   const song = { layers: ["Batteria", "Basso", "Chitarra", "Archi", "Voce"] };
-  assert.equal(musicDuration(song), 4 * 20e3 + 15e3);
+  assert.equal(musicDuration(song), 4 * 25e3 + 20e3);
   assert.deepEqual(musicStep(0, song), { step: 1, open: true });
-  assert.deepEqual(musicStep(12e3, song), { step: 1, open: true }); // musica ferma, si scrive ancora
-  assert.deepEqual(musicStep(17e3, song), { step: 1, open: false }); // pausa: risposte chiuse
-  assert.deepEqual(musicStep(20e3, song), { step: 2, open: true });
-  assert.deepEqual(musicStep(94e3, song), { step: 5, open: true });
+  assert.deepEqual(musicStep(18e3, song), { step: 1, open: true }); // musica ferma, si scrive ancora
+  assert.deepEqual(musicStep(22e3, song), { step: 1, open: false }); // pausa: risposte chiuse
+  assert.deepEqual(musicStep(25e3, song), { step: 2, open: true });
+  assert.deepEqual(musicStep(119e3, song), { step: 5, open: true });
 });
 
 test("titolo giusto anche con versione e accenti diversi, sbagliato se è un'altra canzone", () => {

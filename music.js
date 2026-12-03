@@ -1,5 +1,5 @@
 // Manche 11 (l'ultima) di Cultura generale: "Moooseca!". Si indovina la canzone: a ogni giro entra uno strumento in più (l'ultimo è la voce).
-// Ogni giro: 10 s di ascolto, 5 s per scrivere a musica ferma, 2 s di risultati e 3-2-1. Tempi e punti decisi dal server.
+// Ogni giro: 10 s di ascolto, 10 s per scrivere a musica ferma, 2 s di risultati e 3-2-1. Tempi e punti decisi dal server.
 // app.js chiama window.goMusic (a ogni aggiornamento dello stato) e window.goMusicTick (10 volte al secondo).
 // Solo il maxischermo suona: audio in assets/moooseca/<id>-<giro>.mp3 e <id>-full.mp3 per la rivelazione. Prova locale: moooseca/.
 const el = (id) => document.getElementById(id);

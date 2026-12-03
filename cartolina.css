@@ -219,3 +219,5 @@ html:has(body.cartolina-quiz.player), body.cartolina-quiz.player { overflow: hid
 @media (prefers-reduced-motion: reduce) {
   #cartolina-stage *, #cartolina-stage *::before, #cartolina-stage *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+#ct-rotate #ct-rotate-tip { max-width: 30ch; padding: 10px 14px; border: 1px solid var(--gold); border-radius: 12px; font-size: .95rem; }
+#ct-rotate #ct-rotate-tip b { display: inline; font-size: inherit; margin: 0; color: var(--gold); }
