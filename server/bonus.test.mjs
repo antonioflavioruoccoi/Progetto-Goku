@@ -49,3 +49,15 @@ test("punti: giusta = doppio del costo (+costo netto), sbagliata = -costo, il pi
   assert.equal(result.d, undefined, "chi passa non c'è");
   assert.deepEqual(fastest, { 100: "b" });
 });
+
+test("Biscotto: regole lunghe al 1° bonus, brevi al 2°, 'ormai le sapete' al 3°; battute mai ripetute", () => {
+  const db = bonusDb(file), seen = new Set();
+  [1, 2, 3].forEach((n, i) => {
+    const { lines } = drawBonus(db, [], n);
+    assert.deepEqual(lines.regole, file.battute[["regole", "regole_breve", "regole_ormai"][i]]);
+    for (const k of ["imprevisto", "negozio", "fine"]) {
+      assert.ok(!seen.has(lines[k]), `battuta ripetuta: ${lines[k]}`);
+      seen.add(lines[k]);
+    }
+  });
+});

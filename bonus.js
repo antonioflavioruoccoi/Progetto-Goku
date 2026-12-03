@@ -29,7 +29,7 @@ const $ = (sel) => root.querySelector(sel);
 
 // In che momento siamo: intro, negozio, argomento, domanda, rivelazione carta per carta, bilancio
 function scene(t) {
-  if (t < b.at + b.intro_ms) return { id: "intro", ms: t - b.at };
+  if (t < b.at + b.intro_ms) return { id: "intro", ms: t - b.at, ...host ? {} : { left: b.at + b.intro_ms - t, total: b.intro_ms } };
   if (!b.ask_end || t < b.shop_end) return { id: "shop", left: Math.max(0, b.shop_end - t), total: b.shop_ms };
   if (b.reveal && !b.reveal.length) return { id: "none" };
   if (t < b.ask_start) return { id: "topic" };
@@ -40,7 +40,7 @@ function scene(t) {
 }
 
 /* ---------- Biscotto presentatore (solo maxischermo, pose già esistenti) ---------- */
-const mascot = { sprite: null, pose: "idle", until: 0, el: null, bubble: null, live: null, typing: 0 };
+const mascot = { sprite: null, pose: "idle", until: 0, el: null, bubble: null, live: null, typing: 0, hold: 0 };
 function buildMascot(fall) {
   mascot.sprite = createSprite("biscotto");
   const scale = Math.max(3, Math.min(6, Math.floor(innerHeight / 200)));
@@ -76,28 +76,38 @@ function bip() {
     o.stop(t + .07);
   } catch {}
 }
-// Fumetto: il testo scorre lettera per lettera, con un bip a ogni parola
+// Fumetto: il testo scorre lettera per lettera, con un bip a ogni parola; poi resta 3 s da leggere prima del successivo
+const TYPE_MS = 42, HOLD_MS = 3000;
+let speech = [];
 function say(text) {
+  speech = [];
+  speak(text);
+}
+function speak(text, action) {
   if (!host || !mascot.bubble || !text) return;
   clearInterval(mascot.typing);
+  clearTimeout(mascot.hold);
+  action?.();
+  const next = () => { mascot.hold = setTimeout(() => { const item = speech.shift(); if (item) speak(...item); }, HOLD_MS); };
   mascot.live.textContent = text;
   mascot.bubble.classList.remove("is-on");
   void mascot.bubble.offsetWidth;
   mascot.bubble.classList.add("is-on");
   if (mascot.pose !== "fall") setPose("wave", 900);
-  if (reduce.matches) { mascot.bubble.textContent = text; return; }
+  if (reduce.matches) { mascot.bubble.textContent = text; return next(); }
   let i = 0;
   mascot.bubble.textContent = "";
   mascot.typing = setInterval(() => {
     i++;
     mascot.bubble.textContent = text.slice(0, i);
     if (i === 1 || text[i - 2] === " ") bip();
-    if (i >= text.length) clearInterval(mascot.typing);
-  }, 28);
+    if (i >= text.length) { clearInterval(mascot.typing); next(); }
+  }, TYPE_MS);
 }
 
 /* ---------- Pioggia di biscotti (canvas) ---------- */
-const rain = { cv: null, ctx: null, items: [], sprites: [], rate: 0, last: 0 };
+// Solo per i premi (risposta giusta, il più veloce): niente pioggia di sottofondo
+const rain = { cv: null, ctx: null, items: [], sprites: [] };
 function cookie(r) {
   const c = document.createElement("canvas"), x = c.getContext("2d"), m = r + 3;
   c.width = c.height = m * 2;
@@ -132,7 +142,6 @@ function rainStep(dt) {
   if (!cv) return;
   const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, hh = cv.clientHeight;
   if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); }
-  if (Math.random() < rain.rate * dt) drop(Math.random() * w, -40, 90 + Math.random() * 130);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, hh);
   rain.items = rain.items.filter((c) => c.y < hh + 60);
@@ -216,7 +225,6 @@ function renderBrave() {
       li.dataset.name = p.nickname;
       li.append(h("span", "bn-chip", String(p.cost)), h("span", "bn-name", p.nickname), h("span", "bn-state"));
       list.append(li);
-      if (host && !reduce.matches) drop(innerWidth * .82, -30, 200);
     }
     li.classList.toggle("is-done", asking && p.answered);
     li.lastChild.textContent = asking ? (p.answered ? "Risposto" : "…") : "";
@@ -224,18 +232,19 @@ function renderBrave() {
   const passed = b.decided - b.brave.length;
   $(".bn-count").textContent = b.brave.length ? `${b.brave.length} in gara${passed ? ` · ${passed} ${passed === 1 ? "ha" : "hanno"} passato` : ""}` : `Hanno deciso ${b.decided} su ${b.players}`;
 }
+// Biscotto atterra (2 s), annuncia l'imprevisto, poi le regole una alla volta; le carte arrivano con la prima regola
 function hostIntro(ms) {
-  const steps = [[1500, () => say(b.lines.imprevisto)], [4300, () => root.classList.add("is-dealt")]];
-  b.lines.regole.forEach((line, i) => steps.push([4300 + i * 2300, () => say(line)]));
-  const past = steps.filter(([at]) => at < ms - 200);
-  past.forEach(([at, fn]) => at === 4300 && fn());
-  if (past.length && past.at(-1)[0] !== 4300) past.at(-1)[1]();
-  steps.filter(([at]) => at >= ms - 200).forEach(([at, fn]) => later(fn, at - ms));
+  const deal = () => root.classList.add("is-dealt");
+  if (ms > 2500) { deal(); return say(b.lines.regole.at(-1)); }
+  const [first, ...rest] = b.lines.regole;
+  later(() => {
+    speech = [[first, deal], ...rest.map((line) => [line])];
+    speak(b.lines.imprevisto);
+  }, 2000 - ms);
 }
 function hostScene(sc) {
   const show = $(".bn-show"), sold = new Set(b.brave.map((p) => p.cost));
   root.dataset.scene = sc.id;
-  rain.rate = { intro: 1.5, shop: 3.5, final: 9, none: 1 }[sc.id] ?? .8;
   if (sc.id === "intro") return hostIntro(sc.ms);
   root.classList.add("is-dealt");
   if (sc.id === "shop") return say(b.lines.negozio);
@@ -283,7 +292,6 @@ function hostFinal(show) {
   });
   show.replaceChildren(box);
   say(b.lines.fine);
-  burst(40);
 }
 
 /* ---------- Telefono ---------- */
@@ -402,7 +410,6 @@ function phoneScene(sc) {
   main.replaceChildren();
   foot.replaceChildren();
   root.dataset.scene = sc.id;
-  rain.rate = sc.id === "intro" ? 1.2 : sc.id === "final" && me?.gain > 0 ? 4 : 0;
   if (!me) return main.append(h("h2", "bn-title", "Guarda il maxischermo"));
   const mine = me.pick > 0, myTurn = mine && b.reveal ? b.reveal.findIndex((r) => r.cost === me.pick) : -1;
   if (sc.id === "intro") return phoneIntro(main);
@@ -489,6 +496,8 @@ function close() {
   timers.forEach(clearTimeout);
   timers = [];
   clearInterval(mascot.typing);
+  clearTimeout(mascot.hold);
+  speech = [];
   mascot.sprite = null;
   document.body.classList.remove("bonus-on", "bn-shake");
   root.classList.add("is-out");
