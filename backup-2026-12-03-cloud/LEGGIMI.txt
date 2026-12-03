@@ -1,0 +1,6 @@
+Backup di "50 Sfumature" (manche 7 di Cultura generale) fatto il 03/12/2026 (sessione cloud) PRIMA della settima revisione UX/UI
+e dei 18 nuovi marchi (Apple Music...VLC). Commit Git di partenza: unione di main (610fb6d) e chore/god-mode-setup (ee0851b), la versione online.
+SCADE il 06/12/2026: il primo task dopo quella data deve cancellare questa cartella.
+Contenuto (archivio .tar.gz): shades.js, shades.css, 50sfumature/elementi.json, server/build-sfumature.py, server/worker-index.js,
+.claude/deploy-files.txt, app.js e le 4 pagine index.html. Le vecchie immagini di assets/sfumature/ restano nella cronologia Git.
+Per tornare indietro online: workflow "Pubblica online" con rollback: true.

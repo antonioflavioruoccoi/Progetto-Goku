@@ -3,8 +3,8 @@
 const el = (id) => document.getElementById(id);
 const stage = el("shades-stage");
 const bars = { h: el("shades-h"), s: el("shades-s"), v: el("shades-v") };
-// Tre cursori (Tinta, Intensita', Luce) da trascinare col dito o col mouse: ognuno pilota la sua barra
-// nascosta (che resta per la tastiera e i lettori di schermo). Ogni striscia mostra il colore che otterresti.
+// Selettore a due gesti: la striscia sceglie la Tinta, il riquadro sotto la sfumatura (Intensita' in orizzontale,
+// Luce in verticale) con un solo tocco. Pilotano le tre barre nascoste, che restano per tastiera e lettori di schermo.
 const mixer = el("shades-mixer");
 const tracks = [...mixer.querySelectorAll(".shades-track")];
 const NAMES = { h: "Tinta", s: "Intensità", v: "Luce" };
@@ -49,9 +49,6 @@ function paintBars() {
   const c = current();
   const hex = hsvToHex(c);
   stage.style.setProperty("--pick", hex);
-  stage.style.setProperty("--pick-full", hsvToHex({ h: c.h, s: 100, v: c.v }));
-  stage.style.setProperty("--pick-bright", hsvToHex({ h: c.h, s: c.s, v: 100 }));
-  stage.style.setProperty("--pick-gray", hsvToHex({ h: c.h, s: 0, v: c.v }));
   stage.style.setProperty("--pick-hue", hsvToHex({ h: c.h, s: 100, v: 100 }));
   stage.style.setProperty("--pick-s", c.s / 100);
   stage.style.setProperty("--pick-v", c.v / 100);
@@ -94,11 +91,11 @@ function hint(mine, target) {
   const a = hexToHsv(mine), b = hexToHsv(target);
   const hue = Math.min(Math.abs(a.h - b.h), 360 - Math.abs(a.h - b.h));
   // Prima l'errore piu' grosso: con la tinta sbagliata (es. verde al posto del rosso) chiaro/scuro non conta
-  if (hue >= 25 && a.s >= 15 && b.s >= 15) return "Tinta sbagliata: il colore era in un altro punto della striscia Tinta.";
-  if (Math.abs(a.v - b.v) >= 8) return a.v > b.v ? "Un po' troppo chiaro: serviva meno Luce." : "Un po' troppo scuro: serviva più Luce.";
-  if (Math.abs(a.s - b.s) >= 8) return a.s > b.s ? "Troppo acceso: serviva meno Intensità." : "Troppo spento: serviva più Intensità.";
-  if (hue >= 8) return "Luce e Intensità giuste: ritocca appena la Tinta.";
-  return "Occhio da pittore!";
+  if (hue >= 25 && a.s >= 15 && b.s >= 15) return "Tinta sbagliata: l'originale era in un altro punto della striscia";
+  if (Math.abs(a.v - b.v) >= 8) return a.v > b.v ? "Troppo chiaro: l'originale stava più in basso nel riquadro" : "Troppo scuro: l'originale stava più in alto nel riquadro";
+  if (Math.abs(a.s - b.s) >= 8) return a.s > b.s ? "Troppo acceso: l'originale stava più a sinistra nel riquadro" : "Troppo spento: l'originale stava più a destra nel riquadro";
+  if (hue >= 8) return "Sfumatura giusta: bastava ritoccare appena la tinta";
+  return "Occhio da pittore";
 }
 
 function renderBoard(s) {
@@ -123,6 +120,7 @@ function renderBoard(s) {
     const name = document.createElement("span");
     // Spazio unito: la posizione non resta mai da sola su una riga sopra il nome
     name.textContent = `${p.rank}.\u00a0${p.nickname}`;
+    name.title = p.nickname;
     const round = document.createElement("small");
     round.textContent = pick ? `${pick.accuracy}% · +${pick.points}` : "nessun colore";
     const total = document.createElement("strong");
@@ -163,7 +161,7 @@ window.goShades = (s, host, tools) => {
     el("shades-mine").toggleAttribute("data-empty", !mine);
     if (player) {
       setText(el("shades-result"), mine ? `Precisione ${me.accuracy}% · +${me.points} punti` : "Nessun colore consegnato · 0 punti");
-      setText(el("shades-hint"), mine ? hint(mine, x.color) : "La prossima volta premi Consegna prima dello scadere.");
+      setText(el("shades-hint"), mine ? hint(mine, x.color) : "Muovi il colore prima dello scadere: parte da solo");
     }
     renderBoard(s);
   } else if (player && me.done && me.choice) {
@@ -223,15 +221,24 @@ async function send() {
 }
 el("shades-send").addEventListener("click", send);
 
-// Trascinamento sulle strisce (mouse e touch): il dito resta "agganciato" anche se esce dal bordo.
-// Il centro del cursore va da meta' altezza a sinistra a meta' altezza a destra, sempre dentro la striscia.
+// Trascinamento (mouse e touch): il dito resta "agganciato" anche se esce dal bordo.
+// Il centro del cursore resta sempre dentro la striscia o il riquadro (margine = meta' cursore).
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
+const setBar = (bar, ratio) => {
+  const value = Math.round(clamp01(ratio) * +bar.max);
+  if (+bar.value === value) return false;
+  bar.value = value;
+  return true;
+};
 for (const track of tracks) {
-  const bar = bars[track.parentElement.dataset.bar];
+  const pad = track.dataset.bar === "sv";
   const at = (event) => {
-    const r = track.getBoundingClientRect(), inset = r.height / 2;
-    const value = Math.round(clamp01((event.clientX - r.left - inset) / (r.width - 2 * inset)) * +bar.max);
-    if (+bar.value !== value) { bar.value = value; paintBars(); }
+    const r = track.getBoundingClientRect(), inset = track.firstElementChild.offsetWidth / 2;
+    const x = (event.clientX - r.left - inset) / (r.width - 2 * inset);
+    const changed = pad
+      ? setBar(bars.s, x) | setBar(bars.v, 1 - (event.clientY - r.top - inset) / (r.height - 2 * inset))
+      : setBar(bars.h, x);
+    if (changed) paintBars();
     touched = true;
   };
   track.addEventListener("pointerdown", (event) => {

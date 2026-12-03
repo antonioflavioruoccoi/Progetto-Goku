@@ -85,14 +85,9 @@
 #shades-art {
   position: relative; aspect-ratio: var(--ratio);
   width: min(100cqw, 100cqh * var(--ratio));
-  /* Nessuna cornice, nessun bordo: il disegno sta da solo. Dietro, un alone di luce morbido (non un rettangolo)
-     tiene leggibili anche le parti nere o blu scuro sul fondo della pagina */
-  filter: drop-shadow(0 14px 22px #0008);
-}
-#shades-canvas { position: relative; isolation: isolate; }
-#shades-canvas::before {
-  content: ""; position: absolute; z-index: -1; inset: -6% -4%; pointer-events: none;
-  background: radial-gradient(closest-side, #c9d6ff2e, #c9d6ff12 55%, transparent);
+  /* Nessuna cornice, nessun alone, nessun riquadro: il disegno sta da solo sul fondo della pagina.
+     Un filo di luce di 1 px segue solo il contorno del disegno, cosi' i loghi blu notte o neri restano leggibili */
+  filter: drop-shadow(0 0 1px #ffffff59);
 }
 #shades-art-img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* Zona da colorare: sul telefono prende il colore scelto, alla soluzione quello originale */
@@ -120,42 +115,52 @@
 #shades-mine[data-empty] { display: none; }
 #shades-answer b { color: var(--cg-ink); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 
-/* Strumenti di pittura (solo telefono): tre cursori da mescolare, uno per riga, poi Consegna.
-   Ogni striscia mostra in anteprima il colore che otterresti spostando quel cursore. */
+/* Strumenti di pittura (solo telefono): in alto la striscia delle tinte, sotto il riquadro delle sfumature
+   (a destra piu' acceso, in alto piu' chiaro) da toccare o trascinare, poi Consegna.
+   --knob e' il diametro dei cursori: il loro centro resta sempre dentro striscia e riquadro. */
 #shades-tools {
-  --track: clamp(34px, 5.4svh, 48px); --row-gap: clamp(10px, 1.7svh, 16px); --send-h: 52px;
-  grid-area: tools; display: grid; gap: clamp(12px, 1.9svh, 18px); align-content: end;
+  --hue-h: clamp(32px, 4.8svh, 44px); --pad-h: clamp(112px, 18svh, 200px); --knob: clamp(30px, 4.4svh, 40px);
+  --mix-gap: clamp(10px, 1.6svh, 14px); --send-h: 52px; --tools-gap: clamp(12px, 1.9svh, 18px);
+  grid-area: tools; display: grid; gap: var(--tools-gap); align-content: end;
 }
 .host #shades-tools, #shades-stage[data-phase="reveal"] #shades-tools { display: none; }
-#shades-mixer { display: grid; gap: var(--row-gap); }
-.shades-slider { display: grid; grid-template-columns: 4.9em minmax(0, 1fr); align-items: center; column-gap: 12px; }
-.shades-slider label { color: var(--cg-ink); font: 800 clamp(.88rem, 3.6vw, 1rem)/1 var(--cg-title); letter-spacing: -.01em; }
+#shades-mixer { display: grid; gap: var(--mix-gap); }
 .shades-track {
-  position: relative; height: var(--track); border-radius: 999px; cursor: pointer;
-  touch-action: none; -webkit-user-select: none; user-select: none;
-  /* Le due estremita' (meta' cursore) hanno il colore del bordo: la sfumatura vera sta tra i centri del cursore */
-  background: var(--grad) no-repeat calc(var(--track) / 2) 0 / calc(100% - var(--track)) 100%, linear-gradient(90deg, var(--from) 50%, var(--to) 50%);
-  box-shadow: inset 0 0 0 1px #ffffff24, inset 0 3px 8px #0006;
-  transition: opacity .25s, filter .25s;
+  --r: calc(var(--knob) / 2);
+  position: relative; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+  transition: opacity .2s, filter .2s;
+}
+/* Striscia delle tinte: i colori stanno tra i centri del cursore, le estremita' restano rosse */
+#shades-hue {
+  height: var(--hue-h); border-radius: 999px;
+  background: linear-gradient(90deg, #f00 var(--r), #ff0 calc(var(--r) + (100% - var(--knob)) / 6), #0f0 calc(var(--r) + (100% - var(--knob)) / 3),
+    #0ff 50%, #00f calc(100% - var(--r) - (100% - var(--knob)) / 3), #f0f calc(100% - var(--r) - (100% - var(--knob)) / 6), #f00 calc(100% - var(--r)));
 }
 /* Area di presa piu' alta della striscia: il pollice la prende anche un po' sopra o sotto */
-.shades-track::after { content: ""; position: absolute; inset: calc(var(--row-gap) / -2) 0; }
-[data-bar="h"] .shades-track { --p: var(--pick-h); --from: #f00; --to: #f00; --grad: linear-gradient(90deg, #f00, #ff0 16.67%, #0f0 33.33%, #0ff 50%, #00f 66.67%, #f0f 83.33%, #f00); }
-[data-bar="s"] .shades-track { --p: var(--pick-s); --from: var(--pick-gray); --to: var(--pick-full); --grad: linear-gradient(90deg, var(--pick-gray), var(--pick-full)); }
-[data-bar="v"] .shades-track { --p: var(--pick-v); --from: #000; --to: var(--pick-bright); --grad: linear-gradient(90deg, #000, var(--pick-bright)); }
-/* Cursore: un bottone rotondo pieno del colore scelto, sempre dentro la striscia */
-.shades-track i {
-  position: absolute; top: 50%; left: calc(var(--track) / 2 + var(--p) * (100% - var(--track)));
-  width: calc(var(--track) + 4px); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%;
-  border: 3px solid #fff; background: var(--pick); pointer-events: none;
-  box-shadow: 0 0 0 1px #0008, 0 4px 12px #000a;
-  transform: translate(-50%, -50%); transition: transform .18s var(--shades-ease);
+#shades-hue::after { content: ""; position: absolute; inset: calc(var(--mix-gap) / -2) 0; }
+/* Riquadro delle sfumature della tinta scelta: bianco a sinistra, tinta piena a destra, nero in basso */
+#shades-pad {
+  height: var(--pad-h); border-radius: 14px;
+  background: linear-gradient(0deg, #000 var(--r), #0000 calc(100% - var(--r))), linear-gradient(90deg, #fff var(--r), var(--pick-hue) calc(100% - var(--r)));
 }
-.shades-track[data-drag] i { transform: translate(-50%, -50%) scale(1.18); }
+.shades-track i {
+  position: absolute; width: var(--knob); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%;
+  border: 3px solid #fff; pointer-events: none;
+  box-shadow: 0 0 0 1px #0009, 0 3px 10px #0009;
+  transform: translate(-50%, -50%); transition: transform .16s var(--shades-ease);
+}
+#shades-hue i { top: 50%; left: calc(var(--r) + var(--pick-h) * (100% - var(--knob))); background: var(--pick-hue); }
+#shades-pad i {
+  left: calc(var(--r) + var(--pick-s) * (100% - var(--knob))); top: calc(var(--r) + (1 - var(--pick-v)) * (100% - var(--knob)));
+  background: var(--pick);
+}
+.shades-track[data-drag] i { transform: translate(-50%, -50%) scale(1.2); }
 /* Prima del via e dopo lo scadere: strumenti spenti, in grigio */
-#shades-mixer[data-disabled] .shades-track { cursor: default; opacity: .35; filter: grayscale(1); }
-#shades-mixer[data-disabled] label { color: var(--cg-muted); }
-.shades-slider:has(input:focus-visible) .shades-track { outline: 3px solid var(--cg-accent); outline-offset: 3px; }
+#shades-mixer[data-disabled] .shades-track { cursor: default; opacity: .3; filter: grayscale(1); }
+#shades-mixer:has(#shades-h:focus-visible) #shades-hue, #shades-mixer:has(:is(#shades-s, #shades-v):focus-visible) #shades-pad {
+  outline: 3px solid var(--cg-accent); outline-offset: 3px;
+}
 #shades-send {
   display: flex; justify-content: center; align-items: center; gap: 10px;
   min-height: var(--send-h); border: 0; border-radius: 14px; background: var(--cg-accent); color: var(--cg-accent-ink);
@@ -172,7 +177,7 @@
 #shades-stage[data-done] :is(#shades-mixer, #shades-send) { display: none; }
 #shades-stage[data-done][data-phase="question"] #shades-done {
   display: flex; align-items: center; justify-content: center; gap: 16px; box-sizing: border-box;
-  min-height: calc(3 * var(--track) + 2 * var(--row-gap) + var(--send-h) + clamp(12px, 1.9svh, 18px)); margin: 0; padding: 16px; border-radius: 16px;
+  min-height: calc(var(--hue-h) + var(--mix-gap) + var(--pad-h) + var(--tools-gap) + var(--send-h)); margin: 0; padding: 16px; border-radius: 16px;
   background: var(--cg-panel); color: var(--cg-ink); font: 800 1.15rem/1.25 var(--cg-title);
   animation: shades-rise .4s var(--shades-ease);
 }
@@ -204,7 +209,8 @@
 #shades-board li[aria-current] { box-shadow: inset 0 0 0 2px var(--cg-accent); }
 #shades-board span { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Sul maxischermo i nomi lunghi vanno a capo invece di essere tagliati */
-.host #shades-board span { white-space: normal; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Nomi senza spazi (es. Mario_Rossi_99) non vanno spezzati a meta': una riga sola con i puntini */
+.host #shades-board span { min-width: 0; }
 #shades-board small { grid-column: 2; color: var(--cg-muted); font-weight: 700; }
 #shades-board strong { grid-row: 1 / 3; grid-column: 3; white-space: nowrap; }
 .shades-dab { grid-row: 1 / 3; width: 30px; aspect-ratio: 1; border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%; box-shadow: inset 0 -3px 0 #0003; }
@@ -234,8 +240,7 @@
     column-gap: clamp(24px, 4vw, 64px);
   }
   .player #shades-stage[data-phase="reveal"] { grid-template: "hud hud" auto "easel side" minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 420px); }
-  .player #shades-tools { align-content: center; --track: clamp(40px, 6svh, 52px); --row-gap: clamp(16px, 3svh, 28px); }
-  .player .shades-slider label { font-size: 1.05rem; }
+  .player #shades-tools { align-content: center; --hue-h: 44px; --knob: 40px; --pad-h: clamp(180px, 34svh, 300px); --mix-gap: 16px; }
   .player #shades-stage[data-phase="reveal"] #shades-side { align-content: center; }
 }
 
@@ -247,9 +252,7 @@
   .player #shades-category { font-size: 1rem; }
   .player #shades-prompt strong { font-size: 1.8rem; }
   .player #shades-prompt span { font-size: 1.3rem; }
-  .player #shades-tools { --track: 56px; --row-gap: 20px; }
-  .player .shades-slider label { font-size: 1.2rem; }
-  .player #shades-tools { --send-h: 64px; }
+  .player #shades-tools { --hue-h: 52px; --knob: 46px; --pad-h: clamp(200px, 22svh, 280px); --mix-gap: 18px; --send-h: 64px; }
   .player #shades-send { font-size: 1.35rem; }
   .player #shades-result { font-size: 1.7rem; }
   .player #shades-hint, .player #shades-board li, .player .shades-swatch { font-size: 1.1rem; }
@@ -281,7 +284,7 @@
   }
   .player #shades-stage[data-phase="reveal"] { grid-template: "hud hud" auto "easel side" minmax(0, 1fr) / minmax(0, 1fr) minmax(240px, 46%); }
   .player #shades-easel { grid-template-rows: auto minmax(60px, 1fr); }
-  .player #shades-tools { align-content: center; min-height: 0; --track: clamp(30px, 9svh, 40px); --row-gap: clamp(8px, 3svh, 14px); }
+  .player #shades-tools { align-content: center; min-height: 0; --hue-h: clamp(28px, 9svh, 36px); --knob: clamp(26px, 8svh, 32px); --pad-h: clamp(72px, 30svh, 150px); --mix-gap: clamp(8px, 2.5svh, 12px); --send-h: 44px; }
   .player #shades-stage[data-done][data-phase="question"] #shades-done { min-height: 0; height: 100%; }
   .player #shades-stage[data-phase="reveal"] #shades-side { align-content: center; overflow-y: auto; }
   .player #shades-clock { width: 52px; font-size: 20px; }
@@ -293,6 +296,9 @@
   .player .shades-swatch i { height: 22px; }
   .player .shades-swatch { font-size: .75rem; gap: 2px; }
   .player #shades-stage[data-phase="reveal"] #shades-easel { gap: 6px; }
+  /* Nome e "Colora ..." sulla stessa riga: piu' spazio al disegno */
+  .player #shades-prompt span { flex-basis: auto; font-size: .85rem; }
+  .player #shades-label { gap: 2px 8px; }
   .player #shades-result { font-size: 1rem; }
 }
 
