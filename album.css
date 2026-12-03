@@ -1,0 +1,343 @@
+/* Manche 6 "Album dei ricordi": libro di carta sullo sfondo della Cultura generale. Logica in album.js. */
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/caveat-latin.woff2") format("woff2");
+}
+
+#album-stage {
+  --paper: #f5eedf;
+  --paper-edge: #e4d8bf;
+  --paper-ink: #2a2733;
+  --paper-muted: #6a5f6e;
+  --paper-good: #1d7246;
+  --paper-bad: #a8323a;
+  --leather: #5c2231;
+  --hand: "Caveat", "Segoe Print", cursive;
+  --album-ease: cubic-bezier(.16, 1, .3, 1);
+  --album-turn: cubic-bezier(.55, .05, .25, 1);
+  --gold: #e8cb77;
+  --endpaper: radial-gradient(circle at 50% 50%, #dccbaa 0 1.4px, #0000 1.9px) 0 0 / 22px 22px;
+  --gold-foil: linear-gradient(170deg, #fff1c4 0%, #e8cb77 38%, #b8913f 62%, #f3dc95 100%);
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  grid-template: "hud" auto "book" minmax(0, 1fr) / minmax(0, 1fr);
+  gap: clamp(10px, 1.6svh, 18px);
+  min-height: 0;
+  text-align: left;
+}
+
+/* HUD */
+#album-hud { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 12px; }
+#album-title { margin: 0; font: 800 clamp(1.35rem, 6vw, 2.2rem)/1 var(--cg-title); letter-spacing: -.03em; color: var(--cg-ink); }
+#album-round { color: var(--cg-accent); font-size: .6em; letter-spacing: .02em; }
+#album-phase { margin: 4px 0 0; color: var(--cg-muted); font-size: clamp(.85rem, 2vw, 1.1rem); font-weight: 700; }
+#album-stage[data-paused] #album-phase { color: var(--cg-accent); }
+#album-clock { color: var(--cg-ink); font: 800 clamp(32px, 6svh, 68px)/.95 var(--cg-title); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+#album-clock small { margin-left: 4px; color: var(--cg-muted); font-size: .36em; letter-spacing: 0; }
+#album-seconds span { display: inline-block; animation: chronology-pop .18s var(--cg-motion); }
+#album-stage[data-urgent] #album-clock { color: var(--cg-accent); }
+#album-stage[data-urgent] #album-seconds span { animation: chronology-count .38s var(--cg-motion); }
+#album-progress { position: relative; grid-column: 1 / -1; height: 4px; border-radius: 3px; background: var(--cg-line-soft); }
+#album-progress span { display: block; height: 100%; border-radius: inherit; background: var(--cg-accent); transform-origin: left; transition: transform .1s linear; }
+/* Segnalibri: dove arrivano i 3 indizi (secondi 15, 25, 35 su 45) */
+#album-progress i { position: absolute; top: -4px; left: calc(100% - var(--at)); width: 2px; height: 12px; border-radius: 1px; background: var(--cg-ink); opacity: .55; }
+#album-stage:is([data-intro], [data-phase="reveal"]) :is(#album-clock, #album-progress) { visibility: hidden; }
+
+/* Libro */
+#album-book {
+  grid-area: book;
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 520px);
+  min-height: min(100%, 460px);
+  perspective: 2600px;
+  color: var(--paper-ink);
+  transition: transform 1.3s var(--album-turn);
+}
+/* Libro chiuso: la copertina sta al centro, poi il libro scivola mentre si apre */
+.host #album-stage[data-cover] #album-book { transform: translateX(-25%); transition: none; }
+.host #album-book {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  aspect-ratio: 1.5;
+  width: min(100%, calc((100svh - 230px) * 1.5));
+  min-height: 0;
+}
+.album-page, .album-face {
+  position: relative;
+  padding: clamp(16px, 3.2vw, 34px);
+  background: var(--paper);
+  box-shadow: 0 1px 0 var(--paper-edge), 0 22px 44px -12px #000a;
+}
+#album-left { display: none; border-radius: 14px 4px 4px 14px; background: var(--endpaper), linear-gradient(to left, #d9cbb0 0, var(--paper) 9%); }
+.host #album-left { display: grid; place-items: center; grid-column: 1; grid-row: 1; }
+#album-right { grid-column: -2 / -1; grid-row: 1; display: grid; align-content: center; gap: 10px; border-radius: 4px 14px 14px 4px; }
+.player #album-right { border-radius: 14px; }
+.host #album-right { background: linear-gradient(to right, #d9cbb0 0, var(--paper) 9%); }
+
+/* Pagina che si volta: davanti indizi e risposta, dietro (sullo schermo grande) la foto da adulto */
+#album-leaf {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  position: relative;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.5s var(--album-turn), opacity .6s ease-in .5s;
+}
+/* A inizio round la pagina torna al suo posto di scatto, nascosta dalla copertina chiusa */
+#album-stage[data-intro] #album-leaf { transition: none; }
+.album-face { position: absolute; inset: 0; display: grid; align-content: start; gap: 12px; backface-visibility: hidden; border-radius: 4px 14px 14px 4px; }
+#album-front { position: relative; inset: auto; min-height: 100%; }
+.host #album-front { background: linear-gradient(to right, #d9cbb0 0, var(--paper) 9%); }
+.player .album-face { border-radius: 14px; }
+#album-back { transform: rotateY(180deg); place-items: center; align-content: center; border-radius: 14px 4px 4px 14px; background: linear-gradient(to left, #d9cbb0 0, var(--paper) 9%); }
+.player #album-back { display: none; }
+#album-stage[data-phase="reveal"] #album-leaf { transform: rotateY(-180deg); }
+.player #album-stage[data-phase="reveal"] #album-leaf { transform: rotateY(-100deg); opacity: 0; pointer-events: none; }
+/* Ombra che scorre sulla pagina mentre si volta */
+.album-face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
+#album-front::after { background: linear-gradient(to left, #0000 30%, #2a1a1066); }
+#album-back::after { background: linear-gradient(to right, #0000 30%, #2a1a1066); }
+#album-stage[data-phase="reveal"] .album-face::after { animation: album-turn-shade 1.5s var(--album-turn); }
+@keyframes album-turn-shade { 45%, 55% { opacity: 1; } }
+
+/* Copertina in pelle: chiusa durante la preparazione del round, poi si apre come un libro vero.
+   Il davanti e l'interno sono due facce: girata, si vede il risguardo di carta e non la scritta allo specchio. */
+#album-cover {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  z-index: 2;
+  position: relative;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(-180deg);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 1.3s var(--album-turn), visibility 0s linear 1.3s;
+}
+#album-stage[data-cover] #album-cover { transform: none; visibility: visible; transition: none; }
+#album-cover-front, #album-cover-inside { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#album-cover-inside {
+  transform: rotateY(180deg);
+  border-radius: 14px 4px 4px 14px;
+  background: var(--endpaper), linear-gradient(to left, #d9cbb0 0, var(--paper) 9%);
+  box-shadow: 0 22px 44px -12px #000a;
+}
+#album-cover-front {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(8px, 1.6svh, 16px);
+  padding: 40px 32px 40px 48px;
+  overflow: hidden;
+  border-radius: 6px 16px 16px 6px;
+  background:
+    repeating-linear-gradient(35deg, #ffffff06 0 2px, #0000 2px 5px),
+    radial-gradient(130% 90% at 28% 18%, #8a3a4f, var(--leather) 55%, #3a131d);
+  box-shadow: inset 0 0 0 1px #0006, inset -10px 0 24px -12px #0009, 0 26px 50px -14px #000d;
+  color: var(--gold);
+  text-align: center;
+}
+/* Dorso cucito */
+#album-cover-front::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 30px;
+  background: linear-gradient(to right, #2a0d15, #4d1a27 70%, #00000040);
+  border-right: 2px dashed #e8cb7766;
+}
+/* Doppia cornice dorata */
+#album-cover-front::after {
+  content: ""; position: absolute; inset: 18px 18px 18px 46px; border: 2px solid #e8cb77aa; border-radius: 8px;
+  box-shadow: inset 0 0 0 5px #0000, inset 0 0 0 6px #e8cb7755;
+  pointer-events: none;
+}
+.album-cover-corners {
+  position: absolute; inset: 28px 28px 28px 56px; pointer-events: none;
+  --c: var(--gold);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 30px 3px, linear-gradient(var(--c), var(--c)) top left / 3px 30px,
+    linear-gradient(var(--c), var(--c)) top right / 30px 3px, linear-gradient(var(--c), var(--c)) top right / 3px 30px,
+    linear-gradient(var(--c), var(--c)) bottom left / 30px 3px, linear-gradient(var(--c), var(--c)) bottom left / 3px 30px,
+    linear-gradient(var(--c), var(--c)) bottom right / 30px 3px, linear-gradient(var(--c), var(--c)) bottom right / 3px 30px;
+  background-repeat: no-repeat;
+}
+.album-cover-emblem { width: clamp(44px, 8svh, 72px); fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linejoin: round; filter: drop-shadow(0 1px 0 #0008); }
+#album-cover-front small { font: 800 clamp(.7rem, 1.4vw, .85rem)/1 var(--cg-title); letter-spacing: .22em; text-transform: uppercase; color: #f1dfae; opacity: .75; }
+#album-cover-front strong {
+  font: 700 clamp(3.2rem, 9vw, 6.4rem)/.86 var(--hand);
+  background: var(--gold-foil); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #2a0d15) drop-shadow(0 0 18px #e8cb7740);
+  padding: 0 .15em .08em;
+  text-wrap: balance;
+}
+.player #album-cover-front strong { font-size: clamp(3rem, 16vw, 4.6rem); }
+#album-cover-round {
+  margin-top: 4px; padding: 6px 16px; border: 1.5px solid #e8cb77aa; border-radius: 999px;
+  background: #00000033; color: #f7e8c4; font: 800 clamp(.85rem, 1.6vw, 1.05rem)/1 var(--cg-title); letter-spacing: .04em;
+}
+/* Nastro segnalibro */
+.album-cover-ribbon {
+  position: absolute; right: 22%; top: -4px; width: 22px; height: 26%;
+  background: linear-gradient(to right, #b8913f, #f3dc95 45%, #b8913f);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  box-shadow: 0 2px 6px #0007;
+}
+/* Riflesso che passa sulla pelle mentre il libro e' chiuso */
+#album-stage[data-cover] #album-cover-front { animation: album-cover-in .7s var(--album-ease) both; }
+#album-stage[data-cover] .album-cover-corners::after {
+  content: ""; position: absolute; inset: -60px; background: linear-gradient(105deg, #0000 40%, #fff3 50%, #0000 60%);
+  animation: album-sheen 2.4s ease-in-out .4s infinite;
+}
+@keyframes album-cover-in { from { transform: translateY(14px) scale(.96); opacity: 0; } }
+@keyframes album-sheen { from { transform: translateX(-70%); } 60%, to { transform: translateX(70%); } }
+
+/* La pagina di sinistra compare quando la copertina e' atterrata sopra di lei */
+#album-stage[data-cover] :is(#album-left, #album-leaf) { opacity: 0; transition: none; }
+#album-stage[data-cover] #album-right { visibility: hidden; }
+#album-left { transition: opacity .2s linear 1.15s; }
+.player #album-cover-front { border-radius: 16px; }
+.player #album-cover-inside { display: none; }
+/* Appena la copertina si e' posata, la foto da bambino viene "incollata" sulla pagina */
+.host #album-stage:not([data-cover]) #album-child-frame { animation: album-photo-in .7s var(--album-ease) 1.25s both; }
+@keyframes album-photo-in { from { transform: rotate(-10deg) translateY(-26px) scale(1.1); opacity: 0; } }
+
+/* Foto con angolini */
+#album-child-frame, #album-back figure {
+  position: relative;
+  margin: 0;
+  padding: 10px 10px 8px;
+  width: min(100%, 330px);
+  background: #fff;
+  box-shadow: 0 2px 3px #0002, 0 14px 24px -10px #0006;
+  transform: rotate(-2.2deg);
+}
+#album-back figure { transform: rotate(1.8deg); }
+#album-child-frame::before, #album-child-frame::after, #album-back figure::before, #album-back figure::after {
+  content: ""; position: absolute; width: 26px; height: 26px; background: #2a2733;
+}
+#album-child-frame::before, #album-back figure::before { top: -4px; left: -4px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+#album-child-frame::after, #album-back figure::after { right: -4px; bottom: -4px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+#album-child, #album-adult { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; background: var(--paper-edge); -webkit-user-drag: none; }
+#album-child-frame figcaption, #album-back figcaption { padding-top: 6px; font: 700 clamp(1.3rem, 2.4vw, 1.9rem)/1.1 var(--hand); text-align: center; color: var(--paper-ink); }
+
+/* Indizi scritti a mano */
+#album-clues { display: grid; gap: clamp(8px, 1.6svh, 16px); margin: 0; padding: 0; list-style: none; counter-reset: clue; }
+#album-clues li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--paper-edge); }
+#album-clues small { font: 700 clamp(1.15rem, 2vw, 1.45rem)/1 var(--hand); color: var(--leather); }
+#album-clues span { min-height: 1.15em; font: 600 clamp(1.3rem, 2.6vw, 1.75rem)/1.15 var(--hand); color: var(--paper-ink); text-wrap: pretty; }
+#album-clues li[data-waiting] small { color: var(--paper-muted); opacity: .6; }
+#album-clues li.album-write span { animation: album-write .9s var(--album-ease) both; }
+@keyframes album-write { from { clip-path: inset(0 100% 0 0); filter: blur(2px); } to { clip-path: inset(0 0 0 0); filter: none; } }
+
+/* Risposta dentro il libro */
+#album-stage #album-form { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#album-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 10px; margin: 4px 0 0; }
+#album-form label { grid-column: 1 / -1; }
+#album-form[hidden] { display: none; }
+#album-form label { font: 700 1.6rem/1 var(--hand); color: var(--paper-ink); }
+#album-input {
+  min-width: 0; min-height: 48px; padding: 0 4px; border: 0; border-bottom: 2px solid var(--paper-ink); border-radius: 0;
+  background: transparent; color: var(--paper-ink); font: 700 1.6rem/1 var(--hand); caret-color: var(--leather);
+}
+/* Vince sulla regola generale della Cultura generale che mette il font normale a tutti i campi */
+#album-stage #album-input { font-family: var(--hand); }
+#album-stage #album-send { font-family: var(--cg-title); }
+#album-input::placeholder { color: var(--paper-muted); opacity: .8; }
+#album-input:focus { outline: none; border-bottom-color: var(--leather); box-shadow: 0 3px 0 -1px var(--leather); }
+#album-input::selection { background: #e8cb7799; }
+#album-send {
+  min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px;
+  background: var(--leather); color: #f7e8c4; font: 800 1.05rem var(--cg-title); cursor: pointer;
+  transition: transform .12s ease-out, background .2s;
+}
+#album-stage #album-send { border: 0; box-shadow: 0 2px 0 #3a121d; }
+#album-send:hover:enabled { background: #6f2a3c; }
+#album-send:focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
+#album-send:active:enabled { transform: scale(.96); }
+#album-send:disabled, #album-input:disabled { opacity: .5; }
+#album-form.album-shake { animation: album-shake .4s; }
+@keyframes album-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+#album-tries-row { display: flex; align-items: center; gap: 10px; color: var(--paper-muted); font-weight: 700; font-size: .9rem; }
+#album-tries-row[hidden] { display: none; }
+#album-tries { display: flex; gap: 6px; }
+#album-tries span { width: 12px; height: 12px; border-radius: 50%; background: var(--leather); transition: background .3s, transform .3s var(--album-ease); }
+#album-tries span[data-used] { background: var(--paper-edge); transform: scale(.75); }
+#album-feedback { margin: 0; min-height: 1.3em; color: var(--paper-muted); font-weight: 700; }
+#album-feedback[data-tone="good"] { color: var(--paper-good); }
+#album-feedback[data-tone="bad"] { color: var(--paper-bad); }
+
+/* Timbro "Indovinato" sul telefono di chi ha risposto giusto */
+#album-stage[data-solved] #album-front::after {
+  content: "Indovinato!"; position: absolute; top: 18px; right: 16px; padding: 4px 12px;
+  border: 3px solid var(--paper-good); border-radius: 8px; color: var(--paper-good);
+  font: 800 1.1rem var(--cg-title); transform: rotate(8deg); opacity: .85;
+  animation: album-thud .45s var(--album-ease) both;
+}
+
+/* Rivelazione */
+#album-answer { margin: 0; font: 700 clamp(2rem, 5vw, 3.2rem)/1 var(--hand); color: var(--leather); text-wrap: balance; }
+#album-mine { margin: 0; font-weight: 800; color: var(--paper-ink); }
+#album-mine:empty { display: none; }
+#album-count { margin: 0; color: var(--paper-muted); font-size: .9rem; }
+#album-ranking { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+#album-ranking li {
+  display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; border-radius: 10px; background: #ebe1cc;
+  font-variant-numeric: tabular-nums;
+  animation: album-rise .45s var(--album-ease) backwards; animation-delay: calc(.9s + var(--i) * 70ms);
+}
+#album-ranking li[aria-current] { box-shadow: inset 0 0 0 2px var(--leather); }
+#album-stage:not([data-phase="reveal"]) #album-right > :not(#album-count) { visibility: hidden; }
+@keyframes album-rise { from { transform: translateY(8px); opacity: 0; } }
+
+/* Indizi riletti accanto al VIP adulto (solo schermo grande) */
+#album-recap { display: grid; gap: 4px; margin: 0; padding: 0 0 8px; list-style: none; border-bottom: 1px solid var(--paper-edge); }
+#album-recap li { font: 600 clamp(1.15rem, 1.9vw, 1.6rem)/1.15 var(--hand); color: var(--paper-ink); text-wrap: pretty; }
+#album-recap small { margin-right: 6px; font: inherit; font-weight: 700; color: var(--leather); }
+#album-recap:empty, .player #album-recap { display: none; }
+
+/* Dal secondo VIP: la pagina con la soluzione si volta e scopre il nuovo bambino (copie temporanee create da album.js) */
+#album-book > .album-turn-under { grid-column: 1; grid-row: 1; position: relative; inset: auto; z-index: 1; transform: none; }
+#album-book > .album-turn {
+  grid-column: -2 / -1; grid-row: 1; position: relative; z-index: 3;
+  transform-origin: left center; transform-style: preserve-3d;
+  animation: album-page-turn 1.4s var(--album-turn) forwards;
+}
+.album-turn > * { position: absolute; inset: 0; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.album-turn > .album-turn-back { transform: rotateY(180deg); }
+/* Le copie restano ferme e leggibili: niente animazioni d'ingresso ripetute, niente testi nascosti */
+#album-book :is(.album-turn, .album-turn-under) * { animation: none !important; visibility: visible !important; }
+@keyframes album-page-turn { to { transform: rotateY(-180deg); } }
+
+/* Bonus "Senza indizi!": annunciato su tutti gli schermi */
+#album-bonus { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 5; }
+.album-stamp {
+  display: grid; gap: 4px; justify-items: center; padding: 16px 30px; border-radius: 18px;
+  background: var(--cg-accent); color: var(--cg-accent-ink);
+  box-shadow: 0 0 0 5px var(--cg-bg), 0 0 0 8px var(--cg-accent), 0 24px 50px -10px #000c;
+  transform: rotate(-6deg);
+  animation: album-stamp 2.6s var(--album-ease) forwards;
+}
+.album-stamp strong { font: 800 clamp(1.8rem, 7vw, 3.4rem)/1 var(--cg-title); letter-spacing: -.03em; }
+.album-stamp span { font: 800 clamp(1rem, 3vw, 1.4rem)/1.2 var(--cg-title); }
+@keyframes album-stamp {
+  0% { transform: rotate(-14deg) scale(1.9); opacity: 0; filter: blur(6px); }
+  12% { transform: rotate(-6deg) scale(.94); opacity: 1; filter: none; }
+  18% { transform: rotate(-6deg) scale(1.03); }
+  24%, 82% { transform: rotate(-6deg) scale(1); opacity: 1; }
+  100% { transform: rotate(-6deg) translateY(-18px) scale(.96); opacity: 0; }
+}
+@keyframes album-thud { from { transform: rotate(8deg) scale(1.8); opacity: 0; } 60% { transform: rotate(8deg) scale(.95); opacity: .9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Niente rotazioni: la pagina e la copertina cambiano in dissolvenza, senza movimento */
+  #album-leaf, #album-left, #album-book { transition: opacity .3s; transition-delay: 0s; }
+  #album-cover { transform: none; transition: visibility 0s; }
+  .host #album-stage[data-cover] #album-book { transform: none; }
+  #album-stage[data-cover] #album-cover-front, .album-cover-corners::after, .album-face::after, #album-child-frame { animation: none !important; }
+  #album-clues li.album-write span, .album-stamp, #album-ranking li, #album-stage[data-solved] #album-front::after { animation-duration: .01s; animation-delay: 0s; }
+}

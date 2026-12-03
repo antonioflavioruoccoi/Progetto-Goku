@@ -1,27 +1,26 @@
 # Progetto Goku · Dr. Goku
 
-Quiz multiplayer online con licenza. Repo: `antonioflavioruoccoi/Progetto-Goku`. Sito: Worker Cloudflare `dr-goku` (https://dr-goku.antonioflavioruocco-i.workers.dev). Il server multiplayer **non è in questa repo** e non va mai sostituito.
+Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, sito: Worker Cloudflare `dr-goku` (https://dr-goku.antonioflavioruocco-i.workers.dev). Regole di gioco in `server/worker-index.js` (si pubblicano con l'opzione `server`): non sostituirlo mai con un altro server.
 
 ## Come lavorare
-- Spiega tutto in italiano, in modo semplice: l'utente non sa programmare.
-- Usa le skill disponibili: risparmiano token e riducono l'AI Slop.
-- Stile: molto catchy (animazioni, immagini, giochi interattivi), **mobile first** (touch, schermo verticale, vibrazione), tono da quizzer professionista, UX semplice e fluida.
-- Codice: pensa prima di scrivere e dichiara le ipotesi; il minimo codice che risolve; modifiche mirate nello stile esistente (segnala il codice morto altrui, non cancellarlo); definisci come verificare e controlla prima di dire "fatto".
-- Risparmio token (God Mode): [.claudeignore](.claudeignore) e [.serena/project.yml](.serena/project.yml). `app.js` e `app.css` sono enormi: cerca prima, poi apri solo le righe giuste.
+- Spiega in italiano semplice: l'utente non sa programmare.
+- Stile: catchy (animazioni, immagini, giochi), **mobile first** (touch, verticale, vibrazione), tono da quizzer professionista, UX semplice.
+- Codice: minimo indispensabile, nello stile esistente; dichiara le ipotesi; verifica prima di dire "fatto". Segnala il codice morto altrui, non cancellarlo.
+- File enormi (`app.js`, `app.css`, `server/worker-index.js`): cerca prima, apri solo le righe giuste. `app.js` è un bundle compresso senza sorgente aggiornato: modificalo con sostituzioni mirate.
+- Browser: `read_page`/`javascript_tool`; al massimo uno screenshot finale (telefono in verticale).
+- Un compito per sessione; finito e pubblicato, suggerisci una sessione nuova. Subagent `haiku` solo se fanno risparmiare.
+- Prima di toccare una parte, leggi il suo file in `docs/`.
 
-## Dove intervenire
-- **Quiz originale Pixelcard** (giocatore singolo): [index.html](index.html), [style.css](style.css), [game.js](game.js). 6 carte Pokémon, 30 secondi, immagine che si de-pixela. Pokédex in `pokemon_pokedex_nazionale.txt`, caricato con `fetch` (serve un server HTTP). In `game.js`: `cards`, `loadGame`, `renderPixels`, `resolveName`, `finishRound`. Shift+N salta alla carta successiva.
-- **Multiplayer**: `play/`, `host/`, `admin/` (stesso HTML), grafica in [app.css](app.css), logica in [app.js](app.js). Accesso Admin, inviti Host con licenza, stanze con PIN e QR, lobby, filtro nickname.
-- **Quiz**: *Pokémon* (6 carte + 6 PokéIndizi + 12 PokéPrice) e *Cultura generale* (4 manche).
-- **Immagini**: `assets/` (flags, interface, pokeindizi, pokemon-cardmarket-100-500, pokeprice), `nome-cartella/` (Cultura generale); quelle del quiz originale sono nella cartella principale.
+## Mappa (dettagli in docs/)
+- Quiz originale Pixelcard (giocatore singolo): `index.html`, `style.css`, `game.js` → [docs/pixelcard.md](docs/pixelcard.md)
+- Multiplayer, dashboard, mascotte, immagini: `play/ host/ admin/ invite/` (4 HTML identici), `app.js`, `app.css`, `dashboard.*`, `mascot.js` → [docs/multiplayer.md](docs/multiplayer.md)
+- Cultura generale, 11 manche: Popolazione, Cronologia, Puzzle, Prato fiorito, Per un pelo, Album, 50 Sfumature, Flashback, Punti di vista, Cartolina, Moooseca!
+  - [Puzzle](docs/manche-puzzle.md) · [Album](docs/manche-album.md) · [50 Sfumature](docs/manche-50-sfumature.md) · [Flashback](docs/manche-flashback.md) · [Punti di vista](docs/manche-punti-di-vista.md) · [Cartolina](docs/manche-cartolina.md) · [Moooseca!](docs/manche-moooseca.md)
+  - [Round bonus Imprevisto](docs/bonus-imprevisto.md) (dopo le manche 3, 6, 9)
+- Test: `node --test server/` (punteggi e coerenza dei dati copiati nel server).
 
 ## Backup e pubblicazione
-- Prima di una modifica grande fai un backup: dura **72 ore**, il primo task dopo la scadenza lo elimina. Attuale: `backup-2026-11-25/`, scade il 28/11/2026.
-- Dopo ogni modifica al sito, se non ci sono errori, pubblica subito **senza chiedere**, salvo indicazione contraria.
-- "Online" = su Cloudflare: `python3 .claude/deploy.py` (`rollback` per tornare indietro). Carica solo i file di [.claude/deploy-files.txt](.claude/deploy-files.txt): se aggiungi un file al sito, aggiungilo lì.
-- Dal cloud `deploy.py` fallisce con "Unauthorized" al caricamento dei file. Lì si pubblica con GitHub Actions: committa e pusha sul tuo branch, poi avvia il workflow "Pubblica online" ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) su quel branch con lo strumento GitHub `actions_run_trigger`. Opzione `server: true` solo se è cambiato `server/worker-index.js` e la richiesta lo autorizza; `rollback: true` per tornare indietro. Controlla l'esito del workflow prima di dire "online".
-
-## Verifica
-Avvia `python3 -m http.server 8000` e apri http://localhost:8000 (non con doppio clic). Quiz originale: prova avvio, pausa, risposta o scadenza, **Continua**, **Rigioca**; se cambi carte, durata o punti, aggiorna le etichette in `index.html` e `game.js`. Multiplayer: una partita vera si prova solo online. Controlla sempre in verticale su telefono.
-
-Nota: `README.md` descrive ancora il vecchio sito Pixelcard su ChatGPT e va aggiornato.
+- Prima di una modifica grande: `git tag backup-AAAA-MM-GG-<cosa>` e `git push origin --tags` (niente più archivi .tar; le cartelle `backup-*` vecchie si cancellano alla scadenza di 72 ore).
+- Dopo ogni modifica al sito senza errori, pubblica subito **senza chiedere**, salvo indicazione contraria.
+- Pubblicazione: `python3 .claude/deploy.py` (`rollback` per tornare indietro); carica solo i file di [.claude/deploy-files.txt](.claude/deploy-files.txt): se aggiungi un file al sito, aggiungilo lì.
+- Dal cloud o senza token: workflow "Pubblica online" ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)); `server: true` solo se è cambiato `server/worker-index.js`. Controlla l'esito prima di dire "online".

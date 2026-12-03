@@ -301,8 +301,7 @@ var population_comparisons_2019_default = {
 // worker/name-filter.js
 var homoglyphs = { "\u0430": "a", "\u0435": "e", "\u043E": "o", "\u0440": "p", "\u0441": "c", "\u0445": "x", "\u0456": "i", "\u0443": "y", "\u043A": "k", "\u043C": "m", "\u0442": "t", "\u0432": "b", "\u043D": "h" };
 var leet = { 0: "o", 1: "i", 2: "z", 3: "e", 4: "a", 5: "s", 6: "g", 7: "t", 8: "b", 9: "g" };
-var banned = [
-  // Blasfemia
+var blasphemy = [
   ["diocan"],
   ["dioporc"],
   ["diobest"],
@@ -331,6 +330,13 @@ var banned = [
   ["dioschifo"],
   ["ziocan"],
   ["porcozio"],
+  ["gesu", ["gesuald"]],
+  ["jesus"],
+  ["gesus"]
+];
+var banned = [
+  // Blasfemia (anche scritta al contrario, es. "oidocrop": vedi inappropriateName)
+  ...blasphemy,
   // Sessualità e volgarità
   ["sborr", ["sborni"]],
   ["cazz"],
@@ -462,16 +468,22 @@ function variants(raw) {
   return [...forms].map((plain) => ({ plain, squeezed: squeeze(plain) }));
 }
 __name(variants, "variants");
-var rules = banned.map(([root, allow = [], raw = false]) => ({
+var toRule = ([root, allow = [], raw = false]) => ({
   raw,
   root: raw ? root : squeeze(root),
   allow: raw ? allow : allow.map(squeeze)
-}));
+});
+var rules = banned.map(toRule);
+var reversedRules = blasphemy.map(toRule);
 var digitRules = [/14\W*88/, /k\W*k\W*k/i];
 function inappropriateName(nickname) {
   const name = String(nickname ?? "");
   if (digitRules.some((rule) => rule.test(name))) return true;
-  return variants(name).some((form) => rules.some(({ raw, root, allow }) => {
+  return matches(name, rules) || matches([...name].reverse().join(""), reversedRules);
+}
+__name(inappropriateName, "inappropriateName");
+function matches(name, list) {
+  return variants(name).some((form) => list.some(({ raw, root, allow }) => {
     const text = raw ? form.plain : form.squeezed;
     if (!text.includes(root)) return false;
     let rest = text;
@@ -479,7 +491,7 @@ function inappropriateName(nickname) {
     return rest.includes(root);
   }));
 }
-__name(inappropriateName, "inappropriateName");
+__name(matches, "matches");
 
 // data/population-countries.json
 var population_countries_default = {
@@ -1545,8 +1557,8 @@ var meadowPerfect = /* @__PURE__ */ __name((items, choice) => choice.length === 
 var meadowPoints = /* @__PURE__ */ __name((items, choice) => items.some((item) => item.bomb && choice.includes(item.id)) ? 0 : choice.length * MEADOW_POINTS, "meadowPoints");
 
 
-// worker/puzzle.js (manche 5)
-var PUZZLE_IMAGES = [{"name": "Baby Yoda (Grogu)", "answers": ["Baby Yoda", "Grogu", "Din Grogu", "Il Bambino", "The Child"], "image": "assets/puzzle/ef16e38490905e14703c.webp", "ratio": 2.3333, "cols": 6, "rows": 6, "order": [34, 23, 24, 32, 29, 18, 31, 25, 17, 22, 33, 28, 19, 35, 26, 12, 20, 27, 11, 21, 13, 10, 8, 16, 9, 14, 15]}, {"name": "Roberto Benigni", "answers": ["Roberto Benigni", "Benigni"], "image": "assets/puzzle/509836421ab2dbb113f2.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [30, 35, 24, 29, 18, 23, 31, 34, 0, 5, 25, 28, 1, 6, 11, 19, 22, 32, 33, 2, 3, 12, 17, 7, 16, 26, 27, 13, 9, 8, 20, 14, 21, 15]}, {"name": "La Dama con l'ermellino", "answers": ["Dama con l'ermellino", "Dama con ermellino", "Dama dell'ermellino"], "image": "assets/puzzle/249874478dcec223a8f9.webp", "ratio": 0.727, "cols": 6, "rows": 6, "order": [30, 24, 19, 34, 28, 22, 31, 25, 16, 32, 20, 27, 33, 26, 21, 8, 14, 9, 15]}, {"name": "Joker", "answers": ["Joker", "Il Joker", "Joaquin Phoenix", "Arthur Fleck"], "image": "assets/puzzle/695583b7cbf174b434b0.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [34, 32, 26, 20, 27, 7, 16, 33, 21, 9, 14, 15, 8, 3, 2]}, {"name": "Marcello Mastroianni", "answers": ["Marcello Mastroianni", "Mastroianni"], "image": "assets/puzzle/f993435276761b943f77.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [35, 31, 29, 34, 4, 28, 32, 22, 2, 10, 26, 33, 3, 27, 20, 8, 9, 21, 16, 14, 15]}, {"name": "Miles Morales (Spider-Man)", "answers": ["Miles Morales", "Miles", "Spider-Man", "Spiderman", "Uomo Ragno", "Spider-Man Miles Morales"], "image": "assets/puzzle/b03f4b10696d9e134cd5.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [2, 34, 28, 33, 22, 10, 26, 16, 3, 20, 27, 21, 14, 15, 9, 8]}, {"name": "La Gioconda (Monna Lisa)", "answers": ["Gioconda", "Monna Lisa", "Mona Lisa"], "image": "assets/puzzle/d2ba0758bd6cba46132a.webp", "ratio": 0.671, "cols": 6, "rows": 6, "order": [30, 35, 24, 29, 31, 34, 18, 23, 25, 28, 12, 17, 19, 22, 6, 11, 32, 33, 26, 27, 7, 10, 20, 21, 13, 16, 2, 3, 14, 15, 8, 9]}, {"name": "Sophia Loren", "answers": ["Sophia Loren", "Sofia Loren", "Loren"], "image": "assets/puzzle/c0757651c29649737c43.webp", "ratio": 0.808, "cols": 6, "rows": 6, "order": [30, 24, 34, 28, 31, 2, 22, 25, 32, 33, 7, 26, 3, 20, 27, 10, 21, 8, 14, 16, 9, 15]}, {"name": "Avengers: Endgame", "answers": ["Avengers Endgame", "Avengers", "Endgame", "Vendicatori"], "image": "assets/puzzle/8a33d493c69d6a949335.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [32, 33, 28, 26, 22, 10, 16, 27, 20, 3, 21, 9, 14, 8, 15, 2]}, {"name": "Balena", "answers": ["Balena", "Balene", "Megattera"], "image": "assets/puzzle/add3877510b6ab4e0d78.webp", "ratio": 1.7778, "cols": 6, "rows": 6, "order": [33, 27, 1, 4, 23, 11, 17, 2, 22, 3, 16, 10, 21, 14, 13, 9, 8, 6, 15, 7]}, {"name": "Bradipo", "answers": ["Bradipo"], "image": "assets/puzzle/b0bff1cd1754f86cbc6e.webp", "ratio": 1.3333, "cols": 6, "rows": 6, "order": [32, 35, 26, 18, 29, 23, 19, 17, 27, 13, 28, 22, 20, 10, 21, 16, 8, 14, 9, 15]}, {"name": "Farfalle", "answers": ["Farfalle", "Farfalla", "Farfalle monarca", "Monarca"], "image": "assets/puzzle/79b9565c8a4c3e0345e1.webp", "ratio": 1.7778, "cols": 6, "rows": 6, "order": [30, 35, 29, 32, 24, 23, 34, 17, 27, 31, 19, 28, 33, 14, 9, 25, 20, 16, 26, 22, 21, 15]}, {"name": "Il bacio di Klimt", "answers": ["Il bacio", "Bacio", "Il bacio di Klimt", "The Kiss"], "image": "assets/puzzle/b6eff5d88d7806730478.webp", "ratio": 0.999, "cols": 6, "rows": 6, "order": [30, 24, 34, 29, 22, 25, 31, 7, 13, 10, 33, 28, 19, 32, 16, 20, 26, 2, 27, 14, 21, 8, 15, 9, 3]}, {"name": "Koala", "answers": ["Koala"], "image": "assets/puzzle/8369fd6d86ba3a447a08.webp", "ratio": 1.0, "cols": 6, "rows": 6, "order": [30, 35, 24, 18, 31, 29, 2, 34, 25, 12, 32, 19, 5, 28, 33, 11, 26, 22, 13, 4, 27, 20, 8, 21, 14, 3, 10, 16, 9, 15]}, {"name": "L'Urlo di Munch", "answers": ["L'urlo", "Urlo", "L'urlo di Munch", "The Scream"], "image": "assets/puzzle/f91f1932a22f424cfe1a.webp", "ratio": 0.785, "cols": 6, "rows": 6, "order": [2, 3, 6, 11, 30, 35, 7, 10, 24, 29, 31, 34, 17, 18, 23, 8, 9, 16, 25, 28, 32, 33, 12, 13, 14, 15, 26, 27, 22, 19, 20, 21]}, {"name": "Maria De Filippi", "answers": ["Maria De Filippi", "De Filippi"], "image": "assets/puzzle/bc439e3644562152dd9b.webp", "ratio": 0.651, "cols": 6, "rows": 6, "order": [30, 35, 24, 29, 31, 34, 19, 25, 22, 28, 32, 33, 26, 20, 27, 10, 16, 21, 8, 14, 9, 15]}, {"name": "Marco Mengoni", "answers": ["Marco Mengoni", "Mengoni"], "image": "assets/puzzle/049e0618b00d8ae089a0.webp", "ratio": 1.0, "cols": 6, "rows": 6, "order": [30, 34, 25, 28, 22, 31, 13, 19, 32, 16, 26, 20, 27, 33, 21, 14, 2, 15, 3, 8, 9]}, {"name": "Mina", "answers": ["Mina", "Mina Mazzini"], "image": "assets/puzzle/f27825068685500a1756.webp", "ratio": 1.0, "cols": 6, "rows": 6, "order": [35, 4, 31, 29, 23, 34, 1, 6, 25, 32, 12, 18, 2, 28, 33, 19, 10, 22, 13, 3, 7, 8, 9, 20, 21, 16, 26, 27, 14, 15]}, {"name": "Notte stellata di Van Gogh", "answers": ["Notte stellata", "La notte stellata", "Starry Night"], "image": "assets/puzzle/2a6c4ba678b6c38f76d3.webp", "ratio": 1.6, "cols": 6, "rows": 6, "order": [30, 29, 23, 35, 0, 24, 11, 34, 18, 28, 17, 2, 26, 32, 21, 27, 22, 12, 3, 25, 16, 6, 31, 1, 10, 19, 20, 13, 4, 5, 7, 33, 15, 9, 8, 14]}, {"name": "Tigre", "answers": ["Tigre", "Tigri"], "image": "assets/puzzle/123170fcfc7a0b24a830.webp", "ratio": 0.8, "cols": 6, "rows": 6, "order": [32, 34, 25, 28, 33, 1, 4, 19, 26, 2, 10, 22, 27, 7, 13, 20, 8, 9, 16, 21, 14, 15]}, {"name": "Tom Cruise", "answers": ["Tom Cruise", "Cruise"], "image": "assets/puzzle/ca4f86e2fcf59395023b.webp", "ratio": 1.5748, "cols": 6, "rows": 6, "order": [32, 33, 25, 19, 26, 27, 20, 21, 2, 14, 15, 3, 8, 9]}, {"name": "Yu-Gi-Oh!", "answers": ["Yu-Gi-Oh", "Yugioh", "Yugi", "Yami Yugi"], "image": "assets/puzzle/f485c2afa80fb3a521d8.webp", "ratio": 2.0204, "cols": 6, "rows": 6, "order": [30, 35, 24, 29, 31, 18, 32, 34, 25, 5, 23, 26, 17, 11, 33, 28, 19, 3, 27, 13, 20, 14, 8, 4, 9, 10, 15, 21, 22, 16]}];
+// worker/puzzle.js (manche 3)
+var PUZZLE_IMAGES = [{"name": "Baby Yoda (Grogu)", "answers": ["Baby Yoda", "Grogu", "Din Grogu", "Il Bambino", "The Child"], "image": "assets/puzzle/ef16e38490905e14703c.webp", "ratio": 2.3333, "cols": 6, "rows": 6, "order": [34, 23, 24, 32, 29, 18, 31, 25, 17, 22, 33, 28, 19, 35, 26, 12, 20, 27, 11, 21, 13, 10, 8, 16, 9, 14, 15]}, {"name": "Roberto Benigni", "answers": ["Roberto Benigni", "Benigni"], "image": "assets/puzzle/509836421ab2dbb113f2.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [30, 35, 24, 29, 18, 23, 31, 34, 0, 5, 25, 28, 1, 6, 11, 19, 22, 32, 33, 2, 3, 12, 17, 7, 16, 26, 27, 13, 9, 8, 20, 14, 21, 15]}, {"name": "La Dama con l'ermellino", "answers": ["Dama con l'ermellino", "Dama con ermellino", "Dama dell'ermellino"], "image": "assets/puzzle/249874478dcec223a8f9.webp", "ratio": 0.727, "cols": 6, "rows": 6, "order": [30, 24, 19, 34, 28, 22, 31, 25, 16, 32, 20, 27, 33, 26, 21, 8, 14, 9, 15]}, {"name": "Joker", "answers": ["Joker", "Il Joker", "Joaquin Phoenix", "Arthur Fleck"], "image": "assets/puzzle/695583b7cbf174b434b0.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [34, 32, 26, 20, 27, 7, 16, 33, 21, 9, 14, 15, 8, 3, 2]}, {"name": "Marcello Mastroianni", "answers": ["Marcello Mastroianni", "Mastroianni"], "image": "assets/puzzle/f993435276761b943f77.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [35, 31, 29, 34, 4, 28, 32, 22, 2, 10, 26, 33, 3, 27, 20, 8, 9, 21, 16, 14, 15]}, {"name": "Miles Morales (Spider-Man)", "answers": ["Miles Morales", "Miles", "Spider-Man", "Spiderman", "Uomo Ragno", "Spider-Man Miles Morales"], "image": "assets/puzzle/b03f4b10696d9e134cd5.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [2, 34, 28, 33, 22, 10, 26, 16, 3, 20, 27, 21, 14, 15, 9, 8]}, {"name": "La Gioconda (Monna Lisa)", "answers": ["Gioconda", "Monna Lisa", "Mona Lisa"], "image": "assets/puzzle/d2ba0758bd6cba46132a.webp", "ratio": 0.671, "cols": 6, "rows": 6, "order": [30, 35, 24, 29, 31, 34, 18, 23, 25, 28, 12, 17, 19, 22, 6, 11, 32, 33, 26, 27, 7, 10, 20, 21, 13, 16, 2, 3, 14, 15, 8, 9]}, {"name": "Sophia Loren", "answers": ["Sophia Loren", "Sofia Loren", "Loren"], "image": "assets/puzzle/c0757651c29649737c43.webp", "ratio": 0.808, "cols": 6, "rows": 6, "order": [30, 24, 34, 28, 31, 2, 22, 25, 32, 33, 7, 26, 3, 20, 27, 10, 21, 8, 14, 16, 9, 15]}, {"name": "Avengers: Endgame", "answers": ["Avengers Endgame", "Avengers", "Endgame", "Vendicatori"], "image": "assets/puzzle/8a33d493c69d6a949335.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [32, 33, 28, 26, 22, 10, 16, 27, 20, 3, 21, 9, 14, 8, 15, 2]}, {"name": "Goku (Dragon Ball)", "answers": ["Goku", "Son Goku", "Kakarot", "Dragon Ball"], "image": "assets/puzzle/d54b03ea9f996f8f6211.webp", "ratio": 1.321, "cols": 6, "rows": 6, "order": [33, 25, 0, 10, 12, 1, 6, 7, 11, 13, 27, 24, 5, 9, 8, 2, 22, 20, 16, 21, 14, 15]}, {"name": "Pikachu", "answers": ["Pikachu", "Pokemon"], "image": "assets/puzzle/7029714ded97b689127e.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [6, 22, 12, 23, 17, 18, 1, 9, 4, 19, 21, 3, 2, 13, 26, 8, 32, 27, 20, 14, 15, 33]}, {"name": "Titanic", "answers": ["Titanic", "Jack e Rose"], "image": "assets/puzzle/cf86c316e90a4f12ed29.webp", "ratio": 2.3419, "cols": 6, "rows": 6, "order": [23, 25, 30, 32, 3, 7, 9, 1, 18, 22, 24, 20, 33, 26, 14, 2, 8, 13, 27, 15, 19, 21]}, {"name": "Il bacio di Klimt", "answers": ["Il bacio", "Bacio", "Il bacio di Klimt", "The Kiss"], "image": "assets/puzzle/b6eff5d88d7806730478.webp", "ratio": 0.999, "cols": 6, "rows": 6, "order": [30, 24, 34, 29, 22, 25, 31, 7, 13, 10, 33, 28, 19, 32, 16, 20, 26, 2, 27, 14, 21, 8, 15, 9, 3]}, {"name": "Avatar", "answers": ["Avatar", "Neytiri", "Na'vi", "Navi"], "image": "assets/puzzle/5bf2095e1c67238ee632.webp", "ratio": 1.7762, "cols": 6, "rows": 6, "order": [23, 19, 4, 13, 7, 25, 31, 28, 10, 34, 22, 16, 32, 9, 3, 26, 2, 20, 15, 21, 8, 14]}, {"name": "L'Urlo di Munch", "answers": ["L'urlo", "Urlo", "L'urlo di Munch", "The Scream"], "image": "assets/puzzle/f91f1932a22f424cfe1a.webp", "ratio": 0.785, "cols": 6, "rows": 6, "order": [2, 3, 6, 11, 30, 35, 7, 10, 24, 29, 31, 34, 17, 18, 23, 8, 9, 16, 25, 28, 32, 33, 12, 13, 14, 15, 26, 27, 22, 19, 20, 21]}, {"name": "Maria De Filippi", "answers": ["Maria De Filippi", "De Filippi"], "image": "assets/puzzle/bc439e3644562152dd9b.webp", "ratio": 0.651, "cols": 6, "rows": 6, "order": [30, 35, 24, 29, 31, 34, 19, 25, 22, 28, 32, 33, 26, 20, 27, 10, 16, 21, 8, 14, 9, 15]}, {"name": "Renato Zero", "answers": ["Renato Zero", "Zero", "Renato Fiacchini"], "image": "assets/puzzle/73fc4e946ab251d3e4bf.webp", "ratio": 1.3761, "cols": 6, "rows": 6, "order": [35, 29, 23, 17, 11, 5, 34, 28, 4, 10, 33, 22, 16, 30, 24, 0, 3, 31, 9, 32, 21]}, {"name": "Mina", "answers": ["Mina", "Mina Mazzini"], "image": "assets/puzzle/f27825068685500a1756.webp", "ratio": 1.0, "cols": 6, "rows": 6, "order": [35, 4, 31, 29, 23, 34, 1, 6, 25, 32, 12, 18, 2, 28, 33, 19, 10, 22, 13, 3, 7, 8, 9, 20, 21, 16, 26, 27, 14, 15]}, {"name": "Notte stellata di Van Gogh", "answers": ["Notte stellata", "La notte stellata", "Starry Night"], "image": "assets/puzzle/2a6c4ba678b6c38f76d3.webp", "ratio": 1.6, "cols": 6, "rows": 6, "order": [30, 29, 23, 35, 0, 24, 11, 34, 18, 28, 17, 2, 26, 32, 21, 27, 22, 12, 3, 25, 16, 6, 31, 1, 10, 19, 20, 13, 4, 5, 7, 33, 15, 9, 8, 14]}, {"name": "Il Padrino", "answers": ["Il Padrino", "Padrino", "The Godfather", "Don Vito Corleone", "Vito Corleone", "Don Corleone"], "image": "assets/puzzle/22bb7fe2c2e41eb56374.webp", "ratio": 1.3333, "cols": 6, "rows": 6, "order": [11, 22, 12, 2, 3, 27, 25, 24, 9, 13, 23, 10, 17, 26, 18, 8, 15, 20, 14, 21, 16, 19]}, {"name": "Tom Cruise", "answers": ["Tom Cruise", "Cruise"], "image": "assets/puzzle/ca4f86e2fcf59395023b.webp", "ratio": 1.5748, "cols": 6, "rows": 6, "order": [32, 33, 25, 19, 26, 27, 20, 21, 2, 14, 15, 3, 8, 9]}, {"name": "Yu-Gi-Oh!", "answers": ["Yu-Gi-Oh", "Yugioh", "Yugi", "Yami Yugi"], "image": "assets/puzzle/f485c2afa80fb3a521d8.webp", "ratio": 2.0204, "cols": 6, "rows": 6, "order": [30, 35, 24, 29, 31, 18, 32, 34, 25, 5, 23, 26, 17, 11, 33, 28, 19, 3, 27, 13, 20, 14, 8, 4, 9, 10, 15, 21, 22, 16]}];
 var PUZZLE_ROUNDS = 5;
 var PUZZLE_TILE_MS = 3e3;
 var PUZZLE_POINTS_PER_SECOND = 3;
@@ -1578,21 +1590,407 @@ var puzzleMatch = /* @__PURE__ */ __name((answer, accepted) => {
 var drawPuzzle = /* @__PURE__ */ __name(() => pick(PUZZLE_IMAGES.map((_, i) => i), PUZZLE_ROUNDS), "drawPuzzle");
 var puzzleDuration = /* @__PURE__ */ __name((item) => item.order.length * PUZZLE_TILE_MS, "puzzleDuration");
 
+// worker/album.js (manche 6 "Album dei ricordi"). I dati li scrive server/build-album.py da album-dei-ricordi/indizi.json
+// album-data:start
+var ALBUM_VIPS = [{"name": "Amadeus", "answers": ["Amadeus"], "clues": ["Il mio vero nome è Amedeo Sebastiani e sono nato a Ravenna.", "Ho iniziato come DJ a Radio Deejay.", "Ho condotto cinque Festival di Sanremo di fila, dal 2020 al 2024."], "child": "assets/album/8edc66f69a3e5bcab246.jpg", "adult": "assets/album/0905a1086e8753914fcd.jpg"}, {"name": "Antonino Cannavacciuolo", "answers": ["Antonino Cannavacciuolo", "Cannavacciuolo"], "clues": ["Sono nato a Vico Equense nel 1975.", "Il mio ristorante stellato è Villa Crespi, sul lago d'Orta.", "Sono il giudice più grosso di MasterChef Italia e conduco Cucine da incubo."], "child": "assets/album/3e3d01f5644e94c1db8f.webp", "adult": "assets/album/dbcbf132575a30d3c098.jpg"}, {"name": "Bill Clinton", "answers": ["Bill Clinton", "Clinton"], "clues": ["Sono nato a Hope, in Arkansas, nel 1946.", "Suono il sassofono e sono stato governatore dell'Arkansas.", "Sono stato il 42° presidente degli Stati Uniti, marito di Hillary."], "child": "assets/album/1c8a69b957a2524d51a5.webp", "adult": "assets/album/9729f06a245e037ce82c.jpg"}, {"name": "Carlo Conti", "answers": ["Carlo Conti", "Conti"], "clues": ["Sono nato a Firenze nel 1961 e ho iniziato in radio.", "Ho condotto L'Eredità e Tale e quale show.", "Ho presentato Sanremo dal 2015 al 2017 e sono tornato a condurlo nel 2025."], "child": "assets/album/380ffc5041d1497d969c.jpg", "adult": "assets/album/ca0970f53089f3a80aa3.avif"}, {"name": "Chiara Ferragni", "answers": ["Chiara Ferragni", "Ferragni"], "clues": ["Sono nata a Cremona nel 1987 e ho studiato alla Bocconi.", "Il mio blog si chiamava The Blonde Salad.", "Sono l'influencer più famosa d'Italia e ho sposato Fedez."], "child": "assets/album/88d321ae7ce3f2cc2129.webp", "adult": "assets/album/66ad7e6bb3283d9c97a8.webp"}, {"name": "Elettra Lamborghini", "answers": ["Elettra Lamborghini", "Lamborghini"], "clues": ["Sono nata a Bologna nel 1994, in una famiglia famosa per i trattori.", "Sono diventata famosa con il twerking e il reality Super Shore.", "Ho cantato Musica (e il resto scompare) a Sanremo e mio nonno fondò le auto con il toro."], "child": "assets/album/7cd81c40455cd614c462.jpg", "adult": "assets/album/d4a9d20206b057352d99.jpg"}, {"name": "Elisabetta Canalis", "answers": ["Elisabetta Canalis", "Canalis"], "clues": ["Sono nata a Sassari nel 1978.", "Sono stata una velina di Striscia la notizia.", "Sono stata la fidanzata di George Clooney."], "child": "assets/album/2c28514823c9c923c066.webp", "adult": "assets/album/533224ac99db4fc94500.jpg"}, {"name": "Fiorello", "answers": ["Fiorello"], "clues": ["Il mio primo nome è Rosario e sono nato a Catania nel 1960.", "Ho iniziato come animatore nei villaggi e sono esploso con il Karaoke.", "Ho fatto Viva Rai2! con il mio amico Amadeus: sono lo showman per eccellenza."], "child": "assets/album/9710d5d64a67b618b166.jpg", "adult": "assets/album/9e9c12ebd7abbca57f75.jpg"}, {"name": "Laura Pausini", "answers": ["Laura Pausini", "Pausini"], "clues": ["Sono nata a Faenza e cresciuta a Solarolo.", "Ho vinto un Grammy e un Golden Globe.", "Ho vinto Sanremo Giovani nel 1993 con La solitudine."], "child": "assets/album/770da1965b8787a22331.jpg", "adult": "assets/album/539855f364aa7718c2a2.jpg"}, {"name": "Raffaella Carrà", "answers": ["Raffaella Carrà", "Carrà"], "clues": ["Il mio vero cognome era Pelloni e sono nata a Bologna nel 1943.", "Ho scandalizzato la TV mostrando l'ombelico.", "Ho cantato Tanti auguri e A far l'amore comincia tu."], "child": "assets/album/e830a0547496a83e3c87.webp", "adult": "assets/album/56f21ebc6af5e93eeb21.jpg"}, {"name": "Selena Gomez", "answers": ["Selena Gomez", "Gomez"], "clues": ["Sono nata in Texas nel 1992 e porto il nome di una cantante tejana.", "Ho fondato Rare Beauty e recito in Only Murders in the Building.", "Sono diventata famosa con I maghi di Waverly su Disney Channel."], "child": "assets/album/8d2d0f4d00cf893157ab.webp", "adult": "assets/album/f762bfb18398e2fe8d7f.webp"}, {"name": "Stefano De Martino", "answers": ["Stefano De Martino", "De Martino"], "clues": ["Sono nato a Torre Annunziata nel 1989.", "Sono diventato famoso come ballerino ad Amici.", "Conduco Affari tuoi e sono stato sposato con Belén Rodríguez."], "child": "assets/album/9b656626bb5d7b5c7634.webp", "adult": "assets/album/5fd182c00084772d6db6.jpg"}, {"name": "Terence Hill", "answers": ["Terence Hill", "Hill"], "clues": ["Il mio vero nome è Mario Girotti e sono nato a Venezia.", "Al cinema facevo coppia fissa con Bud Spencer.", "Sono Don Matteo, il prete che indaga in bicicletta."], "child": "assets/album/566bc38d8fa67dc2fb52.jpg", "adult": "assets/album/7f37e64900402327acc5.webp"}, {"name": "Tiziano Ferro", "answers": ["Tiziano Ferro", "Ferro"], "clues": ["Sono nato a Latina nel 1980.", "Il mio primo album si chiamava Rosso relativo.", "Ho cantato Xdono e Sere nere."], "child": "assets/album/66b225c35469d33b00ca.jpg", "adult": "assets/album/c6361f45ece95fe2a564.webp"}, {"name": "Totò", "answers": ["Totò"], "clues": ["Il mio vero nome era Antonio de Curtis e sono nato nel Rione Sanità.", "Ho scritto la poesia 'A livella.", "Sono il principe della risata: «Siamo uomini o caporali?»"], "child": "assets/album/a615a6917c244ab3d949.jpg", "adult": "assets/album/01009d4fe6b2e9f0ffd9.jpg"}, {"name": "Vasco Rossi", "answers": ["Vasco Rossi", "Rossi"], "clues": ["Sono nato a Zocca, in provincia di Modena, nel 1952.", "Mi chiamano il Blasco.", "Ho cantato Albachiara e Vita spericolata."], "child": "assets/album/d6781897713ce4839138.jpg", "adult": "assets/album/c1c74370764ef3f0af61.jpg"}, {"name": "Will Smith", "answers": ["Will Smith", "Smith"], "clues": ["Sono nato a Filadelfia nel 1968 e ho iniziato come rapper.", "Ho vinto l'Oscar per Una famiglia vincente - King Richard.", "Ero Willy, il principe di Bel-Air, e ho girato Men in Black."], "child": "assets/album/d53a595bfcd56bc42362.webp", "adult": "assets/album/e49c6f1323ec596d8bef.jpg"}];
+// album-data:end
+var ALBUM_ROUNDS = 5;
+var ALBUM_DURATION = 45e3;
+var ALBUM_CLUE_AT = [15e3, 25e3, 35e3];
+var ALBUM_POINTS_PER_SECOND = 5;
+var ALBUM_BONUS = 50;
+var ALBUM_INTRO = 3e3;
+var ALBUM_ATTEMPTS = 3;
+var albumMatch = /* @__PURE__ */ __name((answer, accepted) => {
+  const guess = String(answer).replace(/^\s*mi\s+chiamo\s*/i, "");
+  const [full, ...surnames] = accepted;
+  if (puzzleMatch(guess, [full])) return true;
+  // Solo il cognome: nessun refuso se e' corto (Rossi, Conti, Hill), uno se e' lungo (Cannavacciuolo)
+  const key = puzzleKey(guess);
+  if (key && surnames.some((name) => puzzleDistance(key, puzzleKey(name)) <= (puzzleKey(name).length >= 8 ? 1 : 0))) return true;
+  // Nome d'arte di una parola scritto con il nome di battesimo davanti ("Rosario Fiorello")
+  const words = guess.trim().split(/\s+/);
+  return !/\s/.test(full.trim()) && words.length > 1 && puzzleMatch(words.slice(1).join(" "), [full]);
+}, "albumMatch");
+var drawAlbum = /* @__PURE__ */ __name(() => ALBUM_VIPS.length >= ALBUM_ROUNDS ? pick(ALBUM_VIPS.map((_, i) => i), ALBUM_ROUNDS) : void 0, "drawAlbum");
+var albumElapsed = /* @__PURE__ */ __name((remaining) => ALBUM_DURATION - remaining, "albumElapsed");
+var albumCluesShown = /* @__PURE__ */ __name((r, remaining, revealed) => revealed ? 3 : Date.now() < r.starts_at && r.phase === "question" ? 0 : ALBUM_CLUE_AT.filter((at) => albumElapsed(remaining) >= at).length, "albumCluesShown");
+
+// worker/shades.js (manche 7 "50 Sfumature"). I dati li scrive server/build-sfumature.py da 50sfumature/elementi.json
+// shades-data:start
+var SHADES_ITEMS = [{"name": "Bandiera dell'Italia", "category": "Bandiere", "part": "la banda a sinistra", "image": "assets/sfumature/c91d5062793a042c6460.png", "mask": "assets/sfumature/c91d5062793a042c6460-m.png", "ratio": 1.4765, "color": "#009246"}, {"name": "Bandiera del Brasile", "category": "Bandiere", "part": "lo sfondo", "image": "assets/sfumature/835086d9115ecb0e65da.png", "mask": "assets/sfumature/835086d9115ecb0e65da-m.png", "ratio": 1.4103, "color": "#009440"}, {"name": "Bandiera del Canada", "category": "Bandiere", "part": "le bande e la foglia d'acero", "image": "assets/sfumature/f2d1e6b8a1490a35e432.png", "mask": "assets/sfumature/f2d1e6b8a1490a35e432-m.png", "ratio": 1.9412, "color": "#d52b1e"}, {"name": "Bandiera della Germania", "category": "Bandiere", "part": "la banda in basso", "image": "assets/sfumature/3e0449efebf4d939013a.png", "mask": "assets/sfumature/3e0449efebf4d939013a-m.png", "ratio": 1.6337, "color": "#ffce00"}, {"name": "Bandiera del Giappone", "category": "Bandiere", "part": "il disco al centro", "image": "assets/sfumature/645ead8fced42b19b3ce.png", "mask": "assets/sfumature/645ead8fced42b19b3ce-m.png", "ratio": 1.4765, "color": "#bc002d"}, {"name": "Bandiera della Svezia", "category": "Bandiere", "part": "lo sfondo", "image": "assets/sfumature/aa477915030208207192.png", "mask": "assets/sfumature/aa477915030208207192-m.png", "ratio": 1.5714, "color": "#005293"}, {"name": "IKEA", "category": "Loghi", "part": "l'ovale", "image": "assets/sfumature/59a6d92a4899ae0c5dcd.png", "mask": "assets/sfumature/59a6d92a4899ae0c5dcd-m.png", "ratio": 2.3913, "color": "#fbd914"}, {"name": "LEGO", "category": "Loghi", "part": "il quadrato di sfondo", "image": "assets/sfumature/e3e89b05e8c1637caad3.png", "mask": "assets/sfumature/e3e89b05e8c1637caad3-m.png", "ratio": 1.0, "color": "#e3000b"}, {"name": "McDonald's", "category": "Loghi", "part": "gli archi della M", "image": "assets/sfumature/76a31ac7c1bc643c8085.png", "mask": "assets/sfumature/76a31ac7c1bc643c8085-m.png", "ratio": 1.1379, "color": "#ffcc00"}, {"name": "Nutella", "category": "Loghi", "part": "le lettere «utella»", "image": "assets/sfumature/a84dc2e89e3ac4dc3d14.png", "mask": "assets/sfumature/a84dc2e89e3ac4dc3d14-m.png", "ratio": 3.5294, "color": "#e3001a"}, {"name": "Spotify", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/905848c7bc4e9d583056.png", "mask": "assets/sfumature/905848c7bc4e9d583056-m.png", "ratio": 0.9697, "color": "#1ed760"}, {"name": "Starbucks", "category": "Loghi", "part": "la sirena e l'anello", "image": "assets/sfumature/ff26b9d1ccca1721612b.png", "mask": "assets/sfumature/ff26b9d1ccca1721612b-m.png", "ratio": 0.9879, "color": "#00643c"}, {"name": "Bugs Bunny", "category": "Cartoni", "part": "il pelo", "image": "assets/sfumature/e1e9f8bae9cf3d0a42a7.png", "mask": "assets/sfumature/e1e9f8bae9cf3d0a42a7-m.png", "ratio": 0.6364, "color": "#b6bcbf"}, {"name": "Homer Simpson", "category": "Cartoni", "part": "la pelle", "image": "assets/sfumature/48e93dbbdeba6788feef.png", "mask": "assets/sfumature/48e93dbbdeba6788feef-m.png", "ratio": 0.503, "color": "#fdd90f"}, {"name": "SpongeBob", "category": "Cartoni", "part": "il corpo", "image": "assets/sfumature/297333ee561b21bbbfcc.png", "mask": "assets/sfumature/297333ee561b21bbbfcc-m.png", "ratio": 0.7803, "color": "#fff579"}, {"name": "Stitch", "category": "Cartoni", "part": "il corpo", "image": "assets/sfumature/459d96be9fc6da3f299f.png", "mask": "assets/sfumature/459d96be9fc6da3f299f-m.png", "ratio": 0.7318, "color": "#5372a6"}, {"name": "Titti", "category": "Cartoni", "part": "le piume", "image": "assets/sfumature/a815cb37f6653511e192.png", "mask": "assets/sfumature/a815cb37f6653511e192-m.png", "ratio": 0.5697, "color": "#ffe512"}, {"name": "Garfield", "category": "Cartoni", "part": "il pelo", "image": "assets/sfumature/d9086b4a6e66424bc818.png", "mask": "assets/sfumature/d9086b4a6e66424bc818-m.png", "ratio": 1.6418, "color": "#f59e36"}, {"name": "Coca-Cola", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/1ba47bb0f574421e84b9.png", "mask": "assets/sfumature/1ba47bb0f574421e84b9-m.png", "ratio": 2.8326, "color": "#d10013"}, {"name": "YouTube", "category": "Loghi", "part": "il rettangolo", "image": "assets/sfumature/b18784098db46fcbd761.png", "mask": "assets/sfumature/b18784098db46fcbd761-m.png", "ratio": 1.3895, "color": "#ff0000"}, {"name": "Netflix", "category": "Loghi", "part": "la N", "image": "assets/sfumature/ad86dc60dad906bbaaab.png", "mask": "assets/sfumature/ad86dc60dad906bbaaab-m.png", "ratio": 0.5758, "color": "#e50914"}, {"name": "Pinterest", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/e97d4bb57eadde7221b9.png", "mask": "assets/sfumature/e97d4bb57eadde7221b9-m.png", "ratio": 0.9985, "color": "#bd081c"}, {"name": "Reddit", "category": "Loghi", "part": "il fumetto", "image": "assets/sfumature/1131383e080b535b710c.png", "mask": "assets/sfumature/1131383e080b535b710c-m.png", "ratio": 1.0, "color": "#ff4500"}, {"name": "easyJet", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/0f1a6c9e893fde84cd90.png", "mask": "assets/sfumature/0f1a6c9e893fde84cd90-m.png", "ratio": 3.6667, "color": "#ff6600"}, {"name": "Shell", "category": "Loghi", "part": "la conchiglia", "image": "assets/sfumature/1d62b15497ef02be3995.png", "mask": "assets/sfumature/1d62b15497ef02be3995-m.png", "ratio": 1.0732, "color": "#ffd500"}, {"name": "Snapchat", "category": "Loghi", "part": "il fantasmino", "image": "assets/sfumature/b9e8b0cdb721aa41b444.png", "mask": "assets/sfumature/b9e8b0cdb721aa41b444-m.png", "ratio": 1.0645, "color": "#fffc00"}, {"name": "WhatsApp", "category": "Loghi", "part": "il fumetto", "image": "assets/sfumature/371ac0d3185badc736e4.png", "mask": "assets/sfumature/371ac0d3185badc736e4-m.png", "ratio": 0.9955, "color": "#25d366"}, {"name": "Duolingo", "category": "Loghi", "part": "il gufo", "image": "assets/sfumature/a557d8006ac7f5375534.png", "mask": "assets/sfumature/a557d8006ac7f5375534-m.png", "ratio": 1.0, "color": "#58cc02"}, {"name": "Android", "category": "Loghi", "part": "il robottino", "image": "assets/sfumature/d5c3fb65f6b097dbb1b5.png", "mask": "assets/sfumature/d5c3fb65f6b097dbb1b5-m.png", "ratio": 1.6459, "color": "#3ddc84"}, {"name": "Facebook", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/cf122fdca94e13009a52.png", "mask": "assets/sfumature/cf122fdca94e13009a52-m.png", "ratio": 1.0015, "color": "#0866ff"}, {"name": "PlayStation", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/0345ff8f4022fe3bde4b.png", "mask": "assets/sfumature/0345ff8f4022fe3bde4b-m.png", "ratio": 1.2571, "color": "#0070d1"}, {"name": "Telegram", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/444985323747181b1c80.png", "mask": "assets/sfumature/444985323747181b1c80-m.png", "ratio": 1.0, "color": "#26a5e4"}, {"name": "Visa", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/e8c77e53046b78991b80.png", "mask": "assets/sfumature/e8c77e53046b78991b80-m.png", "ratio": 2.7615, "color": "#1a1f71"}, {"name": "Twitch", "category": "Loghi", "part": "il fumetto", "image": "assets/sfumature/7f3a11d5f9d509df8f55.png", "mask": "assets/sfumature/7f3a11d5f9d509df8f55-m.png", "ratio": 0.8652, "color": "#9146ff"}, {"name": "Discord", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/09974f5ff30f5b79d489.png", "mask": "assets/sfumature/09974f5ff30f5b79d489-m.png", "ratio": 1.2916, "color": "#5865f2"}, {"name": "Airbnb", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/2da4de16bc8fd7e0e95a.png", "mask": "assets/sfumature/2da4de16bc8fd7e0e95a-m.png", "ratio": 0.9348, "color": "#ff5a5f"}, {"name": "Microsoft", "category": "Loghi", "part": "il quadrato verde", "image": "assets/sfumature/57db3b58b8caf5285b83.png", "mask": "assets/sfumature/57db3b58b8caf5285b83-m.png", "ratio": 1.0, "color": "#7fba00"}, {"name": "Mastercard", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/5c9e910cf171ce1b59d5.png", "mask": "assets/sfumature/5c9e910cf171ce1b59d5-m.png", "ratio": 1.5034, "color": "#eb001b"}, {"name": "DHL", "category": "Loghi", "part": "lo sfondo", "image": "assets/sfumature/262e5f6d38374020b444.png", "mask": "assets/sfumature/262e5f6d38374020b444-m.png", "ratio": 2.3077, "color": "#ffcc00"}, {"name": "Toyota", "category": "Loghi", "part": "le ellissi", "image": "assets/sfumature/c973f8f64ec50625ad7f.png", "mask": "assets/sfumature/c973f8f64ec50625ad7f-m.png", "ratio": 1.4133, "color": "#eb0a1e"}, {"name": "LinkedIn", "category": "Loghi", "part": "il quadrato", "image": "assets/sfumature/6f2e07be67c1686613bd.png", "mask": "assets/sfumature/6f2e07be67c1686613bd-m.png", "ratio": 1.0, "color": "#0a66c2"}, {"name": "Dropbox", "category": "Loghi", "part": "la scatola", "image": "assets/sfumature/3c09bb3e6a99dc631980.png", "mask": "assets/sfumature/3c09bb3e6a99dc631980-m.png", "ratio": 1.1599, "color": "#0061ff"}, {"name": "Vodafone", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/90cfaedcfa7ca5e254b9.png", "mask": "assets/sfumature/90cfaedcfa7ca5e254b9-m.png", "ratio": 1.0, "color": "#e60000"}, {"name": "H&M", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/ba22e7aef859394574bb.png", "mask": "assets/sfumature/ba22e7aef859394574bb-m.png", "ratio": 1.4505, "color": "#e50010"}, {"name": "Samsung", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/5663a64b682e045dfdfc.png", "mask": "assets/sfumature/5663a64b682e045dfdfc-m.png", "ratio": 4.4295, "color": "#1428a1"}, {"name": "NVIDIA", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/37a55c6f1853e296df2a.png", "mask": "assets/sfumature/37a55c6f1853e296df2a-m.png", "ratio": 1.4505, "color": "#76b900"}, {"name": "Deliveroo", "category": "Loghi", "part": "il canguro", "image": "assets/sfumature/f611e89ca7faca1102d1.png", "mask": "assets/sfumature/f611e89ca7faca1102d1-m.png", "ratio": 0.9227, "color": "#00ccbc"}, {"name": "Tripadvisor", "category": "Loghi", "part": "il gufo", "image": "assets/sfumature/f82f20b37943e8bc1986.png", "mask": "assets/sfumature/f82f20b37943e8bc1986-m.png", "ratio": 1.4865, "color": "#34e0a1"}, {"name": "Glovo", "category": "Loghi", "part": "il segnaposto", "image": "assets/sfumature/8e12c6f60d9f26266771.png", "mask": "assets/sfumature/8e12c6f60d9f26266771-m.png", "ratio": 0.6591, "color": "#ffc244"}, {"name": "Tesla", "category": "Loghi", "part": "la T", "image": "assets/sfumature/4c58e5718dface9d8ecf.png", "mask": "assets/sfumature/4c58e5718dface9d8ecf-m.png", "ratio": 1.0, "color": "#cc0000"}, {"name": "Shazam", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/e304216e97673ba1a90b.png", "mask": "assets/sfumature/e304216e97673ba1a90b-m.png", "ratio": 1.0, "color": "#0088ff"}, {"name": "SoundCloud", "category": "Loghi", "part": "la nuvola", "image": "assets/sfumature/91ab18e806d491e98be5.png", "mask": "assets/sfumature/91ab18e806d491e98be5-m.png", "ratio": 2.0183, "color": "#ff5500"}, {"name": "Zoom", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/0e21aee36b0c09abe8d8.png", "mask": "assets/sfumature/0e21aee36b0c09abe8d8-m.png", "ratio": 3.4197, "color": "#0b5cff"}, {"name": "Waze", "category": "Loghi", "part": "il fantasmino", "image": "assets/sfumature/7023f30cda6db904fab3.png", "mask": "assets/sfumature/7023f30cda6db904fab3-m.png", "ratio": 1.0, "color": "#33ccff"}, {"name": "Xiaomi", "category": "Loghi", "part": "il quadrato", "image": "assets/sfumature/98f43eea8682a72e70b8.png", "mask": "assets/sfumature/98f43eea8682a72e70b8-m.png", "ratio": 1.0, "color": "#ff6900"}, {"name": "Huawei", "category": "Loghi", "part": "i petali", "image": "assets/sfumature/cd1d3c221dcfd170e6a3.png", "mask": "assets/sfumature/cd1d3c221dcfd170e6a3-m.png", "ratio": 1.3121, "color": "#ff0000"}, {"name": "Trello", "category": "Loghi", "part": "il quadrato", "image": "assets/sfumature/f6fdecbc32575a880210.png", "mask": "assets/sfumature/f6fdecbc32575a880210-m.png", "ratio": 1.0, "color": "#0052cc"}, {"name": "Bitcoin", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/45655b13181bff495a50.png", "mask": "assets/sfumature/45655b13181bff495a50-m.png", "ratio": 1.0, "color": "#f7931a"}, {"name": "Bluetooth", "category": "Loghi", "part": "l'ovale", "image": "assets/sfumature/b7826fc43565636742d8.png", "mask": "assets/sfumature/b7826fc43565636742d8-m.png", "ratio": 0.747, "color": "#0082fc"}, {"name": "HP", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/142e732354a573417637.png", "mask": "assets/sfumature/142e732354a573417637-m.png", "ratio": 1.0, "color": "#0096d6"}, {"name": "Intel", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/2fbb4092ae41a4581d13.png", "mask": "assets/sfumature/2fbb4092ae41a4581d13-m.png", "ratio": 2.4535, "color": "#0071c5"}, {"name": "Volkswagen", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/c77452bb907b22f6c4b4.png", "mask": "assets/sfumature/c77452bb907b22f6c4b4-m.png", "ratio": 1.0, "color": "#151f5d"}, {"name": "Just Eat", "category": "Loghi", "part": "la casetta", "image": "assets/sfumature/1bfeb6b8dd2f485ad0b1.png", "mask": "assets/sfumature/1bfeb6b8dd2f485ad0b1-m.png", "ratio": 0.9712, "color": "#ff8000"}, {"name": "Lenovo", "category": "Loghi", "part": "il riquadro", "image": "assets/sfumature/3c902ee27f0c3838fffc.png", "mask": "assets/sfumature/3c902ee27f0c3838fffc-m.png", "ratio": 2.8205, "color": "#e2231a"}, {"name": "American Express", "category": "Loghi", "part": "il riquadro", "image": "assets/sfumature/7f793235a456c728d146.png", "mask": "assets/sfumature/7f793235a456c728d146-m.png", "ratio": 1.0, "color": "#2e77bc"}, {"name": "Opera", "category": "Loghi", "part": "la O", "image": "assets/sfumature/ff46862a25f7ab26fc53.png", "mask": "assets/sfumature/ff46862a25f7ab26fc53-m.png", "ratio": 1.0, "color": "#ff1b2d"}, {"name": "Vinted", "category": "Loghi", "part": "la V", "image": "assets/sfumature/6ddbf18b772357fff793.png", "mask": "assets/sfumature/6ddbf18b772357fff793-m.png", "ratio": 0.6576, "color": "#007782"}, {"name": "Fiat", "category": "Loghi", "part": "lo stemma", "image": "assets/sfumature/00285fae34e99b8545f4.png", "mask": "assets/sfumature/00285fae34e99b8545f4-m.png", "ratio": 0.9985, "color": "#941711"}, {"name": "Viber", "category": "Loghi", "part": "il fumetto", "image": "assets/sfumature/b23737098e87ebd4fd9c.png", "mask": "assets/sfumature/b23737098e87ebd4fd9c-m.png", "ratio": 0.95, "color": "#7360f2"}, {"name": "Ducati", "category": "Loghi", "part": "lo scudo", "image": "assets/sfumature/bdf8f70f351c16f7710b.png", "mask": "assets/sfumature/bdf8f70f351c16f7710b-m.png", "ratio": 0.9379, "color": "#cc0000"}, {"name": "KFC", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/b40335ca38a29a30b500.png", "mask": "assets/sfumature/b40335ca38a29a30b500-m.png", "ratio": 2.9864, "color": "#f40027"}, {"name": "Strava", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/7b0c61f294950a148f95.png", "mask": "assets/sfumature/7b0c61f294950a148f95-m.png", "ratio": 0.7212, "color": "#fc4c02"}, {"name": "Acer", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/5ef067048cceadcc3eac.png", "mask": "assets/sfumature/5ef067048cceadcc3eac-m.png", "ratio": 3.7931, "color": "#83b81a"}, {"name": "Western Union", "category": "Loghi", "part": "la W", "image": "assets/sfumature/54572336cb283c08f7d5.png", "mask": "assets/sfumature/54572336cb283c08f7d5-m.png", "ratio": 1.7232, "color": "#ffdd00"}, {"name": "Firefox", "category": "Loghi", "part": "la volpe", "image": "assets/sfumature/ef95977d4022fb2946cf.png", "mask": "assets/sfumature/ef95977d4022fb2946cf-m.png", "ratio": 0.9682, "color": "#ff7139"}, {"name": "KLM", "category": "Loghi", "part": "la corona e la scritta", "image": "assets/sfumature/8b0c723b2dcd9b55b117.png", "mask": "assets/sfumature/8b0c723b2dcd9b55b117-m.png", "ratio": 1.6667, "color": "#00a1de"}, {"name": "LG", "category": "Loghi", "part": "il simbolo e la scritta", "image": "assets/sfumature/b63a7900e0fdfcf84126.png", "mask": "assets/sfumature/b63a7900e0fdfcf84126-m.png", "ratio": 2.1854, "color": "#a50034"}, {"name": "Messenger", "category": "Loghi", "part": "il fumetto", "image": "assets/sfumature/d9728f336e100be078de.png", "mask": "assets/sfumature/d9728f336e100be078de-m.png", "ratio": 1.0, "color": "#00b2ff"}, {"name": "Mitsubishi", "category": "Loghi", "part": "i tre diamanti", "image": "assets/sfumature/237b5d40e9e08b296846.png", "mask": "assets/sfumature/237b5d40e9e08b296846-m.png", "ratio": 1.1518, "color": "#e60012"}, {"name": "Nintendo", "category": "Loghi", "part": "il riquadro e la scritta", "image": "assets/sfumature/6320b6d2849b884ad0b2.png", "mask": "assets/sfumature/6320b6d2849b884ad0b2-m.png", "ratio": 3.7079, "color": "#e60012"}, {"name": "Nokia", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/9115bbc2a7ef4783e669.png", "mask": "assets/sfumature/9115bbc2a7ef4783e669-m.png", "ratio": 3.8596, "color": "#005aff"}, {"name": "PayPal", "category": "Loghi", "part": "la P", "image": "assets/sfumature/e629105cf6753d5d9112.png", "mask": "assets/sfumature/e629105cf6753d5d9112-m.png", "ratio": 0.8182, "color": "#003087"}, {"name": "Dell", "category": "Loghi", "part": "il cerchio e la scritta", "image": "assets/sfumature/eea59591169cc9457eed.png", "mask": "assets/sfumature/eea59591169cc9457eed-m.png", "ratio": 1.0, "color": "#007db8"}, {"name": "Telekom", "category": "Loghi", "part": "la T", "image": "assets/sfumature/2d5e864406ec9078dafa.png", "mask": "assets/sfumature/2d5e864406ec9078dafa-m.png", "ratio": 0.8439, "color": "#e20074"}, {"name": "Ubuntu", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/097d467e87147b796431.png", "mask": "assets/sfumature/097d467e87147b796431-m.png", "ratio": 1.0377, "color": "#e95420"}, {"name": "Yamaha", "category": "Loghi", "part": "il cerchio e i diapason", "image": "assets/sfumature/e6bad25732d82e7c03d6.png", "mask": "assets/sfumature/e6bad25732d82e7c03d6-m.png", "ratio": 1.0, "color": "#4b1e78"}, {"name": "Zalando", "category": "Loghi", "part": "la bandierina", "image": "assets/sfumature/f6bf662368dbc9e8eec7.png", "mask": "assets/sfumature/f6bf662368dbc9e8eec7-m.png", "ratio": 0.9606, "color": "#ff6900"}, {"name": "Evernote", "category": "Loghi", "part": "l'elefante", "image": "assets/sfumature/4ab96a6c563dc7579383.png", "mask": "assets/sfumature/4ab96a6c563dc7579383-m.png", "ratio": 0.853, "color": "#00a82d"}, {"name": "Beats", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/6d783202e2e79da62a97.png", "mask": "assets/sfumature/6d783202e2e79da62a97-m.png", "ratio": 1.0, "color": "#e01f3d"}, {"name": "Turkish Airlines", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/035c75a4bab0da4c6e75.png", "mask": "assets/sfumature/035c75a4bab0da4c6e75-m.png", "ratio": 1.0, "color": "#c70a0c"}, {"name": "Ryanair", "category": "Loghi", "part": "l'arpa", "image": "assets/sfumature/5abf9caf07514ae54948.png", "mask": "assets/sfumature/5abf9caf07514ae54948-m.png", "ratio": 0.9985, "color": "#073590"}, {"name": "Renault", "category": "Loghi", "part": "il rombo", "image": "assets/sfumature/b0b330180334288c8576.png", "mask": "assets/sfumature/b0b330180334288c8576-m.png", "ratio": 0.7682, "color": "#ffcc33"}, {"name": "Suzuki", "category": "Loghi", "part": "la S", "image": "assets/sfumature/0b27b79b17ce6dcef9cc.png", "mask": "assets/sfumature/0b27b79b17ce6dcef9cc-m.png", "ratio": 0.9924, "color": "#e30613"}, {"name": "Siemens", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/baf10bc4e63047a1202f.png", "mask": "assets/sfumature/baf10bc4e63047a1202f-m.png", "ratio": 5.2381, "color": "#009a9a"}, {"name": "Nikon", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/aeb22b15353dd541ba2f.png", "mask": "assets/sfumature/aeb22b15353dd541ba2f-m.png", "ratio": 3.3503, "color": "#ffe100"}, {"name": "Tinder", "category": "Loghi", "part": "la fiamma", "image": "assets/sfumature/48784b936ce61f2ff89f.png", "mask": "assets/sfumature/48784b936ce61f2ff89f-m.png", "ratio": 0.7697, "color": "#fe3c72"}, {"name": "Crunchyroll", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/b5517c00ccd7ee80ec32.png", "mask": "assets/sfumature/b5517c00ccd7ee80ec32-m.png", "ratio": 1.0, "color": "#ff5e00"}, {"name": "Deezer", "category": "Loghi", "part": "il cuore", "image": "assets/sfumature/5c03efc5e8281040e007.png", "mask": "assets/sfumature/5c03efc5e8281040e007-m.png", "ratio": 1.0, "color": "#a238ff"}, {"name": "Leroy Merlin", "category": "Loghi", "part": "il tetto e la scritta", "image": "assets/sfumature/f64c5d6687f3ff5c89dc.png", "mask": "assets/sfumature/f64c5d6687f3ff5c89dc-m.png", "ratio": 1.6296, "color": "#78be20"}, {"name": "Wizz Air", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/00cc99f5abf6d6ebddaf.png", "mask": "assets/sfumature/00cc99f5abf6d6ebddaf-m.png", "ratio": 2.0952, "color": "#c7017f"}, {"name": "Qatar Airways", "category": "Loghi", "part": "l'orice", "image": "assets/sfumature/db5505ce44c449ddd807.png", "mask": "assets/sfumature/db5505ce44c449ddd807-m.png", "ratio": 1.1518, "color": "#5c0d34"}, {"name": "Ford", "category": "Loghi", "part": "l'ovale", "image": "assets/sfumature/ecf35db923596248d580.png", "mask": "assets/sfumature/ecf35db923596248d580-m.png", "ratio": 2.5385, "color": "#00274e"}, {"name": "NordVPN", "category": "Loghi", "part": "la montagna", "image": "assets/sfumature/933d08c6cb388431efae.png", "mask": "assets/sfumature/933d08c6cb388431efae-m.png", "ratio": 1.2476, "color": "#4687ff"}, {"name": "Rockstar Games", "category": "Loghi", "part": "la R e la stella", "image": "assets/sfumature/5cb763be9696a1354207.png", "mask": "assets/sfumature/5cb763be9696a1354207-m.png", "ratio": 0.9985, "color": "#fcaf17"}, {"name": "Klarna", "category": "Loghi", "part": "la K e il punto", "image": "assets/sfumature/300d4c63550530c90adf.png", "mask": "assets/sfumature/300d4c63550530c90adf-m.png", "ratio": 1.1935, "color": "#ffb3c7"}, {"name": "Etsy", "category": "Loghi", "part": "la E", "image": "assets/sfumature/072ec3f91fafcece1bb9.png", "mask": "assets/sfumature/072ec3f91fafcece1bb9-m.png", "ratio": 0.8773, "color": "#f16521"}, {"name": "WordPress", "category": "Loghi", "part": "il cerchio con la W", "image": "assets/sfumature/f13b552f67994807fb29.png", "mask": "assets/sfumature/f13b552f67994807fb29-m.png", "ratio": 1.0, "color": "#21759b"}, {"name": "Booking.com", "category": "Loghi", "part": "il quadrato", "image": "assets/sfumature/824b9e5532a7ec2f7dc1.png", "mask": "assets/sfumature/824b9e5532a7ec2f7dc1-m.png", "ratio": 1.0, "color": "#003a9a"}, {"name": "Bluesky", "category": "Loghi", "part": "la farfalla", "image": "assets/sfumature/f6ccdb2f0d1b9923f235.png", "mask": "assets/sfumature/f6ccdb2f0d1b9923f235-m.png", "ratio": 1.1205, "color": "#0285ff"}, {"name": "Canva", "category": "Loghi", "part": "il cerchio", "image": "assets/sfumature/394d1484d32be92e5fee.png", "mask": "assets/sfumature/394d1484d32be92e5fee-m.png", "ratio": 1.0, "color": "#00c4cc"}, {"name": "Citroën", "category": "Loghi", "part": "l'ovale e i due chevron", "image": "assets/sfumature/5fe716bbfdf517054e7f.png", "mask": "assets/sfumature/5fe716bbfdf517054e7f-m.png", "ratio": 0.8167, "color": "#da291c"}, {"name": "Honda", "category": "Loghi", "part": "la H e la cornice", "image": "assets/sfumature/b2fbcba39605847cf323.png", "mask": "assets/sfumature/b2fbcba39605847cf323-m.png", "ratio": 1.22, "color": "#e40521"}, {"name": "Hyundai", "category": "Loghi", "part": "l'ovale e la H", "image": "assets/sfumature/e04d28f34ffb15192330.png", "mask": "assets/sfumature/e04d28f34ffb15192330-m.png", "ratio": 1.8911, "color": "#002c5e"}, {"name": "KTM", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/8b872fd249ec59115b09.png", "mask": "assets/sfumature/8b872fd249ec59115b09-m.png", "ratio": 3.0, "color": "#ff6600"}, {"name": "Lamborghini", "category": "Loghi", "part": "il toro", "image": "assets/sfumature/263e5a079a750579528f.png", "mask": "assets/sfumature/263e5a079a750579528f-m.png", "ratio": 0.8621, "color": "#b6a272"}, {"name": "Lufthansa", "category": "Loghi", "part": "il cerchio e la gru", "image": "assets/sfumature/a0d8ec895958cee49f37.png", "mask": "assets/sfumature/a0d8ec895958cee49f37-m.png", "ratio": 1.0, "color": "#05164d"}, {"name": "OnePlus", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/5978330bde0bd2af8e78.png", "mask": "assets/sfumature/5978330bde0bd2af8e78-m.png", "ratio": 1.0, "color": "#f5010c"}, {"name": "Paramount+", "category": "Loghi", "part": "la montagna e il cielo", "image": "assets/sfumature/bb5acfc12d5e0ca32ddd.png", "mask": "assets/sfumature/bb5acfc12d5e0ca32ddd-m.png", "ratio": 1.2429, "color": "#0064ff"}, {"name": "Razer", "category": "Loghi", "part": "i serpenti", "image": "assets/sfumature/25d6a418465049f751a3.png", "mask": "assets/sfumature/25d6a418465049f751a3-m.png", "ratio": 0.9985, "color": "#00ff00"}, {"name": "Shopify", "category": "Loghi", "part": "la borsa", "image": "assets/sfumature/1725b9399d88315905a5.png", "mask": "assets/sfumature/1725b9399d88315905a5-m.png", "ratio": 0.8833, "color": "#7ab55c"}, {"name": "Subaru", "category": "Loghi", "part": "l'ovale e le stelle", "image": "assets/sfumature/a1fc5d6d4ad1081e6cb6.png", "mask": "assets/sfumature/a1fc5d6d4ad1081e6cb6-m.png", "ratio": 1.6709, "color": "#013c74"}, {"name": "Unilever", "category": "Loghi", "part": "la U", "image": "assets/sfumature/7eb0f92df7521a407136.png", "mask": "assets/sfumature/7eb0f92df7521a407136-m.png", "ratio": 0.9652, "color": "#1f36c8"}, {"name": "Uniqlo", "category": "Loghi", "part": "i quadrati", "image": "assets/sfumature/76bbc60756b8394d7ebc.png", "mask": "assets/sfumature/76bbc60756b8394d7ebc-m.png", "ratio": 1.0, "color": "#ff0000"}, {"name": "WeChat", "category": "Loghi", "part": "le nuvolette", "image": "assets/sfumature/dbe76c4d03151ba7e0a9.png", "mask": "assets/sfumature/dbe76c4d03151ba7e0a9-m.png", "ratio": 1.2132, "color": "#07c160"}, {"name": "Audible", "category": "Loghi", "part": "il simbolo", "image": "assets/sfumature/acdd8fdc6f693617bc60.png", "mask": "assets/sfumature/acdd8fdc6f693617bc60-m.png", "ratio": 1.5865, "color": "#f8991c"}, {"name": "Emirates", "category": "Loghi", "part": "la scritta", "image": "assets/sfumature/8b42718d9d18aedb77d9.png", "mask": "assets/sfumature/8b42718d9d18aedb77d9-m.png", "ratio": 0.8121, "color": "#d71921"}];
+// shades-data:end
+var SHADES_ROUNDS = 6;
+var SHADES_DURATION = 6e4;
+var SHADES_INTRO = 3e3;
+var SHADES_MAX = 200;
+// 2 elementi per categoria (loghi, cartoni, bandiere) in ordine casuale, senza ripetizioni
+var drawShades = /* @__PURE__ */ __name(() => {
+  if (SHADES_ITEMS.length < SHADES_ROUNDS) return void 0;
+  const ids = SHADES_ITEMS.map((_, i) => i);
+  const groups = [...new Set(SHADES_ITEMS.map((item) => item.category))].map((c) => ids.filter((i) => SHADES_ITEMS[i].category === c));
+  const per = SHADES_ROUNDS / groups.length;
+  return pick(Number.isInteger(per) && groups.every((g) => g.length >= per) ? groups.flatMap((g) => pick(g, per)) : ids, SHADES_ROUNDS);
+}, "drawShades");
+var hexRgb = /* @__PURE__ */ __name((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), "hexRgb");
+function hsvRgb({ h, s, v }) {
+  const f = /* @__PURE__ */ __name((n) => {
+    const k = (n + h / 60) % 6;
+    return Math.round(v / 100 * (1 - s / 100 * Math.max(0, Math.min(k, 4 - k, 1))) * 255);
+  }, "f");
+  return [f(5), f(3), f(1)];
+}
+__name(hsvRgb, "hsvRgb");
+function rgbHsv([r, g, b]) {
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  const h = !d ? 0 : max === r ? (g - b) / d % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s: max ? d / max * 100 : 0, v: max / 2.55 };
+}
+__name(rgbHsv, "rgbHsv");
+function rgbLab(rgb) {
+  const [r, g, b] = rgb.map((c) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const xyz = [(r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047, r * 0.2126 + g * 0.7152 + b * 0.0722, (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883];
+  const [x, y, z] = xyz.map((t) => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+__name(rgbLab, "rgbLab");
+// Distanza CIEDE2000 tra due colori Lab: quanto due colori sembrano diversi all'occhio umano
+function ciede2000([L1, a1, b1], [L2, a2, b2]) {
+  const rad = Math.PI / 180, C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cm = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)));
+  const p1 = a1 * (1 + G), p2 = a2 * (1 + G), c1 = Math.hypot(p1, b1), c2 = Math.hypot(p2, b2);
+  const h1 = (Math.atan2(b1, p1) / rad + 360) % 360, h2 = (Math.atan2(b2, p2) / rad + 360) % 360;
+  let dh = c1 * c2 ? h2 - h1 : 0;
+  if (dh > 180) dh -= 360;
+  else if (dh < -180) dh += 360;
+  const dH = 2 * Math.sqrt(c1 * c2) * Math.sin(dh / 2 * rad), Lm = (L1 + L2) / 2, cm = (c1 + c2) / 2;
+  const hm = !(c1 * c2) ? h1 + h2 : Math.abs(h1 - h2) <= 180 ? (h1 + h2) / 2 : (h1 + h2 + (h1 + h2 < 360 ? 360 : -360)) / 2;
+  const T = 1 - 0.17 * Math.cos((hm - 30) * rad) + 0.24 * Math.cos(2 * hm * rad) + 0.32 * Math.cos((3 * hm + 6) * rad) - 0.2 * Math.cos((4 * hm - 63) * rad);
+  const SL = 1 + 0.015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), SC = 1 + 0.045 * cm, SH = 1 + 0.015 * cm * T;
+  const RT = -2 * Math.sqrt(cm ** 7 / (cm ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * rad);
+  return Math.sqrt(((L2 - L1) / SL) ** 2 + ((c2 - c1) / SC) ** 2 + (dH / SH) ** 2 + RT * ((c2 - c1) / SC) * (dH / SH));
+}
+__name(ciede2000, "ciede2000");
+// Voto 0-10 come in Colortoon (CIEDE2000 + piccola correzione sulla tonalita'), poi precisione % e punti 0-200
+function shadesScore(guess, targetHex) {
+  const target = hexRgb(targetHex), t = rgbHsv(target);
+  const dE = ciede2000(rgbLab(hsvRgb(guess)), rgbLab(target));
+  const base = 10 / (1 + (dE / 25.25) ** 1.55);
+  const hueDiff = Math.min(Math.abs(guess.h - t.h), 360 - Math.abs(guess.h - t.h));
+  // Con un grigio o il nero la tonalita' non si vede: allora conta solo la distanza CIEDE2000
+  const sat = Math.min(guess.s * guess.v, t.s * t.v) / 100;
+  const recovery = (10 - base) * Math.max(0, 1 - (hueDiff / 25) ** 1.5) * Math.min(1, sat / 30) * 0.25;
+  const penalty = base * Math.max(0, (hueDiff - 30) / 150) * Math.min(1, sat / 40) * 0.15;
+  const score = Math.min(10, Math.max(0, base + recovery - penalty));
+  return { accuracy: Math.round(score * 10), points: Math.round(score / 10 * SHADES_MAX) };
+}
+__name(shadesScore, "shadesScore");
+var shadesHex = /* @__PURE__ */ __name((hsv) => "#" + hsvRgb(hsv).map((c) => c.toString(16).padStart(2, "0")).join(""), "shadesHex");
+var validHsv = /* @__PURE__ */ __name((c) => !!c && [c.h, c.s, c.v].every(Number.isInteger) && c.h >= 0 && c.h <= 359 && c.s >= 0 && c.s <= 100 && c.v >= 0 && c.v <= 100, "validHsv");
+
+// worker/flashback.js (manche 8 "Flashback: Edizione Straordinaria"): si legge una notizia e si indovina l'anno.
+// Ogni notizia ha un giorno preciso; il titolo non contiene l'anno, il sottotitolo da' un indizio d'epoca.
+var FLASHBACK_NEWS = [
+  { date: "1789-07-14", title: "Il popolo di Parigi espugna la Bastiglia", subtitle: "La folla in armi assalta la fortezza-prigione simbolo del re Luigi XVI: ucciso il governatore de Launay" },
+  { date: "1861-03-17", title: "Proclamato il Regno d'Italia: Vittorio Emanuele II è re", subtitle: "A Torino il Parlamento approva la legge. Alla guida del governo il conte di Cavour" },
+  { date: "1870-09-20", title: "I bersaglieri entrano a Roma dalla breccia di Porta Pia", subtitle: "Il generale Cadorna guida le truppe del Regno: Pio IX ordina la resa e si chiude in Vaticano" },
+  { date: "1895-12-28", title: "A Parigi le fotografie si muovono: il cinematografo debutta davanti al pubblico", subtitle: "Al Grand Café i fratelli Lumière proiettano i loro film. Biglietto a un franco" },
+  { date: "1900-07-29", title: "Il re Umberto I assassinato a Monza", subtitle: "L'anarchico Gaetano Bresci spara al sovrano dopo una festa ginnica. Sale al trono Vittorio Emanuele III" },
+  { date: "1912-04-15", title: "Affonda il transatlantico «inaffondabile» dopo l'urto con un iceberg", subtitle: "Il Titanic era al viaggio inaugurale da Southampton a New York: oltre 1.500 vittime" },
+  { date: "1922-10-28", title: "Le camicie nere marciano su Roma", subtitle: "Il re Vittorio Emanuele III non firma lo stato d'assedio: Benito Mussolini atteso nella capitale" },
+  { date: "1929-10-24", title: "Giovedì nero: crolla la Borsa di Wall Street", subtitle: "Quasi 13 milioni di azioni vendute in un giorno: panico tra i risparmiatori americani" },
+  { date: "1946-06-02", title: "Gli italiani alle urne: Repubblica o Monarchia?", subtitle: "Per la prima volta in un voto nazionale votano anche le donne. In bilico il trono di Umberto II" },
+  { date: "1957-07-04", title: "Arriva la Nuova 500: l'utilitaria per tutti", subtitle: "La Fiat la presenta a Torino: costa 490.000 lire, due posti e un motore da 13 cavalli" },
+  { date: "1963-11-22", title: "Spari a Dallas: ucciso il presidente Kennedy", subtitle: "Colpito sull'auto scoperta accanto alla moglie Jacqueline. Arrestato Lee Harvey Oswald" },
+  { date: "1969-07-20", title: "«L'Aquila è atterrata»: l'uomo arriva sulla Luna", subtitle: "Apollo 11: Armstrong e Aldrin nel Mare della Tranquillità. In Italia la diretta Rai con Tito Stagno" },
+  { date: "1973-12-02", title: "Prima domenica a piedi: auto ferme in tutta Italia", subtitle: "Austerity per la crisi del petrolio: strade piene di biciclette, pattini e carrozze a cavallo" },
+  { date: "1982-07-11", title: "Campioni del mondo! L'Italia batte la Germania 3-1", subtitle: "A Madrid segnano Rossi, Tardelli e Altobelli. Il presidente Pertini esulta in tribuna" },
+  { date: "1986-04-26", title: "Esplode un reattore nella centrale nucleare di Chernobyl", subtitle: "Incidente nell'Ucraina sovietica: Mosca tace, ma la nube radioattiva si allarga sull'Europa" },
+  { date: "1989-11-09", title: "Cade il Muro di Berlino", subtitle: "Si aprono i varchi tra Est e Ovest: i berlinesi festeggiano sul Muro a colpi di piccone" },
+  { date: "1992-02-17", title: "Milano, arrestato con una tangente da 7 milioni di lire", subtitle: "Preso in flagrante Mario Chiesa, presidente del Pio Albergo Trivulzio. Indaga il pm Antonio Di Pietro" },
+  { date: "1999-03-21", title: "Benigni salta sulle poltrone: Oscar a «La vita è bella»", subtitle: "Tre statuette a Los Angeles: film straniero, attore protagonista e la musica di Nicola Piovani" },
+  { date: "2001-09-11", title: "Aerei contro le Torri Gemelle: crollano a New York", subtitle: "Attacco agli Stati Uniti, colpito anche il Pentagono. Il presidente George W. Bush parla alla nazione" },
+  { date: "2002-01-01", title: "Addio alla lira: da oggi si paga in euro", subtitle: "Il cambio è fissato: un euro vale 1.936,27 lire. Code ai bancomat per le nuove banconote" },
+  { date: "2003-12-27", title: "Parmalat dichiara l'insolvenza: un buco da miliardi nei conti", subtitle: "Il gruppo di Collecchio affidato al commissario Enrico Bondi. Arrestato Calisto Tanzi" },
+  { date: "2007-01-09", title: "Apple presenta l'iPhone: telefono, iPod e Internet in uno", subtitle: "A San Francisco Steve Jobs mostra uno schermo da toccare con le dita: niente tastiera" },
+  { date: "2015-10-21", title: "Il Cavallino sbarca a Wall Street: Ferrari quotata in Borsa", subtitle: "Sigla «RACE»: Sergio Marchionne suona la campanella a New York" },
+  { date: "2020-03-09", title: "Tutta l'Italia diventa zona protetta: si resta a casa", subtitle: "Il premier Giuseppe Conte annuncia in tv le nuove misure contro il coronavirus" }
+];
+var flashbackNews = /* @__PURE__ */ __name(() => FLASHBACK_NEWS, "flashbackNews");
+var FLASHBACK_ROUNDS = 8;
+var FLASHBACK_DURATION = 45e3;
+var FLASHBACK_INTRO_FIRST = 7e3;
+var FLASHBACK_INTRO = 2500;
+var FLASHBACK_MIN_YEAR = 1600;
+var FLASHBACK_MAX = 200;
+var flashbackYear = /* @__PURE__ */ __name((item) => +item.date.slice(0, 4), "flashbackYear");
+// 1 notizia prima del 1900, 3 dal 1900 al 1969, 4 dal 1970 a oggi, in ordine casuale
+var drawFlashback = /* @__PURE__ */ __name(() => {
+  const era = /* @__PURE__ */ __name((from, to) => FLASHBACK_NEWS.map((_, i) => i).filter((i) => flashbackYear(FLASHBACK_NEWS[i]) >= from && flashbackYear(FLASHBACK_NEWS[i]) < to), "era");
+  return pick([...pick(era(0, 1900), 1), ...pick(era(1900, 1970), 3), ...pick(era(1970, 1e4), 4)], FLASHBACK_ROUNDS);
+}, "drawFlashback");
+// 150 punti con l'anno giusto, -3 per ogni anno di errore (0 da 50 anni in su), +50 se l'anno e' esatto
+function flashbackScore(guess, year) {
+  const diff = Math.abs(guess - year);
+  return Math.max(0, 150 - 3 * diff) + (diff === 0 ? FLASHBACK_MAX - 150 : 0);
+}
+__name(flashbackScore, "flashbackScore");
+var validYear = /* @__PURE__ */ __name((y) => Number.isInteger(y) && y >= FLASHBACK_MIN_YEAR && y <= (/* @__PURE__ */ new Date()).getUTCFullYear(), "validYear");
+var FLASHBACK_MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+var FLASHBACK_WEEKDAYS = ["domenica", "luned\xEC", "marted\xEC", "mercoled\xEC", "gioved\xEC", "venerd\xEC", "sabato"];
+// Durante la domanda solo giorno e mese (il giorno della settimana tradirebbe l'anno); alla soluzione la data intera
+var flashbackDay = /* @__PURE__ */ __name((date) => `${+date.slice(8)} ${FLASHBACK_MONTHS[+date.slice(5, 7) - 1]}`, "flashbackDay");
+var flashbackFullDate = /* @__PURE__ */ __name((date) => `${FLASHBACK_WEEKDAYS[new Date(date + "T12:00:00Z").getUTCDay()]} ${flashbackDay(date)} ${date.slice(0, 4)}`, "flashbackFullDate");
+
+// worker/punti.js (manche 9 "Punti di vista"): si ingrandisce la sagoma rosa finché, in scala, è grande quanto quella vera.
+// Dati copiati da punti-di-vista/paragoni.json (server/punti-score.test.mjs controlla che coincidano). Sagome in punti-di-vista/sagome/.
+var PUNTI_SHAPES = {"giraffa": {"nome": "Giraffa", "misura": "h", "m": 5.5, "nota": "Maschio adulto, fino agli ossiconi"}, "trex": {"nome": "Tirannosauro", "misura": "w", "m": 12.3, "nota": "Sue, il T. rex più completo mai trovato"}, "elefante": {"nome": "Elefante africano", "misura": "h", "m": 3.3, "nota": "Maschio adulto di savana, alla spalla"}, "a380": {"nome": "Airbus A380", "misura": "w", "m": 72.7, "nota": "Il più grande aereo di linea, dal muso alla coda"}, "eiffel": {"nome": "Torre Eiffel", "misura": "h", "m": 330, "nota": "Antenne in cima comprese"}, "skytree": {"nome": "Tokyo Skytree", "misura": "h", "m": 634, "nota": "La torre più alta del mondo"}, "ulma": {"nome": "Duomo di Ulma", "misura": "h", "m": 161.5, "nota": "Il campanile di chiesa più alto del mondo"}, "brandeburgo": {"nome": "Porta di Brandeburgo", "misura": "h", "m": 26, "nota": "Con la quadriga in cima"}, "frauenkirche": {"nome": "Frauenkirche di Dresda", "misura": "h", "m": 91.2, "nota": "Ricostruita nel 2005, in parte con le pietre originali"}, "iss": {"nome": "Stazione spaziale", "misura": "w", "m": 109, "parola": "larghezza", "nota": "La ISS è larga quanto un campo da calcio"}, "squalo": {"nome": "Squalo bianco", "misura": "w", "m": 4.5, "nota": "Femmina adulta: le femmine sono più grandi dei maschi"}, "coccodrillo": {"nome": "Coccodrillo del Nilo", "misura": "w", "m": 4.5, "nota": "Maschio adulto, dal muso alla coda"}, "struzzo": {"nome": "Struzzo", "misura": "h", "m": 2.5, "nota": "Il più grande uccello vivente"}, "bicicletta": {"nome": "Bicicletta", "misura": "w", "m": 1.75, "nota": "Una bici da adulto, da ruota a ruota"}, "kiwi": {"nome": "Kiwi", "misura": "h", "m": 0.35, "nota": "Kiwi bruno adulto: depone uova enormi per la sua taglia"}, "gatto": {"nome": "Gatto accucciato", "misura": "w", "m": 0.5, "nota": "Un gatto di casa raggomitolato"}, "topo": {"nome": "Topolino", "misura": "w", "m": 0.17, "nota": "Topo domestico, coda compresa"}, "cammello": {"nome": "Dromedario", "misura": "h", "m": 2.2, "nota": "Adulto, fino alla testa"}, "mucca": {"nome": "Mucca frisona", "misura": "h", "m": 1.5, "nota": "Alla groppa: la razza da latte più diffusa"}, "puma": {"nome": "Puma", "misura": "w", "m": 2.2, "nota": "Maschio adulto, coda compresa"}, "orso": {"nome": "Orso grizzly", "misura": "h", "m": 2.4, "nota": "Maschio adulto in piedi sulle zampe posteriori"}};
+var PUNTI_PAIRS = [["giraffa", "trex"], ["elefante", "trex"], ["mucca", "elefante"], ["cammello", "giraffa"], ["gatto", "topo"], ["kiwi", "gatto"], ["bicicletta", "coccodrillo"], ["squalo", "coccodrillo"], ["mucca", "cammello"], ["orso", "puma"], ["trex", "a380"], ["a380", "frauenkirche"], ["frauenkirche", "eiffel"], ["eiffel", "skytree"], ["ulma", "eiffel"], ["brandeburgo", "frauenkirche"], ["iss", "a380"], ["iss", "ulma"], ["brandeburgo", "trex"], ["elefante", "brandeburgo"], ["struzzo", "kiwi"], ["giraffa", "brandeburgo"], ["orso", "squalo"], ["kiwi", "topo"]];
+var PUNTI_ROUNDS = 6;
+var PUNTI_DURATION = 45e3;
+var PUNTI_INTRO = 3e3;
+var PUNTI_MAX = 250;
+var PUNTI_SPAN = Math.log(64);
+// 200 punti se esatto, scendono in linea retta fino a 0 al 50% di errore; +50 entro l'1%
+function puntiScore(guess, truth) {
+  const delta = Math.abs(guess - truth) / truth;
+  return (delta >= 0.5 ? 0 : Math.round(200 * (1 - delta / 0.5))) + (delta <= 0.01 ? 50 : 0);
+}
+// 6 paragoni senza oggetti ripetuti; ognuno ha il suo cursore logaritmico (da 1/8 a 8 volte) con la misura vera tra il 20% e l'80%
+function drawPunti(rnd = Math.random) {
+  for (let t = 0; t < 400; t++) {
+    const used = new Set(), out = [];
+    for (const p of shuffle3(PUNTI_PAIRS.map((_, i) => i))) {
+      if (out.length === PUNTI_ROUNDS || PUNTI_PAIRS[p].some((k) => used.has(k))) continue;
+      PUNTI_PAIRS[p].forEach((k) => used.add(k));
+      const truth = PUNTI_SHAPES[PUNTI_PAIRS[p][1]].m, u = 0.2 + rnd() * 0.6, min = truth * Math.exp(-u * PUNTI_SPAN);
+      let start = 0.1 + rnd() * 0.8;
+      if (Math.abs(start - u) < 0.15) start = u < 0.5 ? u + 0.3 : u - 0.3;
+      out.push({ p, min, max: min * Math.exp(PUNTI_SPAN), start });
+    }
+    if (out.length === PUNTI_ROUNDS) return out;
+  }
+  throw new Error("Punti di vista: non ci sono abbastanza paragoni con oggetti tutti diversi");
+}
+var puntiShape = (k, withSize) => {
+  const { m, nota, ...shape } = PUNTI_SHAPES[k];
+  return { key: k, ...shape, ...withSize ? { m } : {} };
+};
+var puntiSnapshot = (r, q, revealed) => {
+  const [rk, tk] = PUNTI_PAIRS[q.p];
+  return {
+    total: PUNTI_ROUNDS,
+    max: PUNTI_MAX,
+    ref: puntiShape(rk, true),
+    tgt: puntiShape(tk, revealed),
+    range: { min: q.min, max: q.max, start: q.start },
+    ...revealed ? {
+      nota: PUNTI_SHAPES[tk].nota || "",
+      picks: Object.entries(r.answers).filter(([id, a]) => a.choice && r.players[id]).map(([id, a]) => ({ user_id: id, nickname: r.players[id].nickname, m: a.choice, points: a.points })).sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname))
+    } : {}
+  };
+};
+
+// worker/music.js (manche 11 "Moooseca!", l'ultima): si indovina la canzone, a ogni giro entra uno strumento in più (l'ultimo è la voce).
+// Dati copiati da moooseca/songs.json (server/music-score.test.mjs controlla che coincidano). Audio in assets/moooseca/<id>-<giro>.mp3.
+var MUSIC_SONGS = [{"id": "s01", "title": "Un'emozione da poco", "artist": "Anna Oxa", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music/48/eb/e0/mzi.mtaxjbgl.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Archi e synth", "Voce"]}, {"id": "s02", "title": "La musica non c'è", "artist": "Coez", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/64/d4/14/64d414fc-cf55-4b61-bef7-ce1108fea8ed/5021732608406.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Piano", "Archi e synth", "Voce"]}, {"id": "s03", "title": "Certe notti", "artist": "Ligabue", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/19/6d/68/196d68e2-8486-6ad8-75eb-6588ecac8576/190295037406.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Archi e synth", "Voce"]}, {"id": "s04", "title": "L'ombelico del mondo", "artist": "Jovanotti", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/ec/77/69/ec7769a6-6f6f-f2a5-e01f-58f0dfcb8024/00602537232666.rgb.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Voce"]}, {"id": "s06", "title": "Almeno tu nell'universo", "artist": "Mia Martini", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/3a/31/71/3a3171d8-1e1d-01c3-0a6b-fed1540f6f89/22UMGIM27791.rgb.jpg/600x600bb.jpg", "layers": ["Batteria", "Chitarra", "Voce"]}, {"id": "s07", "title": "Mon amour", "artist": "Annalisa", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d6/b3/d3/d6b3d3f5-92a8-4144-b2cd-773782de1e2a/5054197631382.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Archi e synth", "Voce"]}, {"id": "s08", "title": "La noia", "artist": "Angelina Mango", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b0/40/72/b0407227-7416-6644-2818-77c89c74183a/197338113561.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Archi e synth", "Voce"]}, {"id": "s09", "title": "Rossetto e caffè", "artist": "Sal Da Vinci", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a8/60/4b/a8604bcf-2a7e-35f8-8df6-b164201f5f2b/8447053148426.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Archi e synth", "Voce"]}, {"id": "s10", "title": "Yes I Know My Way", "artist": "Pino Daniele", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/76/40/ba/7640ba0d-3b78-7463-3841-029e0649196a/745099837525.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Voce"]}, {"id": "s13", "title": "Due", "artist": "Elodie", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b0/5d/51/b05d51ff-ea44-1051-1c1c-4082eb981921/24UM1IM32125.rgb.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Archi e synth", "Voce"]}, {"id": "s15", "title": "Una canzone d'amore", "artist": "883", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a7/b6/94/a7b69407-6f20-3410-cc2f-df123929376e/s07.xvdijahs.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Tastiere", "Voce"]}, {"id": "s16", "title": "Bam Bam Twist", "artist": "Achille Lauro", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/61/cc/aa/61ccaa98-7d2a-d33c-363b-e773451cd90b/190295150150.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Voce"]}, {"id": "s17", "title": "Wannabe", "artist": "Spice Girls", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e1/92/8f/e1928fcb-0204-ca19-597a-6edaf8e6ebc8/21UMGIM16233.rgb.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Voce"]}, {"id": "s18", "title": "Beat It", "artist": "Michael Jackson", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/32/4f/fd/324ffda2-9e51-8f6a-0c2d-c6fd2b41ac55/074643811224.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Voce"]}, {"id": "s19", "title": "Dancing Queen", "artist": "ABBA", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/60/f8/a6/60f8a6bc-e875-238d-f2f8-f34a6034e6d2/14UMGIM07615.rgb.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Piano", "Archi e synth", "Voce"]}, {"id": "s20", "title": "Umbrella", "artist": "Rihanna", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/2b/c0/81/2bc081c8-25f0-ba43-d451-587a54613778/16UMGIM59202.rgb.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Archi e synth", "Voce"]}, {"id": "s21", "title": "Another One Bites the Dust", "artist": "Queen", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/62/2e/97/622e97c4-d620-2ae1-2a47-a32e16a01492/602567988847.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Voce"]}, {"id": "s22", "title": "Physical", "artist": "Dua Lipa", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/25/cd/d4/25cdd423-4a23-1913-04ed-921a58cccb7d/190295000639.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Archi e synth", "Voce"]}, {"id": "s23", "title": "As It Was", "artist": "Harry Styles", "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/2a/19/fb/2a19fb85-2f70-9e44-f2a9-82abe679b88e/886449990061.jpg/600x600bb.jpg", "layers": ["Batteria", "Basso", "Chitarra", "Archi e synth", "Voce"]}];
+var MUSIC_ROUNDS = 6;
+var MUSIC_PLAY = 1e4;
+var MUSIC_WRITE = 5e3;
+var MUSIC_GAP = 5e3;
+var MUSIC_STEP = MUSIC_PLAY + MUSIC_WRITE + MUSIC_GAP;
+var MUSIC_INTRO = 3e3;
+var MUSIC_GRACE = 600;
+var drawMusic = () => pick(MUSIC_SONGS.map((_, i) => i), MUSIC_ROUNDS);
+// Ogni giro: 10 s di ascolto, 5 s per scrivere a musica ferma, 5 s di pausa (2 s di risultati e 3-2-1); l'ultimo giro finisce dopo i 5 s per scrivere
+var musicDuration = (song) => (song.layers.length - 1) * MUSIC_STEP + MUSIC_PLAY + MUSIC_WRITE;
+var musicPoints = (step) => 300 - 50 * (step - 1);
+function musicStep(elapsed, song) {
+  const step = Math.min(song.layers.length, Math.floor(Math.max(0, elapsed) / MUSIC_STEP) + 1), within = elapsed - (step - 1) * MUSIC_STEP;
+  return { step, open: within >= 0 && within < MUSIC_PLAY + MUSIC_WRITE + MUSIC_GRACE };
+}
+// Titolo giusto anche con versione, remaster, feat., accenti e apostrofi diversi (come moooseca/moooseca.js)
+var musicTitle = (t) => String(t).toLowerCase().replace(/\s*[([].*?[)\]]/g, "").replace(/\s+-\s+.*$/, "").replace(/\s+(feat|ft)\.?\s.*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2019']/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+var musicTitleOk = (guess, answer) => musicTitle(guess) !== "" && musicTitle(guess) === musicTitle(answer);
+var musicSnapshot = (r, song, revealed, host) => ({
+  total: MUSIC_ROUNDS,
+  layers: song.layers,
+  play_ms: MUSIC_PLAY,
+  write_ms: MUSIC_WRITE,
+  step_ms: MUSIC_STEP,
+  max: musicPoints(1),
+  // per ogni giocatore: ultimo giro a cui ha risposto e se ha indovinato (per i pallini sul maxischermo e il "chi è on fire")
+  answered: Object.fromEntries(Object.entries(r.answers).filter(([id]) => r.players[id]).map(([id, a]) => [id, { last: Math.max(0, ...Object.keys(a.guesses || {}).map(Number)), step: a.step || 0 }])),
+  ...host ? { audio: song.id } : {},
+  ...revealed ? { title: song.title, artist: song.artist, cover: song.cover } : {}
+});
+
+// worker/cartolina.js (manche 10 "Cartolina dal passato"): da dove e da quando arriva la foto? Pin sulla cartina e anno.
+// Dati copiati da cartolina/foto.json (server/cartolina-score.test.mjs controlla che coincidano). Foto in cartolina/foto/<id>.jpg.
+var CARTOLINA_PHOTOS = [{"id": "c01", "anno": 1949, "lat": 52.3707, "lon": 4.8917, "luogo": "Amsterdam", "paese": "Paesi Bassi", "continente": "EU", "nota": "Kalverstraat, la via dello shopping, il 9 novembre 1949", "autore": "Ben van Meerendonk / IISG", "licenza": "CC BY-SA 2.0", "fonte": "https://commons.wikimedia.org/wiki/File:11-09-1949_06802_Kalverstraat_(4071355265).jpg"}, {"id": "c02", "anno": 1955, "lat": 45.539, "lon": 10.234, "luogo": "Brescia", "paese": "Italia", "continente": "EU", "nota": "Le Maserati alla partenza della Mille Miglia", "autore": "Fotografo sconosciuto", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:1955-04-30_Mille_Miglia_Maserati_group.jpg"}, {"id": "c03", "anno": 1978, "lat": 6.3156, "lon": -10.8074, "luogo": "Monrovia", "paese": "Liberia", "continente": "AF", "nota": "Jimmy Carter e il presidente William Tolbert in corteo", "autore": "U.S. National Archives", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:Jimmy_Carter_and_President_William_Tobert_of_Liberia_wave_from_their_motorcade_during_a_visit_to_Monrovia,_Liberia._-_NARA_-_178696.tif"}, {"id": "c04", "anno": 1973, "lat": 40.7081, "lon": -74.012, "luogo": "New York", "paese": "Stati Uniti", "continente": "AM", "nota": "La Trinity Church e le Torri Gemelle appena costruite", "autore": "Wil Blanche, U.S. National Archives", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:Historic_Trinity_Church_on_Lower_Broadway_and_the_World_Trade_Center_(29396993546).jpg"}, {"id": "c05", "anno": 1930, "lat": 43.7397, "lon": 7.427, "luogo": "Monte Carlo", "paese": "Monaco", "continente": "EU", "nota": "Veduta del Principato durante il Rally di Monte Carlo", "autore": "Agence Rol", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:Monte-Carlo_(vue_g%C3%A9n%C3%A9rale)_-_btv1b53226764c.jpg"}, {"id": "c06", "anno": 1934, "lat": 43.599, "lon": 1.437, "luogo": "Tolosa", "paese": "Francia", "continente": "EU", "nota": "Il funerale di Victor Roussel all'uscita dell'Hôtel-Dieu", "autore": "Marius Bergé", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:Obs%C3%A8ques_de_Victor_Roussel_le_22_juin_1934_%C3%A0_Toulouse.jpg"}, {"id": "c07", "anno": 2001, "lat": 41.8933, "lon": 12.4829, "luogo": "Roma", "paese": "Italia", "continente": "EU", "nota": "Lo scudetto della Roma al Campidoglio, 17 giugno 2001", "autore": "Lalupa", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:AS_ROMA_scudetto_2000-2001_a_campidoglio.png"}, {"id": "c08", "anno": 1989, "lat": 52.5143, "lon": 13.3774, "luogo": "Berlino", "paese": "Germania", "continente": "EU", "nota": "Un giocoliere sul Muro, una settimana dopo la sua caduta", "autore": "Yann Forget (ritocco di Durova)", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Juggling_on_the_Berlin_Wall_1a.jpg"}, {"id": "c09", "anno": 1974, "lat": 35.0142, "lon": 135.7482, "luogo": "Kyoto", "paese": "Giappone", "continente": "AS", "nota": "Gerald Ford e Henry Kissinger si rimettono le scarpe al castello Nijō", "autore": "U.S. National Archives", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:Photograph_of_President_Gerald_R._Ford_and_Henry_A._Kissinger_Putting_Their_Shoes_Back_On_After_Taking_a_Tour_of_Nijo_Castle_in_Kyoto,_Japan_-_NARA_-_7518994.jpg"}, {"id": "c10", "anno": 1945, "lat": 48.2567, "lon": 14.5014, "luogo": "Mauthausen", "paese": "Austria", "continente": "EU", "nota": "I prigionieri liberati accolgono la cavalleria americana", "autore": "Esercito degli Stati Uniti", "licenza": "Public domain", "fonte": "https://it.wikipedia.org/wiki/File:28-1433a_Mauthausen.gif"}, {"id": "c11", "anno": 1974, "lat": 51.4952, "lon": -0.1441, "luogo": "Londra", "paese": "Regno Unito", "continente": "EU", "nota": "Un bobby e un ragazzo vicino a Victoria Station", "autore": "Madre di Infrogmation", "licenza": "CC BY-SA 2.0", "fonte": "https://commons.wikimedia.org/wiki/File:London,_1974,_a_Bobby_and_a_lad.jpg"}, {"id": "c12", "anno": 2014, "lat": 48.8823, "lon": 2.3382, "luogo": "Parigi", "paese": "Francia", "continente": "EU", "nota": "La stazione della metro Pigalle", "autore": "Dietmar Rabich", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Paris,_Metro-Station_--_2014_--_1218.jpg"}, {"id": "c13", "anno": 1944, "lat": 48.8698, "lon": 2.3075, "luogo": "Parigi", "paese": "Francia", "continente": "EU", "nota": "Churchill e de Gaulle sugli Champs-Élysées, 11 novembre 1944", "autore": "Major Horton, Army Film & Photographic Unit", "licenza": "Public domain", "fonte": "https://it.wikipedia.org/wiki/File:Winston_Churchill_and_General_Charles_de_Gaulle_walk_down_the_Avenue_des_Champs-Elysee_duirng_the_French_Armistice_Day_parade_in_Paris,_11_November_1944._BU1292.jpg"}, {"id": "c14", "anno": 2023, "lat": -33.8688, "lon": 151.2093, "luogo": "Sydney", "paese": "Australia", "continente": "OC", "nota": "Un uomo con la cartellina controlla chi attraversa col rosso", "autore": "Zo2398", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Concerned_Man_in_Sydney_with_clipboard.jpg"}, {"id": "c15", "anno": 1952, "lat": 52.364, "lon": 4.8824, "luogo": "Amsterdam", "paese": "Paesi Bassi", "continente": "EU", "nota": "Il Leidseplein, 22 ottobre 1952", "autore": "Harry Pot / Anefo", "licenza": "CC0", "fonte": "https://commons.wikimedia.org/wiki/File:Opdracht_Droctone_(Hr._van_Leer)_Leidseplein,_Bestanddeelnr_905-3739.jpg"}, {"id": "c16", "anno": 1924, "lat": -27.4689, "lon": 153.0228, "luogo": "Brisbane", "paese": "Australia", "continente": "OC", "nota": "Una Studebaker di ritorno da 5.000 km di strade sterrate", "autore": "State Library of Queensland", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:Studebaker_roadster_back_from_an_endurance_run,_Brisbane_to_Burketown_and_return,_1924.jpg"}, {"id": "c17", "anno": 2011, "lat": 39.8811, "lon": 116.407, "luogo": "Pechino", "paese": "Cina", "continente": "AS", "nota": "Il Tempio del Cielo", "autore": "Ermell", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Peking_Himmelstempel-20110103-RM-155538.jpg"}, {"id": "c18", "anno": 1905, "lat": 37.5665, "lon": 126.978, "luogo": "Seul", "paese": "Corea del Sud", "continente": "AS", "nota": "La città che si modernizza sotto l'Impero coreano", "autore": "Autore sconosciuto", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:Seoul-in-1905-2.gif"}, {"id": "c19", "anno": 1935, "lat": 38.707, "lon": -9.14, "luogo": "Lisbona", "paese": "Portogallo", "continente": "EU", "nota": "Barche da pesca nel porto", "autore": "Willem van de Poll", "licenza": "CC0", "fonte": "https://commons.wikimedia.org/wiki/File:Vissersboten_in_de_haven_van_Lissabon,_Bestanddeelnr_191-0214.jpg"}, {"id": "c20", "anno": 1971, "lat": 42.0476, "lon": 2.9573, "luogo": "Flaçà", "paese": "Spagna", "continente": "EU", "nota": "La vecchia stazione ferroviaria in Catalogna", "autore": "Robert Rynerson", "licenza": "CC BY 2.0", "fonte": "https://commons.wikimedia.org/wiki/File:Original_Fla%C3%A7%C3%A0_railway_station_building_and_platform_in_March_1971.jpg"}, {"id": "c21", "anno": 2019, "lat": 3.848, "lon": 11.5021, "luogo": "Yaoundé", "paese": "Camerun", "continente": "AF", "nota": "Un taxi giallo in una strada della capitale", "autore": "Minette Lontsie", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Taxi_%C3%A0_Yaound%C3%A9.jpg"}, {"id": "c22", "anno": 2006, "lat": 31.6271, "lon": -8.0022, "luogo": "Marrakech", "paese": "Marocco", "continente": "AF", "nota": "Un mercato berbero", "autore": "Francisco Restivo", "licenza": "CC BY 2.0", "fonte": "https://commons.wikimedia.org/wiki/File:Marrakech_(3778695365).jpg"}, {"id": "c23", "anno": 1943, "lat": 40.7536, "lon": 14.5269, "luogo": "Scafati", "paese": "Italia", "continente": "EU", "nota": "Un cannone anticarro britannico attraversa il paese", "autore": "Sgt. Bowman, Army Film & Photographic Unit", "licenza": "Public domain", "fonte": "https://commons.wikimedia.org/wiki/File:The_British_Army_in_Italy_1943_NA7455.jpg"}, {"id": "c24", "anno": 1965, "lat": 45.0339, "lon": 7.6683, "luogo": "Torino", "paese": "Italia", "continente": "EU", "nota": "La milionesima Fiat 850 prodotta", "autore": "Touring Club Italiano", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Photo_The_race_of_the_millionth_vehicle,_a_FIAT_850_model,_produced_by_the_Fabbrica_Italiana_Automobili_Torino_(FIAT)_in_1965_1965_-_Touring_Club_Italiano_06-5342.01.jpg"}, {"id": "c25", "anno": 2014, "lat": 59.336, "lon": 18.0787, "luogo": "Stoccolma", "paese": "Svezia", "continente": "EU", "nota": "Il mercato coperto Östermalms Saluhall", "autore": "Sharon Hahn Darlin", "licenza": "CC BY 2.0", "fonte": "https://commons.wikimedia.org/wiki/File:Stockholm,_Sweden_(April_9,_2014)_-_%C3%96stermalms_Saluhall.jpg"}, {"id": "c26", "anno": 1990, "lat": 40.7116, "lon": -74.0132, "luogo": "New York", "paese": "Stati Uniti", "continente": "AM", "nota": "Il World Trade Center visto dal fiume Hudson", "autore": "Alessio Nastro Siniscalchi", "licenza": "CC BY-SA 2.5 it", "fonte": "https://commons.wikimedia.org/wiki/File:Circle_Line.jpg"}, {"id": "c27", "anno": 2026, "lat": -34.5617, "lon": -58.4419, "luogo": "Buenos Aires", "paese": "Argentina", "continente": "AM", "nota": "L'ambasciata del Messico", "autore": "Aquintero82", "licenza": "CC0", "fonte": "https://commons.wikimedia.org/wiki/File:Embajada_de_M%C3%A9xico_en_Buenos_Aires.jpg"}, {"id": "c28", "anno": 2015, "lat": 61.4978, "lon": 23.761, "luogo": "Tampere", "paese": "Finlandia", "continente": "EU", "nota": "La piazza Keskustori", "autore": "Sailko", "licenza": "CC BY 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Tampere,_piazza_keskustori.JPG"}, {"id": "c29", "anno": 2008, "lat": 59.7151, "lon": 30.3986, "luogo": "Puškin (San Pietroburgo)", "paese": "Russia", "continente": "EU", "nota": "Il Palazzo di Caterina", "autore": "Carlo Pelagalli", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Pushkin_(San_Pietroburgo),_Palazzo_di_Caterina_-_panoramio_-_Carlo_Pelagalli_(2).jpg"}];
+var CARTOLINA_ROUNDS = 6;
+var CARTOLINA_DURATION = 75e3;
+var CARTOLINA_INTRO = 3e3;
+var CARTOLINA_MAX = 450;
+var CARTOLINA_YEARS = [1880, 2026];
+// Calcoli uguali a cartolina/cartolina-lib.js (il test li confronta): anno 200 -10 per anno, luogo a tratti dritti, +50 se anno esatto ed entro 25 km
+var cartolinaYearScore = (guess, truth) => Math.max(0, 200 - 10 * Math.abs(guess - truth));
+function cartolinaKm(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+var CARTOLINA_PLACE = [[1, 200], [500, 150], [2e3, 75], [5e3, 20], [1e4, 0]];
+function cartolinaPlaceScore(km) {
+  if (km == null || !Number.isFinite(km)) return 0;
+  if (km <= 1) return 200;
+  for (let i = 1; i < CARTOLINA_PLACE.length; i++) {
+    const [k0, p0] = CARTOLINA_PLACE[i - 1], [k1, p1] = CARTOLINA_PLACE[i];
+    if (km <= k1) return Math.round(p0 + (p1 - p0) * (km - k0) / (k1 - k0));
+  }
+  return 0;
+}
+function cartolinaScore(guess, truth) {
+  const km = guess.lat == null ? null : cartolinaKm(guess, truth);
+  const yDelta = Math.abs(guess.year - truth.anno);
+  const yPts = cartolinaYearScore(guess.year, truth.anno), pPts = cartolinaPlaceScore(km);
+  const bonus = yDelta === 0 && km != null && km <= 25;
+  const stamps = [];
+  if (km != null && km <= 25) stamps.push("Centro!");
+  else if (km != null && km <= 300) stamps.push("Nei paraggi");
+  else if (km == null || km >= 5e3) stamps.push("Altro continente");
+  if (yDelta === 0) stamps.push("Anno esatto!");
+  else if (yDelta <= 3) stamps.push("Quasi");
+  return { km, yDelta, yPts, pPts, bonus, pts: yPts + pPts + (bonus ? 50 : 0), stamps };
+}
+var cartolinaEra = (y) => y < 1940 ? 0 : y < 1980 ? 1 : 2;
+// 6 foto: 2 per epoca (prima del 1940, 1940-1979, dal 1980), Europa da 2 a 3 e America da 1 a 2
+function drawCartolina() {
+  const ids = CARTOLINA_PHOTOS.map((_, i) => i), count = (s, c) => s.filter((i) => CARTOLINA_PHOTOS[i].continente === c).length;
+  for (let t = 0; t < 2e3; t++) {
+    const s = [0, 1, 2].flatMap((e) => shuffle3(ids.filter((i) => cartolinaEra(CARTOLINA_PHOTOS[i].anno) === e)).slice(0, 2));
+    const eu = count(s, "EU"), am = count(s, "AM");
+    if (s.length === CARTOLINA_ROUNDS && eu >= 2 && eu <= 3 && am >= 1 && am <= 2) return shuffle3(s);
+  }
+  throw new Error("Cartolina dal passato: foto insufficienti per una partita equilibrata");
+}
+var cartolinaSnapshot = (r, f, revealed) => ({
+  total: CARTOLINA_ROUNDS,
+  max: CARTOLINA_MAX,
+  photo: f.id,
+  years: CARTOLINA_YEARS,
+  sent: Object.entries(r.answers).filter(([id, a]) => a.done && r.players[id]).map(([id]) => id),
+  ...revealed ? {
+    truth: f,
+    picks: Object.entries(r.answers).filter(([id, a]) => a.choice && r.players[id]).map(([id, a]) => ({ user_id: id, nickname: r.players[id].nickname, ...a.choice, ...cartolinaScore(a.choice, f) })).sort((a, b) => b.pts - a.pts || a.nickname.localeCompare(b.nickname))
+  } : {}
+});
+
+// worker/bonus.js: round bonus "Imprevisto" dopo le manche 3, 6 e 9 di Cultura generale.
+// Domande e battute in bonus/domande.json, lette da GitHub (branch main); BONUS_FALLBACK è la copia di riserva.
+var BONUS_AFTER = [3, 6, 9];
+var BONUS_COSTS = [50, 100, 150, 200];
+// intro: Imprevisto + regole (lunghe al 1° bonus, brevi al 2°, "lo sapete già" al 3°), con il tempo di leggere ogni fumetto;
+// card: domanda 5 s + risposta 5 s per ogni carta comprata
+var BONUS_T = { intro: [27e3, 15e3, 13e3], shop: 15e3, topic: 3e3, ask: 15e3, card: 10e3, final: 8e3, none: 6e3 };
+var BONUS_RULES = ["regole", "regole_breve", "regole_ormai"];
+var BONUS_FASTEST = 50;
+var BONUS_URL = "https://raw.githubusercontent.com/antonioflavioruoccoi/Progetto-Goku/main/bonus/domande.json";
+var BONUS_FALLBACK = {"domande": {"50": [{"argomento": "Geografia", "domanda": "Qual è la capitale della Spagna?", "giusta": "Madrid", "sbagliate": ["Barcellona", "Siviglia", "Valencia"]}, {"argomento": "Natura", "domanda": "Quante zampe ha un ragno?", "giusta": "8", "sbagliate": ["6", "10", "12"]}, {"argomento": "Storia", "domanda": "Chi arrivò in America nel 1492?", "giusta": "Cristoforo Colombo", "sbagliate": ["Amerigo Vespucci", "Marco Polo", "Ferdinando Magellano"]}, {"argomento": "Arte", "domanda": "Chi ha dipinto la Gioconda?", "giusta": "Leonardo da Vinci", "sbagliate": ["Michelangelo", "Raffaello", "Caravaggio"]}, {"argomento": "Sport", "domanda": "Quanti giocatori ha in campo una squadra di calcio?", "giusta": "11", "sbagliate": ["9", "10", "12"]}, {"argomento": "Musica", "domanda": "Quante corde ha una chitarra classica?", "giusta": "6", "sbagliate": ["4", "5", "7"]}, {"argomento": "Cinema", "domanda": "Come si chiama il leoncino protagonista de \"Il re leone\"?", "giusta": "Simba", "sbagliate": ["Mufasa", "Scar", "Nala"]}, {"argomento": "Cucina", "domanda": "Da quale paese arriva il sushi?", "giusta": "Giappone", "sbagliate": ["Cina", "Corea del Sud", "Thailandia"]}, {"argomento": "Spazio", "domanda": "Qual è il pianeta più vicino al Sole?", "giusta": "Mercurio", "sbagliate": ["Venere", "Marte", "Terra"]}, {"argomento": "Lingua italiana", "domanda": "Qual è il plurale di \"uovo\"?", "giusta": "Uova", "sbagliate": ["Uovi", "Uove", "Uovo"]}], "100": [{"argomento": "Geografia", "domanda": "Qual è il fiume più lungo d'Italia?", "giusta": "Po", "sbagliate": ["Tevere", "Adige", "Arno"]}, {"argomento": "Storia", "domanda": "In che anno è caduto il Muro di Berlino?", "giusta": "1989", "sbagliate": ["1979", "1985", "1991"]}, {"argomento": "Scienze", "domanda": "Qual è il simbolo chimico dell'oro?", "giusta": "Au", "sbagliate": ["Ag", "Or", "Go"]}, {"argomento": "Letteratura", "domanda": "Chi ha scritto \"I promessi sposi\"?", "giusta": "Alessandro Manzoni", "sbagliate": ["Giovanni Verga", "Ugo Foscolo", "Giacomo Leopardi"]}, {"argomento": "Sport", "domanda": "Quale città italiana ha ospitato le Olimpiadi invernali del 2006?", "giusta": "Torino", "sbagliate": ["Cortina d'Ampezzo", "Milano", "Bormio"]}, {"argomento": "Geografia", "domanda": "Qual è la capitale dell'Australia?", "giusta": "Canberra", "sbagliate": ["Sydney", "Melbourne", "Perth"]}, {"argomento": "Musica", "domanda": "Quale band ha cantato \"Bohemian Rhapsody\"?", "giusta": "Queen", "sbagliate": ["The Beatles", "Pink Floyd", "Led Zeppelin"]}, {"argomento": "Cinema", "domanda": "Chi ha diretto \"La vita è bella\"?", "giusta": "Roberto Benigni", "sbagliate": ["Giuseppe Tornatore", "Paolo Sorrentino", "Nanni Moretti"]}, {"argomento": "Tecnologia", "domanda": "Nella sigla WWW, cosa vuol dire la prima W?", "giusta": "World", "sbagliate": ["Web", "Wide", "Wireless"]}, {"argomento": "Arte", "domanda": "Dove si trova la Cappella Sistina?", "giusta": "Città del Vaticano", "sbagliate": ["Firenze", "Venezia", "Milano"]}], "150": [{"argomento": "Geografia", "domanda": "Qual è il lago più grande d'Italia?", "giusta": "Lago di Garda", "sbagliate": ["Lago Maggiore", "Lago di Como", "Lago Trasimeno"]}, {"argomento": "Storia", "domanda": "Chi fu il primo presidente della Repubblica Italiana?", "giusta": "Enrico De Nicola", "sbagliate": ["Luigi Einaudi", "Alcide De Gasperi", "Giovanni Gronchi"]}, {"argomento": "Corpo umano", "domanda": "Qual è l'osso più lungo del corpo umano?", "giusta": "Femore", "sbagliate": ["Tibia", "Omero", "Perone"]}, {"argomento": "Letteratura", "domanda": "In quale città è ambientato \"Romeo e Giulietta\"?", "giusta": "Verona", "sbagliate": ["Venezia", "Padova", "Mantova"]}, {"argomento": "Sport", "domanda": "Quale nazionale ha vinto più Mondiali di calcio maschili?", "giusta": "Brasile", "sbagliate": ["Germania", "Italia", "Argentina"]}, {"argomento": "Corpo umano", "domanda": "Quanti cromosomi ha una cellula umana?", "giusta": "46", "sbagliate": ["23", "44", "48"]}, {"argomento": "Musica", "domanda": "Chi ha composto \"Le quattro stagioni\"?", "giusta": "Antonio Vivaldi", "sbagliate": ["Wolfgang Amadeus Mozart", "Johann Sebastian Bach", "Gioachino Rossini"]}, {"argomento": "Cinema", "domanda": "Quanti Oscar ha vinto \"Titanic\"?", "giusta": "11", "sbagliate": ["7", "9", "13"]}, {"argomento": "Geografia", "domanda": "Qual è la capitale del Canada?", "giusta": "Ottawa", "sbagliate": ["Toronto", "Montréal", "Vancouver"]}, {"argomento": "Storia", "domanda": "In che anno ci fu lo sbarco in Normandia?", "giusta": "1944", "sbagliate": ["1942", "1943", "1945"]}], "200": [{"argomento": "Scienze", "domanda": "Qual è l'elemento più abbondante nell'universo?", "giusta": "Idrogeno", "sbagliate": ["Elio", "Ossigeno", "Carbonio"]}, {"argomento": "Storia", "domanda": "In che anno fu firmata la Magna Carta?", "giusta": "1215", "sbagliate": ["1066", "1315", "1492"]}, {"argomento": "Geografia", "domanda": "Qual è la capitale della Mongolia?", "giusta": "Ulan Bator", "sbagliate": ["Astana", "Biškek", "Taškent"]}, {"argomento": "Arte", "domanda": "Chi ha dipinto gli orologi molli de \"La persistenza della memoria\"?", "giusta": "Salvador Dalí", "sbagliate": ["René Magritte", "Joan Miró", "Pablo Picasso"]}, {"argomento": "Letteratura", "domanda": "Chi ha scritto \"Cent'anni di solitudine\"?", "giusta": "Gabriel García Márquez", "sbagliate": ["Jorge Luis Borges", "Isabel Allende", "Pablo Neruda"]}, {"argomento": "Fisica", "domanda": "Quanto è veloce la luce nel vuoto, più o meno?", "giusta": "300.000 km al secondo", "sbagliate": ["30.000 km al secondo", "150.000 km al secondo", "3.000.000 km al secondo"]}, {"argomento": "Sport", "domanda": "Dove si sono svolte le prime Olimpiadi moderne, nel 1896?", "giusta": "Atene", "sbagliate": ["Parigi", "Londra", "Roma"]}, {"argomento": "Musica", "domanda": "Di che nazionalità era il compositore Fryderyk Chopin?", "giusta": "Polacca", "sbagliate": ["Francese", "Austriaca", "Ungherese"]}, {"argomento": "Geografia", "domanda": "Qual è il paese più popoloso dell'Africa?", "giusta": "Nigeria", "sbagliate": ["Etiopia", "Egitto", "Sudafrica"]}, {"argomento": "Tecnologia", "domanda": "In che anno è uscito il primo iPhone?", "giusta": "2007", "sbagliate": ["2005", "2008", "2010"]}]}, "battute": {"imprevisto": ["Fermi tutti! Interrompiamo le trasmissioni!", "Scusate l'intrusione: è il momento più croccante della serata!", "Breaking news: è arrivato Biscotto, e ha portato le carte!"], "regole": ["Funziona così: ci sono quattro carte, da 50, 100, 150 e 200 punti.", "Ne compri una dal telefono, scopri l'argomento e hai 15 secondi per rispondere.", "Se indovini ti restituisco il doppio! E il più veloce di ogni carta prende 50 punti in più."], "negozio": ["Il negozio è aperto! Chi si fa avanti?", "Più costa la carta, più la domanda è tosta. Io dico solo questo.", "Fortuna aiuta gli audaci… e pure i biscotti!"], "nessuno": ["Nessuna carta venduta? Va bene, me le mangio io!", "Tutti prudenti stasera! Torniamo al quiz.", "Carte intatte! Le rimetto nel barattolo."], "attesa": ["Negozio chiuso! Girate le carte…", "Si chiude! Ora si fa sul serio.", "Rien ne va plus! Ora si gioca."], "domanda": ["Quindici secondi. Respirate. Ma non troppo!", "Occhi sul telefono: il tempo corre!", "Concentrazione massima: niente suggerimenti dal pubblico!"], "risposta": ["E la risposta giusta è…", "Rullo di tamburi…", "La busta, prego!"], "nessuno_giusto": ["Questa era tosta: nessuno l'ha presa!", "Domanda imbattuta! Applausi alla carta.", "Nessuno ci ha preso: punto alla carta!"], "fine": ["Fine dell'imprevisto: si torna al quiz!", "Linea allo studio! E tenetevi stretti i punti.", "Ultimo imprevisto della serata: ora si va dritti al gran finale!"], "regole_breve": ["Ripassino veloce: compri una carta, rispondi in 15 secondi e se indovini vale il doppio!"], "regole_ormai": ["Le regole ormai le sapete a memoria. Carte in tavola!"]}};
+var bonusText = (v, max = 160) => typeof v === "string" && v.trim() && v.trim().length <= max ? v.trim() : null;
+function bonusQuestion(q) {
+  if (!q || typeof q !== "object" || !Array.isArray(q.sbagliate) || q.sbagliate.length !== 3) return null;
+  const out = { argomento: bonusText(q.argomento, 40), domanda: bonusText(q.domanda, 200), giusta: bonusText(q.giusta, 60), sbagliate: q.sbagliate.map((s) => bonusText(s, 60)) };
+  const all = [out.giusta, ...out.sbagliate];
+  return out.argomento && out.domanda && all.every(Boolean) && new Set(all).size === 4 ? out : null;
+}
+// Le domande scritte male si saltano; un costo o una battuta senza voci valide usa la copia di riserva
+function bonusDb(raw, fallback = BONUS_FALLBACK) {
+  const questions = {}, lines = {};
+  for (const c of BONUS_COSTS) {
+    const list = Array.isArray(raw?.domande?.[c]) ? raw.domande[c].map(bonusQuestion).filter(Boolean) : [];
+    questions[c] = list.length ? list : fallback.domande[c].map(bonusQuestion).filter(Boolean);
+  }
+  for (const [k, base] of Object.entries(fallback.battute)) {
+    const list = Array.isArray(raw?.battute?.[k]) ? raw.battute[k].map((s) => bonusText(s)).filter(Boolean) : [];
+    lines[k] = list.length ? list : base;
+  }
+  return { questions, lines };
+}
+var bonusCache = { db: bonusDb(BONUS_FALLBACK), at: 0, loading: null };
+// Aggiorna le domande da GitHub al massimo ogni 10 minuti, senza far aspettare chi gioca
+function refreshBonus(now = Date.now()) {
+  if (bonusCache.loading || now - bonusCache.at < 6e5) return;
+  bonusCache.at = now;
+  bonusCache.loading = fetch(BONUS_URL, { cf: { cacheTtl: 60 } }).then((res) => res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))).then((raw) => {
+    bonusCache.db = bonusDb(raw);
+  }).catch((e) => console.warn("Goku: domande bonus da GitHub non disponibili, uso la copia interna", e.message)).finally(() => {
+    bonusCache.loading = null;
+  });
+}
+function drawBonus(db, used = [], number = 1) {
+  const seen = new Set(used);
+  const cards = {};
+  for (const c of BONUS_COSTS) {
+    const fresh = db.questions[c].filter((q) => !seen.has(q.domanda));
+    const q = pick(fresh.length ? fresh : db.questions[c], 1)[0];
+    const options = pick([q.giusta, ...q.sbagliate], 4);
+    cards[c] = { topic: q.argomento, text: q.domanda, options, correct: options.indexOf(q.giusta) };
+  }
+  // regole: il gruppo giusto per il numero del bonus; le altre battute cambiano a ogni bonus della partita
+  const lines = Object.fromEntries(Object.entries(db.lines).filter(([k]) => !BONUS_RULES.includes(k)).map(([k, l]) => [k, l[(number - 1) % l.length]]));
+  lines.regole = db.lines[BONUS_RULES[number - 1]] ?? db.lines.regole;
+  return { cards, lines };
+}
+// Chi indovina riceve il doppio del costo (la carta era già pagata); il più veloce di ogni carta +50
+function bonusPayout(b) {
+  const result = {}, fastest = {};
+  for (const [id, cost] of Object.entries(b.picks)) {
+    if (!cost) continue;
+    const a = b.answers[id], ok = !!a && a.choice === b.cards[cost].correct;
+    result[id] = { ok, gain: ok ? cost : -cost, back: ok ? 2 * cost : 0 };
+    if (ok && (!fastest[cost] || a.at < b.answers[fastest[cost]].at)) fastest[cost] = id;
+  }
+  for (const id of Object.values(fastest)) {
+    result[id].gain += BONUS_FASTEST;
+    result[id].back += BONUS_FASTEST;
+    result[id].fastest = true;
+  }
+  return { result, fastest };
+}
+var bonusAskStart = (b) => b.shop_end + BONUS_T.topic;
+var bonusNext = (b, now) => [b.shop_end, bonusAskStart(b), b.ask_end, b.end].filter((t) => t > now).sort((a, z) => a - z)[0] ?? null;
+
 // worker/index.js
 var quizOf = /* @__PURE__ */ __name((r) => r.quiz || "pokemon", "quizOf");
 var cultureStages = [
   { id: "population", count: population_comparisons_default.pairs.length, duration: 15e3 },
   { id: "chronology", count: CHRONOLOGY_ROUNDS, duration: 3e4 },
-  { id: "vault", count: VAULT_ROUNDS, duration: VAULT_DURATION },
+  { id: "puzzle", count: PUZZLE_ROUNDS, duration: 6e4 },
   { id: "meadow", count: MEADOW_ROUNDS, duration: 3e4 },
-  { id: "puzzle", count: PUZZLE_ROUNDS, duration: 6e4 }
+  { id: "vault", count: VAULT_ROUNDS, duration: VAULT_DURATION },
+  { id: "album", count: ALBUM_ROUNDS, duration: ALBUM_DURATION },
+  { id: "shades", count: SHADES_ROUNDS, duration: SHADES_DURATION },
+  { id: "flashback", count: FLASHBACK_ROUNDS, duration: FLASHBACK_DURATION },
+  { id: "punti", count: PUNTI_ROUNDS, duration: PUNTI_DURATION },
+  { id: "cartolina", count: CARTOLINA_ROUNDS, duration: CARTOLINA_DURATION },
+  { id: "music", count: MUSIC_ROUNDS, duration: 5 * MUSIC_STEP }
 ];
-var cultureStage = /* @__PURE__ */ __name((r) => quizOf(r) === "culture" ? cultureStages[(r.manche || 1) - 1] : null, "cultureStage");
+// Stanze create prima dell'inversione delle manche 3 e 5 (26/11/2026): finiscono la partita nel vecchio ordine
+var legacyCultureStages = [0, 1, 4, 3, 2, 5].map((i) => cultureStages[i]);
+var stagesOf = /* @__PURE__ */ __name((r) => r.culture_order === 2 ? cultureStages : legacyCultureStages, "stagesOf");
+var cultureStage = /* @__PURE__ */ __name((r) => quizOf(r) === "culture" ? stagesOf(r)[(r.manche || 1) - 1] : null, "cultureStage");
 var isVault = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "vault", "isVault");
 var isChronology = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "chronology", "isChronology");
 var isMeadow = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "meadow", "isMeadow");
 var isPuzzle = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "puzzle", "isPuzzle");
 var puzzleItem = /* @__PURE__ */ __name((r) => PUZZLE_IMAGES[r.puzzleOrder[r.round - 1]], "puzzleItem");
+var isAlbum = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "album", "isAlbum");
+var isShades = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "shades", "isShades");
+var isFlashback = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "flashback", "isFlashback");
+var isPunti = (r) => cultureStage(r)?.id === "punti";
+var isMusic = (r) => cultureStage(r)?.id === "music";
+var isCartolina = (r) => cultureStage(r)?.id === "cartolina";
 var isTimeline = /* @__PURE__ */ __name((r) => isChronology(r) || isMeadow(r), "isTimeline");
 var MEADOW_INTRO = 3e3;
 var MEADOW_REVEAL = 15e3;
@@ -1613,7 +2011,7 @@ function addPoints(r, id, points) {
 __name(addPoints, "addPoints");
 var POLL_PRESENCE_MS = 2e4;
 var populationsFor = /* @__PURE__ */ __name((r) => r.population_pairs ? { year: r.population_year, pairs: r.population_pairs.map((pair) => pair.map(populationCountry)) } : (r.population_year || population_comparisons_2019_default.year) === population_comparisons_default.year ? population_comparisons_default : population_comparisons_2019_default, "populationsFor");
-var roundDuration = /* @__PURE__ */ __name((r) => isPuzzle(r) && r.round ? puzzleDuration(puzzleItem(r)) : cultureStage(r)?.duration ?? (quizOf(r) === "culture" ? 0 : r.manche === "price" ? PRICE_DURATION : 3e4), "roundDuration");
+var roundDuration = /* @__PURE__ */ __name((r) => isPuzzle(r) && r.round ? puzzleDuration(puzzleItem(r)) : isMusic(r) && r.round ? musicDuration(MUSIC_SONGS[r.musicOrder[r.round - 1]]) : cultureStage(r)?.duration ?? (quizOf(r) === "culture" ? 0 : r.manche === "price" ? PRICE_DURATION : 3e4), "roundDuration");
 var rounds = /* @__PURE__ */ __name((r) => quizOf(r) === "culture" ? cultureStage(r)?.count ?? 0 : PRICE_START + PRICE_ROUNDS - 1, "rounds");
 function rankings(r, connected, extra = () => ({})) {
   const players = Object.values(r.players).map((p) => ({ ...p, connected: connected.has(p.user_id), ...extra(p) })).sort((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname));
@@ -1814,6 +2212,13 @@ var Goku = class {
     );
     this.nextPruneAt = now + 36e5;
   }
+  // Tiene solo le 20 licenze o stanze più recenti (stanze vecchie senza data: conta l'ultima domanda).
+  keepNewest(kind, limit = 20) {
+    for (const old of this.newest(kind).slice(limit)) this.del(kind, old.id);
+  }
+  newest(kind) {
+    return this.all(kind).sort((a, b) => (b.created || b.starts_at || 0) - (a.created || a.starts_at || 0));
+  }
   license(s) {
     return s?.license ? this.get("license", s.license) : null;
   }
@@ -1825,27 +2230,30 @@ var Goku = class {
     return s && r && (s.role === "admin" || s.id === r.host_id || r.players[s.id]);
   }
   publicRoom(r) {
-    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, vaultResult, polling, settled, ...publicData } = r;
+    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, albumOrder, shadesOrder, flashbackOrder, puntiOrder, musicOrder, cartolinaOrder, vaultResult, polling, settled, culture_order, bonus, bonus_used, bonus_done, ...publicData } = r;
     publicData.quiz ||= "pokemon";
     publicData.manche ||= publicData.quiz === "culture" ? 1 : "cards";
-    if (publicData.quiz === "culture") publicData.manche_total = puzzleOrder ? cultureStages.length : meadowOrder ? 4 : vaultOrder ? 3 : 2;
+    if (publicData.quiz === "culture") {
+      let total = 2;
+      while (stagesOf(r)[total] && r[stagesOf(r)[total].id + "Order"]) total++;
+      publicData.manche_total = total;
+    }
     return publicData;
   }
   advanceRound(r, now = Date.now()) {
+    if (r.bonus) return;
+    if (this.bonusDue(r)) return this.beginBonus(r, now);
     if (quizOf(r) === "pokemon") {
       if ((r.manche ?? "cards") === "cards" && r.round === 6) return this.beginClues(r);
       if (r.manche === "clues" && r.round === PRICE_START - 1) return this.beginPrice(r);
     }
     if (r.round === rounds(r)) {
-      if (cultureStage(r)?.id === "population") {
+      const next = quizOf(r) === "culture" ? stagesOf(r)[r.manche] : null;
+      if (next?.id === "chronology") {
         r.manche = 2;
         r.chronologyOrder ??= drawChronology();
-      } else if (isChronology(r) && r.vaultOrder) {
-        r.manche = 3;
-      } else if (isVault(r) && r.meadowOrder) {
-        r.manche = 4;
-      } else if (isMeadow(r) && r.puzzleOrder) {
-        r.manche = 5;
+      } else if (next && r[next.id + "Order"]) {
+        r.manche++;
       } else {
         r.phase = "finished";
         return;
@@ -1864,7 +2272,7 @@ var Goku = class {
     delete r.chronology_view;
     if (isChronology(r)) r.chronology_points = CHRONOLOGY_POINTS;
     if (isVault(r)) delete r.vaultResult;
-    r.starts_at = now + (isVault(r) ? vaultIntro(r.round) : isChronology(r) ? CHRONOLOGY_INTRO : isMeadow(r) ? MEADOW_INTRO : isPuzzle(r) ? PUZZLE_INTRO : r.manche === "price" ? 0 : 2e3);
+    r.starts_at = now + (isVault(r) ? vaultIntro(r.round) : isChronology(r) ? CHRONOLOGY_INTRO : isMeadow(r) ? MEADOW_INTRO : isPuzzle(r) ? PUZZLE_INTRO : isAlbum(r) ? ALBUM_INTRO : isShades(r) ? SHADES_INTRO : isFlashback(r) ? r.round === 1 ? FLASHBACK_INTRO_FIRST : FLASHBACK_INTRO : isPunti(r) ? PUNTI_INTRO : isMusic(r) ? MUSIC_INTRO : isCartolina(r) ? CARTOLINA_INTRO : r.manche === "price" ? 0 : 2e3);
     r.remaining_ms = roundDuration(r);
     r.deadline = r.starts_at + r.remaining_ms;
     r.answers = {};
@@ -1883,17 +2291,99 @@ var Goku = class {
     r.polling[id] = now;
     return true;
   }
+  bonusDue(r) {
+    const next = stagesOf(r)[r.manche];
+    return quizOf(r) === "culture" && stagesOf(r) === cultureStages && r.round === rounds(r) && r.phase !== "intro" && BONUS_AFTER.includes(r.manche) && !r.bonus_done?.includes(r.manche) && !!next && !!r[next.id + "Order"];
+  }
+  beginBonus(r, now) {
+    const number = Math.min(3, (r.bonus_done?.length ?? 0) + 1), intro_ms = BONUS_T.intro[number - 1];
+    const { cards, lines } = drawBonus(bonusCache.db, r.bonus_used, number);
+    r.bonus_used = [...r.bonus_used || [], ...Object.values(cards).map((c) => c.text)];
+    r.bonus = { manche: r.manche, number, intro_ms, at: now, shop_end: now + intro_ms + BONUS_T.shop, picks: {}, answers: {}, cards, lines };
+    // anche se l'Host ha saltato l'ultimo round: senza fase "reveal" la sveglia del server verrebbe cancellata
+    r.phase = "reveal";
+    r.deadline = null;
+    r.remaining_ms = 0;
+    r.revision++;
+  }
+  // Tempi del bonus: negozio, argomento, domanda, rivelazione carta per carta; poi si passa alla manche dopo
+  settleBonus(r, now) {
+    const b = r.bonus;
+    let changed = false;
+    if (!b.costs && now >= b.shop_end) {
+      b.costs = [...new Set(Object.values(b.picks).filter(Boolean))].sort((a, z) => a - z);
+      b.ask_end = bonusAskStart(b) + BONUS_T.ask;
+      if (!b.costs.length) {
+        b.result = {};
+        b.fastest = {};
+        b.end = b.shop_end + BONUS_T.none;
+      }
+      changed = true;
+    }
+    if (b.costs && !b.asked && now >= bonusAskStart(b)) b.asked = changed = true;
+    if (b.costs && !b.result && now >= b.ask_end) {
+      Object.assign(b, bonusPayout(b));
+      for (const [id, res] of Object.entries(b.result)) if (r.players[id] && res.back) addPoints(r, id, res.back);
+      b.end = b.ask_end + b.costs.length * BONUS_T.card + BONUS_T.final;
+      changed = true;
+    }
+    if (b.end && now >= b.end) {
+      r.bonus_done = [...r.bonus_done || [], b.manche];
+      delete r.bonus;
+      this.advanceRound(r, now);
+      changed = true;
+    }
+    if (changed) {
+      r.revision++;
+      this.put("room", r.id, r);
+    }
+    return changed;
+  }
+  bonusView(s, r, now = Date.now()) {
+    const b = r.bonus, mine = b.picks[s.id], card = mine ? b.cards[mine] : null, open = !!b.costs && now >= bonusAskStart(b);
+    const nick = (id) => r.players[id]?.nickname ?? "?";
+    return {
+      server_now: now,
+      at: b.at,
+      number: b.number,
+      intro_ms: b.intro_ms,
+      shop_ms: BONUS_T.shop,
+      ask_ms: BONUS_T.ask,
+      shop_end: b.shop_end,
+      ask_start: bonusAskStart(b),
+      ask_end: b.costs ? b.ask_end : null,
+      end: b.end ?? null,
+      card_ms: BONUS_T.card,
+      costs: BONUS_COSTS,
+      fastest_points: BONUS_FASTEST,
+      lines: b.lines,
+      players: Object.keys(r.players).length,
+      decided: Object.keys(b.picks).length,
+      brave: Object.entries(b.picks).filter(([, c]) => c).map(([id, cost]) => ({ nickname: nick(id), cost, answered: !!b.answers[id], ...b.result ? { gain: b.result[id].gain, ok: b.result[id].ok } : {} })),
+      me: r.players[s.id] ? {
+        score: r.players[s.id].score,
+        pick: mine ?? null,
+        choice: b.answers[s.id]?.choice ?? null,
+        topic: card && b.costs ? card.topic : null,
+        text: card && open ? card.text : null,
+        options: card && open ? card.options : null,
+        ...b.result && card ? { correct: card.correct, ...b.result[s.id] } : {}
+      } : null,
+      reveal: b.result ? b.costs.map((c) => ({ cost: c, topic: b.cards[c].topic, text: b.cards[c].text, answer: b.cards[c].options[b.cards[c].correct], fastest: b.fastest[c] ? nick(b.fastest[c]) : null })) : null
+    };
+  }
   settle(r, force = false, now = Date.now()) {
+    if (r.bonus) return this.settleBonus(r, now);
     let changed = false;
     const complete = /* @__PURE__ */ __name(() => {
-      const ids = isTimeline(r) || isPuzzle(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
+      const ids = isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
       return ids.length > 0 && ids.every((id) => r.answers[id]?.done);
     }, "complete");
     const allAnswered = r.phase === "question" && now >= r.starts_at && now < r.deadline && complete();
     if (r.phase === "question" && (r.deadline <= now || allAnswered)) {
       if (quizOf(r) === "culture") {
-        if (isChronology(r)) {
-          r.chronology_view = "solution";
+        if (isChronology(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r)) {
+          if (isChronology(r)) r.chronology_view = "solution";
           r.remaining_ms = 0;
           r.deadline = null;
         } else {
@@ -1917,6 +2407,13 @@ var Goku = class {
       this.advanceRound(r, now);
       r.revision++;
       changed = true;
+    }
+    if (isAlbum(r) && r.phase === "question") {
+      const count = albumCluesShown(r, Math.max(0, Math.min(ALBUM_DURATION, r.deadline - Date.now())), false);
+      if (count !== (r.cluesShown || 0)) {
+        r.cluesShown = count;
+        changed = true;
+      }
     }
     if (r.manche === "clues" && r.phase === "question") {
       const count = Date.now() < r.starts_at ? 0 : r.deadline - Date.now() > 2e4 ? 1 : r.deadline - Date.now() > 1e4 ? 2 : 3;
@@ -1971,6 +2468,12 @@ var Goku = class {
     if (isChronology(r)) return r.chronologyOrder[r.round - 1];
     if (isMeadow(r)) return r.meadowOrder[r.round - 1];
     if (isPuzzle(r)) return puzzleItem(r);
+    if (isAlbum(r)) return ALBUM_VIPS[r.albumOrder[r.round - 1]];
+    if (isShades(r)) return SHADES_ITEMS[r.shadesOrder[r.round - 1]];
+    if (isFlashback(r)) return FLASHBACK_NEWS[r.flashbackOrder[r.round - 1]];
+    if (isPunti(r)) return r.puntiOrder[r.round - 1];
+    if (isMusic(r)) return MUSIC_SONGS[r.musicOrder[r.round - 1]];
+    if (isCartolina(r)) return CARTOLINA_PHOTOS[r.cartolinaOrder[r.round - 1]];
     if (quizOf(r) === "culture") return r.population_pairs ? populationsFor(r).pairs[r.round - 1] : populationsFor(r).pairs[r.order[r.round - 1]];
     return r.manche === "clues" ? quiz_default.clues[r.clueOrder[r.round - 7]] : quiz_default.cards[r.order[r.round - 1]];
   }
@@ -2021,6 +2524,12 @@ var Goku = class {
     const chronology = isChronology(r) && question;
     const meadow = isMeadow(r) && question;
     const puzzle = isPuzzle(r) && question;
+    const album = isAlbum(r) && question;
+    const shades = isShades(r) && question;
+    const flashback = isFlashback(r) && question;
+    const punti = isPunti(r) && question;
+    const music = isMusic(r) && question;
+    const cartolina = isCartolina(r) && question;
     const participants = (chronology || meadow) && (/* @__PURE__ */ new Set([
       ...this.chronologyParticipants(r, connected),
       ...Object.keys(r.answers).filter((id) => r.answers[id].done)
@@ -2031,7 +2540,11 @@ var Goku = class {
       room: this.publicRoom(r),
       server_now: Date.now(),
       remaining_ms: remaining,
-      ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle ? { duration_ms: roundDuration(r) } : {},
+      ...r.bonus ? { bonus: this.bonusView(s, r) } : {},
+      ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle || album || shades || flashback || punti || music || cartolina ? { duration_ms: roundDuration(r) } : {},
+      ...punti ? { punti: puntiSnapshot(r, punti, cultureRevealed) } : {},
+      ...music ? { music: musicSnapshot(r, music, cultureRevealed, this.control(s, r)) } : {},
+      ...cartolina ? { cartolina: cartolinaSnapshot(r, cartolina, cultureRevealed) } : {},
       ...chronology ? {
         chronology: {
           category: chronology.category,
@@ -2075,6 +2588,52 @@ var Goku = class {
           ...cultureRevealed ? { answer: puzzle.name, reveal_ms: PUZZLE_REVEAL } : {}
         }
       } : {},
+      ...album ? {
+        album: {
+          total: ALBUM_ROUNDS,
+          child: album.child,
+          clues: album.clues.slice(0, albumCluesShown(r, remaining, cultureRevealed)),
+          clue_at: ALBUM_CLUE_AT,
+          points_per_second: ALBUM_POINTS_PER_SECOND,
+          bonus: ALBUM_BONUS,
+          attempts: ALBUM_ATTEMPTS,
+          found: Object.values(r.answers).filter((a) => a.result === "correct").length,
+          bonus_players: Object.keys(r.answers).filter((id) => r.answers[id].bonus).map((id) => r.players[id]?.nickname).filter(Boolean),
+          ...cultureRevealed ? { answer: album.name, adult: album.adult } : {}
+        }
+      } : {},
+      ...shades ? {
+        shades: {
+          total: SHADES_ROUNDS,
+          name: shades.name,
+          category: shades.category,
+          part: shades.part,
+          image: shades.image,
+          mask: shades.mask,
+          ratio: shades.ratio,
+          max: SHADES_MAX,
+          ...cultureRevealed ? {
+            color: shades.color,
+            picks: Object.entries(r.answers).filter(([id, a]) => a.choice && r.players[id]).map(([id, a]) => ({ user_id: id, nickname: r.players[id].nickname, color: shadesHex(a.choice), accuracy: a.accuracy, points: a.points })).sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname))
+          } : {}
+        }
+      } : {},
+      ...flashback ? {
+        flashback: {
+          total: FLASHBACK_ROUNDS,
+          title: flashback.title,
+          subtitle: flashback.subtitle,
+          day: flashbackDay(flashback.date),
+          min_year: FLASHBACK_MIN_YEAR,
+          max_year: (/* @__PURE__ */ new Date()).getUTCFullYear(),
+          max: FLASHBACK_MAX,
+          ...cultureRevealed ? {
+            year: flashbackYear(flashback),
+            date: flashbackFullDate(flashback.date),
+            picks: Object.entries(r.answers).filter(([id, a]) => a.choice && r.players[id]).map(([id, a]) => ({ user_id: id, nickname: r.players[id].nickname, year: a.choice, points: a.points })).sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname))
+          } : {}
+        }
+      } : {},
       ...population ? {
         population: {
           year: populationsFor(r).year,
@@ -2091,14 +2650,18 @@ var Goku = class {
         attempts: r.answers[s.id]?.attempts || 0,
         done: r.answers[s.id]?.done || false,
         result: r.answers[s.id]?.result,
-        points: !(chronology || meadow) || cultureRevealed ? r.answers[s.id]?.points || 0 : 0,
+        points: !(chronology || meadow || shades || flashback || punti || cartolina) || cultureRevealed ? r.answers[s.id]?.points || 0 : 0,
         ...price ? {
           choice: r.answers[s.id]?.choice || null,
           streak: r.players[s.id].streak || 0,
           bonus: r.answers[s.id]?.bonus || 0
         } : population || chronology || meadow ? { choice: r.answers[s.id]?.choice || null } : {},
         ...meadow && cultureRevealed ? { fastest: !!r.answers[s.id]?.fastest } : {},
-        ...puzzle ? { first: !!r.answers[s.id]?.first } : {}
+        ...puzzle ? { first: !!r.answers[s.id]?.first } : {},
+        ...album ? { bonus: !!r.answers[s.id]?.bonus } : {},
+        ...shades ? { choice: r.answers[s.id]?.choice || null, accuracy: cultureRevealed ? r.answers[s.id]?.accuracy ?? null : null } : {},
+        ...flashback || punti || cartolina ? { choice: r.answers[s.id]?.choice || null } : {},
+        ...music ? { guesses: r.answers[s.id]?.guesses || {}, step: r.answers[s.id]?.step || 0 } : {}
       } : null,
       can_control: this.control(s, r),
       received: Object.values(r.answers).filter((a) => a.done).length,
@@ -2122,7 +2685,8 @@ var Goku = class {
     }
   }
   async schedule() {
-    const deadlines = this.all("room").filter((r) => r.phase === "question" || quizOf(r) === "culture" && r.phase === "reveal" && r.deadline !== null).map((r) => r.phase === "question" && r.manche === "clues" ? [r.starts_at, r.deadline - 2e4, r.deadline - 1e4, r.deadline].find((time) => time > Date.now()) || r.deadline : r.deadline);
+    const deadlines = this.all("room").filter((r) => r.phase === "question" || quizOf(r) === "culture" && r.phase === "reveal" && r.deadline !== null).map((r) => r.phase === "question" && r.manche === "clues" ? [r.starts_at, r.deadline - 2e4, r.deadline - 1e4, r.deadline].find((time) => time > Date.now()) || r.deadline : r.phase === "question" && isAlbum(r) ? [...ALBUM_CLUE_AT.map((at) => r.deadline - ALBUM_DURATION + at), r.deadline].find((time) => time > Date.now()) || r.deadline : r.deadline);
+    for (const r of this.all("room")) if (r.bonus) deadlines.push(bonusNext(r.bonus, Date.now()) ?? Date.now() + 1e3);
     const next = deadlines.length ? Math.min(...deadlines) : null;
     if (await this.ctx.storage.getAlarm() !== next) {
       if (next) await this.ctx.storage.setAlarm(next);
@@ -2151,6 +2715,7 @@ var Goku = class {
         }
         const { action, payload, auth } = await request.json();
         this.pruneTemporaryRecords(Date.now());
+        refreshBonus();
         auth.session = await this.sessionKey(auth.session);
         if (action === "login" && auth.passwordOK) auth.newHash = await this.adminSessionKey(auth.newHash);
         this.changed = /* @__PURE__ */ new Set();
@@ -2253,6 +2818,7 @@ var Goku = class {
         redeemed: null
       };
       this.put("license", l.id, l);
+      this.keepNewest("license");
       return { id: l.id, invite: true };
     }
     if (action === "license_revoke") {
@@ -2269,7 +2835,7 @@ var Goku = class {
       if (s.role === "player") fail("Solo Admin o Host");
       return {
         admin,
-        licenses: this.all("license").filter((l) => admin || l.id === s.license).map((l) => ({
+        licenses: this.newest("license").filter((l) => admin || l.id === s.license).map((l) => ({
           id: l.id,
           name: l.name || "",
           starts_at: l.created,
@@ -2280,7 +2846,7 @@ var Goku = class {
           redeemed: !!l.redeemed,
           status: l.revoked ? "revocato" : l.expires <= now ? "scaduto" : l.redeemed ? "attivo" : "disponibile"
         })),
-        rooms: this.all("room").filter((r2) => admin || r2.host_id === s.id).map((r2) => this.publicRoom(r2))
+        rooms: this.newest("room").filter((r2) => admin || r2.host_id === s.id).map((r2) => this.publicRoom(r2))
       };
     }
     if (action === "create") {
@@ -2315,6 +2881,7 @@ var Goku = class {
       const r2 = {
         id: crypto.randomUUID(),
         code,
+        created: now,
         host_id: s.id,
         license_id: admin ? null : s.license,
         quiz: selectedQuiz,
@@ -2329,10 +2896,11 @@ var Goku = class {
         players: {},
         answers: {},
         name_filter: p.name_filter !== false,
-        ...selectedQuiz === "culture" ? { population_year: populationYear, population_pairs: drawPopulationPairs(), chronologyOrder: drawChronology(), vaultOrder: drawVault(), meadowOrder: drawMeadow(), puzzleOrder: drawPuzzle() } : {},
+        ...selectedQuiz === "culture" ? { culture_order: 2, population_year: populationYear, population_pairs: drawPopulationPairs(), chronologyOrder: drawChronology(), vaultOrder: drawVault(), meadowOrder: drawMeadow(), puzzleOrder: drawPuzzle(), albumOrder: drawAlbum(), shadesOrder: drawShades(), flashbackOrder: drawFlashback(), puntiOrder: drawPunti(), musicOrder: drawMusic(), cartolinaOrder: drawCartolina() } : {},
         ...selectedQuiz === "pokemon" ? { order, priceOrder: selectPriceCards(quiz_default.priceCards) } : {}
       };
       this.put("room", r2.id, r2);
+      this.keepNewest("room");
       return { id: r2.id, code };
     }
     if (action === "join") {
@@ -2372,9 +2940,10 @@ var Goku = class {
         fail("Solo il conduttore pu\xF2 vedere la carta");
       return { asset: quiz_default.cards[r.order[r.round - 1]].opaque };
     }
+    if (action === "bonus") return this.bonusAction(s, r, p, now);
     if (action === "answer") {
       if (!r.players[s.id]) fail("Solo giocatori");
-      if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
+      if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
       const answer = r.answers[s.id] || {
         attempts: 0,
         done: false,
@@ -2407,6 +2976,55 @@ var Goku = class {
       if (answer.requests[p.request_id]) return answer.requests[p.request_id];
       if (r.phase !== "question" || now < r.starts_at || now >= r.deadline)
         fail("Risposte chiuse o timer in pausa");
+      if (isMusic(r)) {
+        const song = this.question(r), { step, open } = musicStep(roundDuration(r) - (r.deadline - now), song);
+        if (!open) fail("Aspetta il prossimo strumento");
+        if (answer.done) fail("Hai gi\xE0 indovinato questa canzone");
+        if (answer.guesses?.[step] !== void 0) fail("Hai gi\xE0 risposto per questo strumento");
+        if (typeof p.answer !== "string" || !p.answer.trim() || p.answer.length > 200) fail("Scegli una canzone dall'elenco", 400);
+        const ok = musicTitleOk(p.answer, song.title), result2 = { ok, step };
+        r.answers[s.id] = { ...answer, guesses: { ...answer.guesses, [step]: ok }, ...ok ? { done: true, step, points: musicPoints(step) } : {}, requests: { ...answer.requests, [p.request_id]: result2 } };
+        this.recordPoll(r, s.id, now);
+        r.revision++;
+        this.settle(r);
+        this.put("room", r.id, r);
+        this.changed.add(r.id);
+        return result2;
+      }
+      if (isCartolina(r)) {
+        const f = this.question(r), g = p.answer || {};
+        // Annulla: la risposta torna modificabile, ma resta valida se il tempo scade prima di un nuovo invio
+        if (p.undo === true) r.answers[s.id] = { ...answer, done: false, requests: { ...answer.requests, [p.request_id]: { done: false } } };
+        else {
+          if (!Number.isInteger(g.year) || g.year < CARTOLINA_YEARS[0] || g.year > CARTOLINA_YEARS[1]) fail("Anno non valido");
+          const pin = g.lat != null || g.lon != null;
+          if (pin && !(Number.isFinite(g.lat) && Number.isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180)) fail("Pin non valido");
+          const choice = { year: g.year, lat: pin ? g.lat : null, lon: pin ? g.lon : null };
+          r.answers[s.id] = { ...answer, done: true, choice, points: cartolinaScore(choice, f).pts, requests: { ...answer.requests, [p.request_id]: { done: true } } };
+        }
+        this.recordPoll(r, s.id, now);
+        r.revision++;
+        this.settle(r);
+        this.put("room", r.id, r);
+        this.changed.add(r.id);
+        return { done: r.answers[s.id].done };
+      }
+      if (isPunti(r)) {
+        const q = this.question(r);
+        // Annulla: la risposta torna modificabile, ma resta valida se il tempo scade prima di un nuovo invio
+        if (p.undo === true) r.answers[s.id] = { ...answer, done: false, requests: { ...answer.requests, [p.request_id]: { done: false } } };
+        else {
+          if (typeof p.answer !== "number" || !(p.answer >= q.min * 0.999 && p.answer <= q.max * 1.001)) fail("Misura non valida");
+          const points = puntiScore(p.answer, PUNTI_SHAPES[PUNTI_PAIRS[q.p][1]].m);
+          r.answers[s.id] = { ...answer, done: true, choice: p.answer, points, requests: { ...answer.requests, [p.request_id]: { done: true } } };
+        }
+        this.recordPoll(r, s.id, now);
+        r.revision++;
+        this.settle(r);
+        this.put("room", r.id, r);
+        this.changed.add(r.id);
+        return { done: r.answers[s.id].done };
+      }
       if (answer.done) fail("Hai gi\xE0 completato questa domanda");
       if (r.manche === "price") {
         if (!["higher", "lower"].includes(p.answer)) fail("Scegli HIGHER o LOWER");
@@ -2445,6 +3063,59 @@ var Goku = class {
           ...fastest ? { fastest: true } : {},
           requests: { [p.request_id]: result2 }
         };
+        this.recordPoll(r, s.id, now);
+        r.revision++;
+        this.settle(r);
+        this.put("room", r.id, r);
+        this.changed.add(r.id);
+        return result2;
+      }
+      if (isFlashback(r)) {
+        if (!validYear(p.answer)) fail(`Scegli un anno dal ${FLASHBACK_MIN_YEAR} a oggi`);
+        const points = flashbackScore(p.answer, flashbackYear(this.question(r)));
+        const result2 = { done: true };
+        r.answers[s.id] = { ...answer, done: true, choice: p.answer, points, requests: { [p.request_id]: result2 } };
+        this.recordPoll(r, s.id, now);
+        r.revision++;
+        this.settle(r);
+        this.put("room", r.id, r);
+        this.changed.add(r.id);
+        return result2;
+      }
+      if (isShades(r)) {
+        if (!validHsv(p.answer)) fail("Colore non valido");
+        const choice = { h: p.answer.h, s: p.answer.s, v: p.answer.v };
+        const { accuracy, points } = shadesScore(choice, this.question(r).color);
+        const result2 = { done: true };
+        r.answers[s.id] = { ...answer, done: true, choice, accuracy, points, requests: { [p.request_id]: result2 } };
+        this.recordPoll(r, s.id, now);
+        r.revision++;
+        this.settle(r);
+        this.put("room", r.id, r);
+        this.changed.add(r.id);
+        return result2;
+      }
+      if (isAlbum(r)) {
+        if (typeof p.answer !== "string" || p.answer.trim().length < 1 || p.answer.length > 80) fail("Scrivi un nome (massimo 80 caratteri)");
+        if (answer.last && now - answer.last < 250) fail("Attendi prima di riprovare", 429);
+        answer.last = now;
+        const left = Math.max(0, r.deadline - now);
+        if (albumMatch(p.answer, this.question(r).answers)) {
+          const bonus = albumElapsed(left) < ALBUM_CLUE_AT[0];
+          answer.done = true;
+          answer.result = "correct";
+          answer.points = Math.ceil(left / 1e3) * ALBUM_POINTS_PER_SECOND + (bonus ? ALBUM_BONUS : 0);
+          if (bonus) answer.bonus = true;
+        } else {
+          answer.attempts++;
+          answer.done = answer.attempts >= ALBUM_ATTEMPTS;
+          answer.result = "wrong";
+        }
+        const result2 = { result: answer.result, points: answer.points, attempts: answer.attempts, done: answer.done, ...answer.bonus ? { bonus: true } : {} };
+        const keys2 = Object.keys(answer.requests);
+        if (keys2.length >= 20) delete answer.requests[keys2[0]];
+        answer.requests[p.request_id] = result2;
+        r.answers[s.id] = answer;
         this.recordPoll(r, s.id, now);
         r.revision++;
         this.settle(r);
@@ -2548,6 +3219,8 @@ var Goku = class {
         if (done) return { ok: true, unchanged: true };
         fail("Comando non disponibile");
       }
+      // durante il bonus i pulsanti dell'Host non fanno niente (niente messaggio d'errore che resta dopo)
+      if (r.bonus && c !== "end") return { ok: true, unchanged: true };
       if (p.revision !== r.revision) fail("Stato cambiato: riprova");
       if (isVault(r) && c === "next" && r.phase !== "intro" && (r.phase !== "reveal" || r.deadline - now > VAULT_REVEAL - VAULT_NEXT))
         fail("Attendi la fine della rivelazione");
@@ -2575,6 +3248,7 @@ var Goku = class {
         }
         delete r.paused_from;
       } else if (c === "end" && r.phase !== "finished") {
+        delete r.bonus;
         if (isVault(r) && !r.vaultResult) {
           r.answers = {};
           r.settled = r.round;
@@ -2588,6 +3262,36 @@ var Goku = class {
       return { ok: true };
     }
     fail("Operazione non disponibile", 400);
+  }
+  // Telefono: compra una carta (pick: 50/100/150/200, 0 = passo) o risponde (choice: 0-3)
+  bonusAction(s, r, p, now) {
+    const b = r.bonus, player = r.players[s.id];
+    if (!b || !player) fail("Il round bonus non è attivo");
+    const others = this.chronologyParticipants(r);
+    if ("pick" in p) {
+      const cost = p.pick;
+      if (cost !== 0 && !BONUS_COSTS.includes(cost)) fail("Carta non valida");
+      if (now < b.at + b.intro_ms || b.costs) fail("Il negozio è chiuso");
+      if (s.id in b.picks) fail("Hai già scelto");
+      if (cost > player.score) fail("Non hai abbastanza punti");
+      b.picks[s.id] = cost;
+      if (cost) addPoints(r, s.id, -cost);
+      // tutti hanno scelto: il negozio chiude subito
+      if (others.every((id) => id in b.picks)) b.shop_end = Math.min(b.shop_end, now + 1200);
+    } else {
+      const choice = p.choice, cost = b.picks[s.id];
+      if (!Number.isInteger(choice) || choice < 0 || choice > 3) fail("Risposta non valida");
+      if (!cost) fail("Non hai comprato una carta");
+      if (!b.costs || now < bonusAskStart(b) || now >= b.ask_end || b.result) fail("Tempo scaduto");
+      if (b.answers[s.id]) fail("Hai già risposto");
+      b.answers[s.id] = { choice, at: now };
+      const brave = Object.keys(b.picks).filter((id) => b.picks[id]);
+      if (brave.every((id) => b.answers[id] || !others.includes(id))) b.ask_end = Math.min(b.ask_end, now + 1200);
+    }
+    r.revision++;
+    this.put("room", r.id, r);
+    this.changed.add(r.id);
+    return { ok: true };
   }
   async alarm() {
     return this.ctx.blockConcurrencyWhile(async () => {
@@ -2614,7 +3318,7 @@ var Goku = class {
   async handleDisconnect(room) {
     await this.ctx.blockConcurrencyWhile(async () => {
       const r = this.get("room", room);
-      const changed = r && isTimeline(r) && this.settle(r);
+      const changed = r && (isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r)) && this.settle(r);
       await this.broadcast(room);
       if (changed) await this.schedule();
     });
@@ -2622,7 +3326,30 @@ var Goku = class {
 };
 export {
   Goku,
+  bonusDb,
+  bonusPayout,
+  drawBonus,
+  BONUS_FALLBACK,
   addPoints,
+  albumMatch,
+  inappropriateName,
+  shadesScore,
+  flashbackScore,
+  puntiScore,
+  drawPunti,
+  PUNTI_SHAPES,
+  MUSIC_SONGS,
+  drawMusic,
+  musicDuration,
+  musicPoints,
+  musicStep,
+  musicTitleOk,
+  PUNTI_PAIRS,
+  CARTOLINA_PHOTOS,
+  cartolinaScore,
+  drawCartolina,
+  flashbackNews,
+  drawFlashback,
   index_default as default
 };
 //# sourceMappingURL=index.js.map

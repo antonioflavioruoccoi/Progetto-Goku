@@ -1,0 +1,292 @@
+{
+ "sagome": {
+  "giraffa": {
+   "nome": "Giraffa",
+   "misura": "h",
+   "m": 5.5,
+   "nota": "Maschio adulto, fino agli ossiconi",
+   "autore": "Six Plus by Libé",
+   "licenza": "CC BY-SA 4.0",
+   "file": "Girafe profil.svg"
+  },
+  "trex": {
+   "nome": "Tirannosauro",
+   "misura": "w",
+   "m": 12.3,
+   "nota": "Sue, il T. rex più completo mai trovato",
+   "autore": "Citypeek",
+   "licenza": "CC0",
+   "file": "Tyrannosaurus silhouette.svg"
+  },
+  "elefante": {
+   "nome": "Elefante africano",
+   "misura": "h",
+   "m": 3.3,
+   "nota": "Maschio adulto di savana, alla spalla",
+   "autore": "Six Plus by Libé",
+   "licenza": "CC BY-SA 4.0",
+   "file": "Elephant profil.svg"
+  },
+  "a380": {
+   "nome": "Airbus A380",
+   "misura": "w",
+   "m": 72.7,
+   "nota": "Il più grande aereo di linea, dal muso alla coda",
+   "autore": "Olivier Cleynen",
+   "licenza": "CC0",
+   "file": "Airbus A380 sideview.svg"
+  },
+  "eiffel": {
+   "nome": "Torre Eiffel",
+   "misura": "h",
+   "m": 330,
+   "nota": "Antenne in cima comprese",
+   "autore": "GDJ",
+   "licenza": "CC0",
+   "file": "Eiffel Tower Silhouette.svg"
+  },
+  "skytree": {
+   "nome": "Tokyo Skytree",
+   "misura": "h",
+   "m": 634,
+   "nota": "La torre più alta del mondo",
+   "autore": "Tokyoship",
+   "licenza": "Public domain",
+   "file": "Tokyo Skytree Silhouette.svg"
+  },
+  "ulma": {
+   "nome": "Duomo di Ulma",
+   "misura": "h",
+   "m": 161.5,
+   "nota": "Il campanile di chiesa più alto del mondo",
+   "autore": "Jahobr",
+   "licenza": "CC0",
+   "file": "UlmerMünsterSilhouette.svg"
+  },
+  "brandeburgo": {
+   "nome": "Porta di Brandeburgo",
+   "misura": "h",
+   "m": 26,
+   "nota": "Con la quadriga in cima",
+   "autore": "Jahobr",
+   "licenza": "CC0",
+   "file": "BrandenburgerTorSilhouette.svg"
+  },
+  "frauenkirche": {
+   "nome": "Frauenkirche di Dresda",
+   "misura": "h",
+   "m": 91.2,
+   "nota": "Ricostruita nel 2005, in parte con le pietre originali",
+   "autore": "Jahobr",
+   "licenza": "CC0",
+   "file": "FrauenkircheDresdenSilhouette.svg"
+  },
+  "iss": {
+   "nome": "Stazione spaziale",
+   "misura": "w",
+   "parola": "larghezza",
+   "m": 109,
+   "nota": "La ISS è larga quanto un campo da calcio",
+   "autore": "Kim Holder",
+   "licenza": "CC0",
+   "file": "International Space Station silhouette.svg"
+  },
+  "squalo": {
+   "nome": "Squalo bianco",
+   "misura": "w",
+   "m": 4.5,
+   "nota": "Femmina adulta: le femmine sono più grandi dei maschi",
+   "autore": "Amada44",
+   "licenza": "CC BY 3.0",
+   "file": "Shark silhouette.svg"
+  },
+  "coccodrillo": {
+   "nome": "Coccodrillo del Nilo",
+   "misura": "w",
+   "m": 4.5,
+   "nota": "Maschio adulto, dal muso alla coda",
+   "autore": "Six Plus by Libé",
+   "licenza": "CC BY-SA 4.0",
+   "file": "Crocodile profil.svg"
+  },
+  "struzzo": {
+   "nome": "Struzzo",
+   "misura": "h",
+   "m": 2.5,
+   "nota": "Il più grande uccello vivente",
+   "autore": "Six Plus by Libé",
+   "licenza": "CC BY-SA 4.0",
+   "file": "Autruche profil.svg"
+  },
+  "bicicletta": {
+   "nome": "Bicicletta",
+   "misura": "w",
+   "m": 1.75,
+   "nota": "Una bici da adulto, da ruota a ruota",
+   "autore": "Inkwina",
+   "licenza": "CC BY-SA 4.0",
+   "file": "Bicycle-Silhouette.svg"
+  },
+  "kiwi": {
+   "nome": "Kiwi",
+   "misura": "h",
+   "m": 0.35,
+   "nota": "Kiwi bruno adulto: depone uova enormi per la sua taglia",
+   "autore": "flomar",
+   "licenza": "Public domain",
+   "file": "Kiwi silhouette-by-flomar.svg"
+  },
+  "gatto": {
+   "nome": "Gatto accucciato",
+   "misura": "w",
+   "m": 0.5,
+   "nota": "Un gatto di casa raggomitolato",
+   "autore": "NIAID, Ryan Kissinger",
+   "licenza": "Public domain",
+   "file": "House Cat Silhouette (NIH BioArt 207 - 630537).svg"
+  },
+  "topo": {
+   "nome": "Topolino",
+   "misura": "w",
+   "m": 0.17,
+   "nota": "Topo domestico, coda compresa",
+   "autore": "NIAID, Ryan Kissinger",
+   "licenza": "Public domain",
+   "file": "Mouse Silhouette (NIH BioArt 372 - 632552).svg"
+  },
+  "cammello": {
+   "nome": "Dromedario",
+   "misura": "h",
+   "m": 2.2,
+   "nota": "Adulto, fino alla testa",
+   "autore": "NIAID, Ryan Kissinger",
+   "licenza": "Public domain",
+   "file": "Dromedary Camel Silhouette (NIH BioArt 134 - 629467).svg"
+  },
+  "mucca": {
+   "nome": "Mucca frisona",
+   "misura": "h",
+   "m": 1.5,
+   "nota": "Alla groppa: la razza da latte più diffusa",
+   "autore": "NIAID, Ryan Kissinger",
+   "licenza": "Public domain",
+   "file": "Dairy Cow Silhouette (NIH BioArt 100 - 628686).svg"
+  },
+  "puma": {
+   "nome": "Puma",
+   "misura": "w",
+   "m": 2.2,
+   "nota": "Maschio adulto, coda compresa",
+   "autore": "NIAID, Ryan Kissinger",
+   "licenza": "Public domain",
+   "file": "Mountain Lion Silhouette (NIH BioArt 368 - 632518).svg"
+  },
+  "orso": {
+   "nome": "Orso grizzly",
+   "misura": "h",
+   "m": 2.4,
+   "nota": "Maschio adulto in piedi sulle zampe posteriori",
+   "autore": "NIAID, Ryan Kissinger",
+   "licenza": "Public domain",
+   "file": "Grizzly Bear Silhouette (NIH BioArt 184 - 630269).svg"
+  }
+ },
+ "paragoni": [
+  [
+   "giraffa",
+   "trex"
+  ],
+  [
+   "elefante",
+   "trex"
+  ],
+  [
+   "mucca",
+   "elefante"
+  ],
+  [
+   "cammello",
+   "giraffa"
+  ],
+  [
+   "gatto",
+   "topo"
+  ],
+  [
+   "kiwi",
+   "gatto"
+  ],
+  [
+   "bicicletta",
+   "coccodrillo"
+  ],
+  [
+   "squalo",
+   "coccodrillo"
+  ],
+  [
+   "mucca",
+   "cammello"
+  ],
+  [
+   "orso",
+   "puma"
+  ],
+  [
+   "trex",
+   "a380"
+  ],
+  [
+   "a380",
+   "frauenkirche"
+  ],
+  [
+   "frauenkirche",
+   "eiffel"
+  ],
+  [
+   "eiffel",
+   "skytree"
+  ],
+  [
+   "ulma",
+   "eiffel"
+  ],
+  [
+   "brandeburgo",
+   "frauenkirche"
+  ],
+  [
+   "iss",
+   "a380"
+  ],
+  [
+   "iss",
+   "ulma"
+  ],
+  [
+   "brandeburgo",
+   "trex"
+  ],
+  [
+   "elefante",
+   "brandeburgo"
+  ],
+  [
+   "struzzo",
+   "kiwi"
+  ],
+  [
+   "giraffa",
+   "brandeburgo"
+  ],
+  [
+   "orso",
+   "squalo"
+  ],
+  [
+   "kiwi",
+   "topo"
+  ]
+ ]
+}
