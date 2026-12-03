@@ -1,4 +1,4 @@
-// Manche 10 di Cultura generale: "Moooseca!". Si indovina la canzone: a ogni giro entra uno strumento in più (l'ultimo è la voce).
+// Manche 11 (l'ultima) di Cultura generale: "Moooseca!". Si indovina la canzone: a ogni giro entra uno strumento in più (l'ultimo è la voce).
 // Ogni giro: 10 s di ascolto, 5 s per scrivere a musica ferma, 2 s di risultati e 3-2-1. Tempi e punti decisi dal server.
 // app.js chiama window.goMusic (a ogni aggiornamento dello stato) e window.goMusicTick (10 volte al secondo).
 // Solo il maxischermo suona: audio in assets/moooseca/<id>-<giro>.mp3 e <id>-full.mp3 per la rivelazione. Prova locale: moooseca/.
@@ -315,6 +315,8 @@ window.goMusic = (s, isHost, tools) => {
   if (`${s.room.id}/${s.room.round}` !== roundKey) setupRound(s);
   if (s.music.title) reveal();
   setText(el("mu-round"), `${s.room.round}/${s.music.total}`);
+  // Sul telefono, indovinata la canzone (o alla soluzione) il campo di ricerca sparisce e lascia spazio al risultato
+  stage.toggleAttribute("data-done", !isHost && (!!s.me?.step || !!s.music.title));
   setText(el("mu-points"), String((s.me?.score || 0) + (s.music.title ? 0 : s.me?.points || 0)));
 };
 
@@ -331,7 +333,7 @@ window.goMusicTick = (s, remaining, untilStart) => {
     renderBoard(w);
     syncAudio(w, paused);
   }
-  const last = s.room.round === s.music.total;
+  const last = s.room.round === s.music.total && s.room.manche === s.room.manche_total;
   setText(el("mu-phase"), paused ? "In pausa"
     : w.kind === "reveal" ? (!s.can_control ? "Ecco la canzone" : last ? "Ecco la canzone. Poi il podio." : "Ecco la canzone. Premi Avanti.")
     : w.kind === "intro" ? "Pronti ad ascoltare…"

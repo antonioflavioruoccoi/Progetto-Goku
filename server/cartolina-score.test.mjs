@@ -1,4 +1,4 @@
-// Test della manche 11 "Cartolina dal passato". Avvio: node --test server/
+// Test della manche 10 "Cartolina dal passato". Avvio: node --test server/
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";

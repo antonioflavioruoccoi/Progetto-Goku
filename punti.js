@@ -182,7 +182,7 @@ window.goPuntiTick = (s, remaining, untilStart) => {
   setText(el("pv-seconds"), String(seconds).padStart(2, "0"));
   stage.toggleAttribute("data-urgent", !intro && !revealed && seconds <= 10 && s.room.phase === "question");
   el("pv-progress").firstElementChild.style.transform = `scaleX(${revealed ? 0 : Math.min(1, remaining / s.duration_ms)})`;
-  const last = s.room.round === s.punti.total;
+  const last = s.room.round === s.punti.total && s.room.manche === s.room.manche_total;
   setText(el("pv-phase"), paused ? "In pausa"
     : revealed ? (!s.can_control ? "Ecco la misura vera" : last ? "Ecco la misura vera. Poi il podio." : "Ecco la misura vera. Premi Avanti.")
     : intro ? "Pronti a misurare…"

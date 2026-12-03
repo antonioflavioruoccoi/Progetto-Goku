@@ -372,6 +372,11 @@ function phoneMine(main, flipped) {
 }
 function phoneQuestion(main) {
   const me = b.me, box = h("div", "bn-ask");
+  // Orologio del telefono un filo avanti rispetto al server: si chiede di nuovo lo stato finché non arrivano le risposte
+  if (!me.options) {
+    later(() => api?.refresh(), 600);
+    return main.append(h("p", "bn-sub", "Preparati…"));
+  }
   box.append(h("span", "bn-kicker", `${me.topic} · carta da ${me.pick}`), h("p", "bn-q", me.text || ""));
   const opts = h("div", "bn-opts");
   (me.options || []).forEach((o, i) => {
@@ -443,7 +448,8 @@ function phoneScoreSync() {
 }
 
 /* ---------- Ciclo ---------- */
-const sceneKey = (sc) => `${sc.id}/${sc.i ?? ""}/${sc.half ?? ""}/${b.me?.pick ?? "-"}/${b.me?.choice ?? "-"}`;
+// Le risposte arrivano dal server un attimo dopo l'inizio della domanda: quando arrivano la scena va ridisegnata
+const sceneKey = (sc) => `${sc.id}/${sc.i ?? ""}/${sc.half ?? ""}/${b.me?.pick ?? "-"}/${b.me?.choice ?? "-"}/${b.me?.options ? "o" : ""}`;
 function tick() {
   const sc = scene(now()), k = sceneKey(sc);
   if (k !== key) {
@@ -514,5 +520,8 @@ window.goBonus = (snap, isHost, tools) => {
   b = nb;
   if (fresh) return open();
   if (host) renderBrave();
-  else phoneScoreSync();
+  else {
+    phoneScoreSync();
+    if (root.dataset.scene === "ask" && b.me?.pick > 0 && !b.me.options) later(() => api?.refresh(), 600);
+  }
 };

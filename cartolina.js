@@ -3,7 +3,7 @@
 // Punti, foto e soluzione arrivano dal server; cartina (MapLibre) e testi d'epoca sono i file della prova locale in cartolina/, caricati solo qui.
 const BASE = "/cartolina/", Z0 = 14, START_YEAR = 1950;
 const el = (id) => document.getElementById(id);
-const stage = el("cartolina-stage"), board = el("ct-board"), card = el("ct-card"), wheel = el("ct-wheel"), sendBtn = el("ct-send");
+const stage = el("cartolina-stage"), board = el("ct-board"), card = el("ct-card"), range = el("ct-range"), sendBtn = el("ct-send");
 const make = (tag, cls = "", text = "") => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
@@ -25,7 +25,6 @@ function loadLibs() {
     document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: BASE + "vendor/maplibre-gl.css" }));
     await script("vendor/maplibre-gl.js");
     await Promise.all([script("cartolina-lib.js"), script("cartolina-map.js")]);
-    buildWheel();
   })();
   return libs;
 }
@@ -283,51 +282,14 @@ const canEdit = () => {
   return player() && s.room.phase === "question" && !intro && !s.me.done && !sending && !s.cartolina.truth;
 };
 
-function buildWheel() {
-  if (wheel.childElementCount) return;
-  for (let y = CART.YEAR_MIN; y <= CART.YEAR_MAX; y++) {
-    const o = make("div", y % 10 ? "yr" : "yr decade", String(y));
-    o.setAttribute("role", "option");
-    wheel.append(o);
-  }
-  // conta solo lo scorrimento fatto dal giocatore (anche l'inerzia dopo il dito), non quello causato dai cambi di misura
-  let touchedAt = 0;
-  ["pointerdown", "touchstart", "wheel"].forEach((t) => wheel.addEventListener(t, () => (touchedAt = performance.now()), { passive: true }));
-  wheel.addEventListener("scroll", () => {
-    if (performance.now() - touchedAt > 1200) return;
-    touchedAt = performance.now();
-    const y = CART.YEAR_MIN + Math.round(wheel.scrollTop / rowH());
-    if (y !== year && y >= CART.YEAR_MIN && y <= CART.YEAR_MAX && canEdit()) setYear(y, true);
-  }, { passive: true });
-  // l'anno scelto sta sempre al centro della fascia, anche quando la rotella cambia altezza
-  new ResizeObserver(() => {
-    wheel.style.paddingBlock = `${Math.max(0, (wheel.clientHeight - rowH()) / 2)}px`;
-    wheel.scrollTop = (year - CART.YEAR_MIN) * rowH();
-  }).observe(wheel);
-  wheel.addEventListener("keydown", (e) => {
-    if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
-    e.preventDefault();
-    nudgeYear(e.key === "ArrowUp" ? -1 : 1);
-  });
-}
-const rowH = () => wheel.firstElementChild?.offsetHeight || 40;
+// Anno: barra e tasti −10 −1 +1 +10 come in Flashback (veloce da 1880 al 2026 anche su schermi bassi)
 function setYear(y, haptic) {
-  year = y;
-  wheel.querySelector(".on")?.classList.remove("on");
-  wheel.children[y - CART.YEAR_MIN]?.classList.add("on");
-  wheel.setAttribute("aria-valuetext", String(y));
-  if (!state?.me?.done) setText(el("ct-era"), CART.eraLabel(y));
+  year = Math.min(CART.YEAR_MAX, Math.max(CART.YEAR_MIN, Math.round(y)));
+  range.value = year;
+  range.style.setProperty("--fill", `${((year - CART.YEAR_MIN) / (CART.YEAR_MAX - CART.YEAR_MIN)) * 100}%`);
+  setText(el("ct-year"), String(year));
+  if (!state?.me?.done) setText(el("ct-era"), CART.eraLabel(year));
   if (haptic) { sfx.tic(); vibrate(3); }
-}
-function scrollYear(y, smooth) {
-  setYear(y, false);
-  wheel.scrollTo({ top: (y - CART.YEAR_MIN) * rowH(), behavior: smooth && !calm() ? "smooth" : "auto" });
-}
-function nudgeYear(d) {
-  if (!canEdit()) return;
-  scrollYear(Math.min(CART.YEAR_MAX, Math.max(CART.YEAR_MIN, year + d)), true);
-  sfx.tic();
-  vibrate(3);
 }
 
 function setMarker(ll) {
@@ -365,7 +327,7 @@ function resetPhone(s) {
   const c = s.me?.choice;
   if (c?.lat != null) { pin = { lat: c.lat, lon: c.lon }; setMarker([c.lon, c.lat]); }
   map.easeTo({ center: c?.lat != null ? [c.lon, c.lat] : [12, 30], zoom: c?.lat != null ? 3 : 1.2, duration: calm() ? 0 : 800 });
-  scrollYear(c?.year || START_YEAR, false);
+  setYear(c?.year || START_YEAR, false);
 }
 
 function phoneMsg(kind, ...nodes) {
@@ -460,8 +422,8 @@ function update() {
   stage.toggleAttribute("data-sent", !!me.done);
   setText(el("ct-score"), String(me.score ?? 0));
   const edit = canEdit();
-  wheel.classList.toggle("locked", !edit);
-  el("ct-up").disabled = el("ct-down").disabled = !edit;
+  range.disabled = !edit;
+  for (const b of el("ct-steps").children) b.disabled = !edit;
   marker?.setDraggable(edit);
   el("ct-hint").hidden = !edit || !!pin;
   sendBtn.classList.toggle("undo", !!me.done);
@@ -503,7 +465,7 @@ window.goCartolinaTick = (s, remaining, untilStart) => {
   // il "via" suona solo se la cartolina è appena partita (non dopo un ricaricamento a metà)
   if (!intro && !revealed && stage.dataset.started !== roundKey) { stage.dataset.started = roundKey; if (untilStart > -1000) sfx.go(); }
   lastSec = sec;
-  const last = s.room.round === s.cartolina.total;
+  const last = s.room.round === s.cartolina.total && s.room.manche === s.room.manche_total;
   setText(el("ct-phase"), paused ? "In pausa"
     : revealed ? (!s.can_control ? "Ecco da dove arrivava" : last ? "Ecco da dove arrivava. Poi il podio." : "Ecco da dove arrivava. Premi Avanti.")
     : intro ? "È arrivata una cartolina…"
@@ -512,13 +474,13 @@ window.goCartolinaTick = (s, remaining, untilStart) => {
     : "Da dove e da quando arriva?");
   if (!host && s.me && map) {
     const edit = canEdit();
-    if (wheel.classList.contains("locked") === edit) update();
+    if (range.disabled === edit) update();
     // A tempo scaduto valgono tutte le risposte: chi non ha inviato manda la sua da solo (margine per reti lente)
     if (edit && remaining < 2500 && autoSent !== roundKey) { autoSent = roundKey; send(); }
   }
 };
 
-el("ct-up").addEventListener("click", () => nudgeYear(-1));
-el("ct-down").addEventListener("click", () => nudgeYear(1));
+range.addEventListener("input", () => canEdit() && setYear(+range.value, true));
+for (const b of el("ct-steps").children) b.addEventListener("click", () => canEdit() && setYear(year + +b.dataset.step, true));
 sendBtn.addEventListener("click", send);
 addEventListener("resize", () => map?.resize());
