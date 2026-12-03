@@ -1,0 +1,317 @@
+/* Manche 7 "50 Sfumature": il disegno su un foglio, il colore si mescola sul telefono. Logica in shades.js. */
+#shades-stage {
+  --paper: #f3f2ee;
+  --paper-ink: #23202b;
+  --pick: #888;
+  --pick-hue: #f00;
+  --pick-s: .5;
+  --pick-v: .5;
+  --pick-h: 0;
+  --answer: transparent;
+  --mine: transparent;
+  --ratio: 1;
+  --shades-ease: cubic-bezier(.16, 1, .3, 1);
+  --palette: linear-gradient(90deg, #e4572e 0 12.5%, #f2a541 0 25%, #f3d34a 0 37.5%, #5bb36a 0 50%, #2fb8a6 0 62.5%, #3d8fd1 0 75%, #6a5fd6 0 87.5%, #c64ca3 0);
+  grid-area: stage;
+  position: relative;
+  display: grid;
+  grid-template: "hud" auto "easel" minmax(0, 1fr) "tools" auto "side" auto / minmax(0, 1fr);
+  gap: clamp(10px, 1.8svh, 20px);
+  min-height: 0;
+  text-align: left;
+}
+.host #shades-stage {
+  grid-template: "hud hud" auto "easel side" minmax(0, 1fr) / minmax(0, 1fr) minmax(clamp(260px, 22vw, 520px), .34fr);
+  column-gap: clamp(24px, 3vw, 56px);
+}
+/* Il titolo con il round e' gia' nell'intestazione della manche: niente doppione in alto */
+.shades-quiz .scoreboard #round { display: none; }
+
+/* Testo solo per lettori di schermo e tastiera */
+.shades-sr {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* HUD: titolo a tubetti di colore, orologio come una goccia di pittura, tempo come striscia della tavolozza */
+#shades-hud { grid-area: hud; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 14px; }
+#shades-title { margin: 0; font: 800 clamp(1.4rem, 6.4vmin, 2.5rem)/1 var(--cg-title); letter-spacing: -.03em; color: var(--cg-ink); }
+#shades-name span { display: inline-block; text-shadow: 0 2px 0 #0006; }
+#shades-round { color: var(--cg-muted); font-size: .55em; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+#shades-phase { margin: 6px 0 0; color: var(--cg-muted); font-size: clamp(.85rem, 2vw, 1.1rem); font-weight: 700; text-wrap: balance; }
+#shades-stage[data-paused] #shades-phase { color: var(--cg-accent); }
+#shades-clock {
+  display: flex; justify-content: center; align-items: center; gap: 1px;
+  width: clamp(56px, 10svh, 104px); aspect-ratio: 1; padding-top: .2em; box-sizing: border-box;
+  border-radius: 56% 44% 52% 48% / 46% 56% 44% 54%;
+  background: var(--paper); color: var(--paper-ink);
+  font: 800 clamp(20px, 3.7svh, 42px)/1 var(--cg-title); font-variant-numeric: tabular-nums; letter-spacing: -.04em;
+  box-shadow: inset 0 -5px 0 #0000001a, 0 6px 16px -4px #000a;
+  transition: background-color .3s, color .3s;
+}
+#shades-clock small { align-self: flex-end; margin-bottom: 1.9em; font-size: .42em; letter-spacing: 0; opacity: .6; }
+#shades-stage[data-urgent] #shades-clock { background: #e4572e; color: #fff; animation: shades-drip .9s var(--shades-ease) infinite; }
+#shades-progress { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--cg-line-soft); overflow: hidden; }
+#shades-progress span { display: block; height: 100%; background: var(--palette); transform-origin: left; transition: transform .1s linear; }
+#shades-stage:is([data-intro], [data-phase="reveal"]) :is(#shades-clock, #shades-progress) { visibility: hidden; }
+@keyframes shades-drip { 50% { border-radius: 48% 52% 44% 56% / 56% 46% 54% 44%; transform: scale(1.06); } }
+
+/* Il disegno: domanda sopra, foglio al centro che occupa tutto lo spazio libero */
+#shades-easel {
+  grid-area: easel; display: grid; grid-template-rows: auto minmax(120px, 1fr); grid-auto-rows: auto;
+  justify-items: center; align-content: stretch; gap: clamp(10px, 1.8svh, 18px); min-height: 0;
+}
+#shades-label {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px;
+  max-width: 100%; margin: 0; color: var(--cg-ink); text-align: center; text-wrap: balance;
+}
+#shades-category {
+  align-self: center; padding: 3px 10px; border-radius: 999px;
+  background: var(--cg-accent-soft); color: var(--cg-accent); font-size: clamp(.72rem, 1.6vmin, .85rem); font-weight: 800; letter-spacing: .01em;
+}
+#shades-prompt { display: contents; font-size: clamp(1.05rem, 2.6vmin, 1.5rem); }
+#shades-prompt strong { font: 800 clamp(1.05rem, 2.6vmin, 1.5rem)/1.15 var(--cg-title); letter-spacing: -.01em; }
+/* "Colora ..." sempre su una riga propria, con il pennellino del colore scelto */
+#shades-prompt span {
+  flex-basis: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;
+  color: var(--cg-muted); font-size: clamp(.92rem, 2vmin, 1.15rem); font-weight: 700;
+}
+#shades-prompt span::before { content: ""; width: .8em; aspect-ratio: 1; border-radius: 50%; background: var(--pick); box-shadow: 0 0 0 2px #fff3; }
+.host #shades-stage:not([data-phase="reveal"]) #shades-prompt span::before { display: none; }
+#shades-stage[data-phase="reveal"] #shades-prompt span::before { background: var(--answer); }
+
+/* Contenitore che misura lo spazio: il disegno lo riempie senza mai deformarsi ne' uscire */
+#shades-canvas { container-type: size; display: grid; place-items: center; width: 100%; min-height: 0; margin: 0; }
+#shades-art {
+  position: relative; aspect-ratio: var(--ratio);
+  width: min(100cqw, 100cqh * var(--ratio));
+  /* Nessuna cornice, nessun bordo: il disegno sta da solo. Dietro, un alone di luce morbido (non un rettangolo)
+     tiene leggibili anche le parti nere o blu scuro sul fondo della pagina */
+  filter: drop-shadow(0 14px 22px #0008);
+}
+#shades-canvas { position: relative; isolation: isolate; }
+#shades-canvas::before {
+  content: ""; position: absolute; z-index: -1; inset: -6% -4%; pointer-events: none;
+  background: radial-gradient(closest-side, #c9d6ff2e, #c9d6ff12 55%, transparent);
+}
+#shades-art-img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Zona da colorare: sul telefono prende il colore scelto, alla soluzione quello originale */
+#shades-fill {
+  position: absolute; inset: 0; background: transparent; pointer-events: none;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.player #shades-stage[data-phase="question"]:not([data-intro]) #shades-fill { background: var(--pick); transition: background-color .08s linear; }
+#shades-stage[data-intro] #shades-prompt span::before { visibility: hidden; }
+#shades-stage[data-phase="reveal"] #shades-fill { background: var(--answer); animation: shades-brush 1.1s var(--shades-ease) .15s both; }
+@keyframes shades-brush { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Soluzione: un'unica pastiglia divisa a meta', il tuo colore contro l'originale */
+#shades-swatches { display: none; width: min(100%, 360px); }
+#shades-stage[data-phase="reveal"] #shades-swatches { display: flex; animation: shades-rise .5s var(--shades-ease) .9s backwards; }
+.host #shades-mine { display: none; }
+.shades-swatch { flex: 1; display: grid; gap: 6px; margin: 0; color: var(--cg-muted); font-weight: 700; font-size: .9rem; text-align: center; }
+.shades-swatch i { height: clamp(30px, 5svh, 48px); }
+#shades-mine i { border-radius: 999px 0 0 999px; background: var(--mine); box-shadow: inset -1px 0 0 #0006; }
+#shades-answer i { border-radius: 0 999px 999px 0; background: var(--answer); }
+.host #shades-answer i, #shades-mine[data-empty] + #shades-answer i { border-radius: 999px; }
+.host #shades-swatches { width: auto; margin-bottom: clamp(4px, 1svh, 12px); }
+.host #shades-answer { display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; background: var(--cg-panel); font-size: clamp(.95rem, 1.3vw, 1.15rem); }
+.host #shades-answer i { width: clamp(30px, 4svh, 40px); height: auto; aspect-ratio: 1; border-radius: 50%; }
+#shades-mine[data-empty] { display: none; }
+#shades-answer b { color: var(--cg-ink); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+
+/* Strumenti di pittura (solo telefono): tre cursori da mescolare, uno per riga, poi Consegna.
+   Ogni striscia mostra in anteprima il colore che otterresti spostando quel cursore. */
+#shades-tools {
+  --track: clamp(34px, 5.4svh, 48px); --row-gap: clamp(10px, 1.7svh, 16px); --send-h: 52px;
+  grid-area: tools; display: grid; gap: clamp(12px, 1.9svh, 18px); align-content: end;
+}
+.host #shades-tools, #shades-stage[data-phase="reveal"] #shades-tools { display: none; }
+#shades-mixer { display: grid; gap: var(--row-gap); }
+.shades-slider { display: grid; grid-template-columns: 4.9em minmax(0, 1fr); align-items: center; column-gap: 12px; }
+.shades-slider label { color: var(--cg-ink); font: 800 clamp(.88rem, 3.6vw, 1rem)/1 var(--cg-title); letter-spacing: -.01em; }
+.shades-track {
+  position: relative; height: var(--track); border-radius: 999px; cursor: pointer;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  /* Le due estremita' (meta' cursore) hanno il colore del bordo: la sfumatura vera sta tra i centri del cursore */
+  background: var(--grad) no-repeat calc(var(--track) / 2) 0 / calc(100% - var(--track)) 100%, linear-gradient(90deg, var(--from) 50%, var(--to) 50%);
+  box-shadow: inset 0 0 0 1px #ffffff24, inset 0 3px 8px #0006;
+  transition: opacity .25s, filter .25s;
+}
+/* Area di presa piu' alta della striscia: il pollice la prende anche un po' sopra o sotto */
+.shades-track::after { content: ""; position: absolute; inset: calc(var(--row-gap) / -2) 0; }
+[data-bar="h"] .shades-track { --p: var(--pick-h); --from: #f00; --to: #f00; --grad: linear-gradient(90deg, #f00, #ff0 16.67%, #0f0 33.33%, #0ff 50%, #00f 66.67%, #f0f 83.33%, #f00); }
+[data-bar="s"] .shades-track { --p: var(--pick-s); --from: var(--pick-gray); --to: var(--pick-full); --grad: linear-gradient(90deg, var(--pick-gray), var(--pick-full)); }
+[data-bar="v"] .shades-track { --p: var(--pick-v); --from: #000; --to: var(--pick-bright); --grad: linear-gradient(90deg, #000, var(--pick-bright)); }
+/* Cursore: un bottone rotondo pieno del colore scelto, sempre dentro la striscia */
+.shades-track i {
+  position: absolute; top: 50%; left: calc(var(--track) / 2 + var(--p) * (100% - var(--track)));
+  width: calc(var(--track) + 4px); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%;
+  border: 3px solid #fff; background: var(--pick); pointer-events: none;
+  box-shadow: 0 0 0 1px #0008, 0 4px 12px #000a;
+  transform: translate(-50%, -50%); transition: transform .18s var(--shades-ease);
+}
+.shades-track[data-drag] i { transform: translate(-50%, -50%) scale(1.18); }
+/* Prima del via e dopo lo scadere: strumenti spenti, in grigio */
+#shades-mixer[data-disabled] .shades-track { cursor: default; opacity: .35; filter: grayscale(1); }
+#shades-mixer[data-disabled] label { color: var(--cg-muted); }
+.shades-slider:has(input:focus-visible) .shades-track { outline: 3px solid var(--cg-accent); outline-offset: 3px; }
+#shades-send {
+  display: flex; justify-content: center; align-items: center; gap: 10px;
+  min-height: var(--send-h); border: 0; border-radius: 14px; background: var(--cg-accent); color: var(--cg-accent-ink);
+  font: 800 1.1rem/1 var(--cg-title); cursor: pointer; box-shadow: 0 4px 0 #9c8240; touch-action: manipulation;
+  transition: transform .12s var(--shades-ease), box-shadow .12s;
+}
+#shades-send i { width: 22px; aspect-ratio: 1; border-radius: 50%; background: var(--pick); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #0003; }
+#shades-send:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #9c8240; }
+#shades-send:focus-visible { outline: 3px solid var(--cg-ink); outline-offset: 3px; }
+#shades-send:disabled { cursor: default; background: var(--cg-panel); color: var(--cg-muted); box-shadow: none; }
+#shades-send:disabled i { opacity: .35; }
+/* Colore consegnato: stessa altezza degli strumenti, cosi' il disegno non salta */
+#shades-done { display: none; }
+#shades-stage[data-done] :is(#shades-mixer, #shades-send) { display: none; }
+#shades-stage[data-done][data-phase="question"] #shades-done {
+  display: flex; align-items: center; justify-content: center; gap: 16px; box-sizing: border-box;
+  min-height: calc(3 * var(--track) + 2 * var(--row-gap) + var(--send-h) + clamp(12px, 1.9svh, 18px)); margin: 0; padding: 16px; border-radius: 16px;
+  background: var(--cg-panel); color: var(--cg-ink); font: 800 1.15rem/1.25 var(--cg-title);
+  animation: shades-rise .4s var(--shades-ease);
+}
+#shades-done i {
+  flex: none; width: min(clamp(64px, 12svh, 96px), 20vw); aspect-ratio: 1; border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
+  background: var(--pick); box-shadow: inset 0 -5px 0 #0003, 0 0 0 3px #ffffff1f;
+}
+#shades-done small { display: block; margin-top: 4px; color: var(--cg-muted); font: 700 .9rem/1.3 var(--cg-text); }
+
+/* Esito personale (telefono) */
+#shades-result, #shades-hint { margin: 0; text-align: center; text-wrap: balance; }
+#shades-result { color: var(--cg-ink); font: 800 clamp(1.1rem, 4.6vw, 1.5rem)/1.2 var(--cg-title); }
+#shades-hint { margin-top: -6px; color: var(--cg-muted); font-weight: 700; }
+:is(#shades-result, #shades-hint):empty, .host :is(#shades-result, #shades-hint) { display: none; }
+
+/* Classifica: chi ha consegnato e, alla soluzione, la macchia di colore di ognuno */
+#shades-side { grid-area: side; display: grid; align-content: center; gap: 10px; min-height: 0; }
+#shades-count { margin: 0; color: var(--cg-muted); font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.host #shades-stage:not([data-phase="reveal"]) #shades-count { display: grid; gap: 4px; color: var(--cg-muted); font: 700 clamp(1rem, 1.6vw, 1.3rem)/1.2 var(--cg-title); }
+.host #shades-stage:not([data-phase="reveal"]) #shades-count b { color: var(--cg-ink); font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1; letter-spacing: -.04em; }
+#shades-count b { font-weight: 800; }
+#shades-board { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; min-height: 0; overflow-y: auto; }
+#shades-board li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+  padding: 9px 14px; border-radius: 12px; background: var(--cg-panel); color: var(--cg-ink);
+  font-variant-numeric: tabular-nums;
+  animation: shades-rise .45s var(--shades-ease) backwards; animation-delay: calc(1.2s + var(--i) * 80ms);
+}
+#shades-board li[aria-current] { box-shadow: inset 0 0 0 2px var(--cg-accent); }
+#shades-board span { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Sul maxischermo i nomi lunghi vanno a capo invece di essere tagliati */
+.host #shades-board span { white-space: normal; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#shades-board small { grid-column: 2; color: var(--cg-muted); font-weight: 700; }
+#shades-board strong { grid-row: 1 / 3; grid-column: 3; white-space: nowrap; }
+.shades-dab { grid-row: 1 / 3; width: 30px; aspect-ratio: 1; border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%; box-shadow: inset 0 -3px 0 #0003; }
+.shades-dab[data-empty] { background: repeating-linear-gradient(45deg, var(--cg-off-bg) 0 4px, var(--cg-line-soft) 4px 8px); }
+#shades-stage:not([data-phase="reveal"]) #shades-board { display: none; }
+.player #shades-stage[data-phase="question"] #shades-side { display: none; }
+/* Telefono, soluzione: la classifica scorre da sola, il disegno resta visibile */
+.player #shades-stage[data-phase="reveal"] #shades-side { max-height: 22svh; align-content: start; }
+/* Telefono, soluzione: il disegno si stringe per primo, testi e pastiglia restano interi */
+.player #shades-stage[data-phase="reveal"] #shades-easel { grid-template-rows: auto minmax(56px, 1fr); }
+.player #shades-stage[data-phase="reveal"] #shades-count { display: none; }
+@keyframes shades-rise { from { transform: translateY(8px); opacity: 0; } }
+
+/* Telefono, soluzione: righe della classifica su una sola linea (colore, nome, punti del round, totale) */
+.player #shades-board li { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto; padding: 7px 12px; }
+.player .shades-dab { grid-row: auto; width: 24px; }
+.player #shades-board small { grid-column: auto; font-size: .85rem; }
+.player #shades-board strong { grid-row: auto; grid-column: auto; min-width: 4.5ch; text-align: right; }
+.player #shades-stage[data-phase="reveal"] #shades-side { max-height: none; }
+/* Telefoni stretti: il nome conta piu' del dettaglio del round (che e' gia' scritto sopra, nell'esito personale) */
+@media (max-width: 400px) { .player #shades-board small { display: none; } }
+
+/* Computer o tablet in orizzontale da giocatore: disegno a sinistra, tavolozza a destra (non una striscia schiacciata) */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .player #shades-stage {
+    grid-template: "hud hud" auto "easel tools" minmax(0, 1fr) "side side" auto / minmax(0, 1fr) minmax(320px, 420px);
+    column-gap: clamp(24px, 4vw, 64px);
+  }
+  .player #shades-stage[data-phase="reveal"] { grid-template: "hud hud" auto "easel side" minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 420px); }
+  .player #shades-tools { align-content: center; --track: clamp(40px, 6svh, 52px); --row-gap: clamp(16px, 3svh, 28px); }
+  .player .shades-slider label { font-size: 1.05rem; }
+  .player #shades-stage[data-phase="reveal"] #shades-side { align-content: center; }
+}
+
+/* Tablet in verticale: stessi elementi del telefono, ma piu' grandi e con margini, non un telefono stirato */
+@media (min-width: 700px) and (orientation: portrait) {
+  .player #shades-stage { width: min(100%, 680px); justify-self: center; margin-inline: auto; }
+  .player #shades-title { font-size: 2.6rem; }
+  .player #shades-phase { font-size: 1.2rem; }
+  .player #shades-category { font-size: 1rem; }
+  .player #shades-prompt strong { font-size: 1.8rem; }
+  .player #shades-prompt span { font-size: 1.3rem; }
+  .player #shades-tools { --track: 56px; --row-gap: 20px; }
+  .player .shades-slider label { font-size: 1.2rem; }
+  .player #shades-tools { --send-h: 64px; }
+  .player #shades-send { font-size: 1.35rem; }
+  .player #shades-result { font-size: 1.7rem; }
+  .player #shades-hint, .player #shades-board li, .player .shades-swatch { font-size: 1.1rem; }
+}
+
+/* Schermi bassi (telefono in orizzontale, portatili piccoli): tutto un po' piu' compatto */
+/* Telefoni bassi (iPhone SE e simili), soluzione: classifica piu' compatta e niente consiglio,
+   cosi' il disegno colorato resta grande e leggibile */
+@media (max-height: 700px) and (orientation: portrait) {
+  .player #shades-stage[data-phase="reveal"] #shades-hint { display: none; }
+  .player #shades-board li { padding: 5px 12px; }
+  .player #shades-board { gap: 4px; }
+  .player .shades-swatch i { height: 30px; }
+}
+
+@media (max-height: 640px) {
+  #shades-stage { gap: 8px; }
+  #shades-phase { margin-top: 2px; }
+  #shades-tools { --send-h: 46px; }
+  #shades-result { font-size: 1.05rem; }
+  #shades-hint { font-size: .85rem; }
+}
+
+/* Telefono in orizzontale: il disegno a sinistra e la tavolozza a destra, mai uno sopra l'altro */
+@media (orientation: landscape) and (max-height: 560px) {
+  .player #shades-stage {
+    grid-template: "hud hud" auto "easel tools" minmax(0, 1fr) "side side" auto / minmax(0, 1fr) minmax(240px, 46%);
+    column-gap: 16px;
+  }
+  .player #shades-stage[data-phase="reveal"] { grid-template: "hud hud" auto "easel side" minmax(0, 1fr) / minmax(0, 1fr) minmax(240px, 46%); }
+  .player #shades-easel { grid-template-rows: auto minmax(60px, 1fr); }
+  .player #shades-tools { align-content: center; min-height: 0; --track: clamp(30px, 9svh, 40px); --row-gap: clamp(8px, 3svh, 14px); }
+  .player #shades-stage[data-done][data-phase="question"] #shades-done { min-height: 0; height: 100%; }
+  .player #shades-stage[data-phase="reveal"] #shades-side { align-content: center; overflow-y: auto; }
+  .player #shades-clock { width: 52px; font-size: 20px; }
+  .player #shades-title { font-size: 1.5rem; }
+  .player #shades-phase { margin-top: 2px; font-size: .85rem; }
+  /* Soluzione: esito accanto al disegno, il consiglio lascia il posto (lo spazio in altezza non basta) */
+  .player #shades-stage[data-phase="reveal"] #shades-hint { display: none; }
+  .player #shades-swatches { width: min(100%, 280px); }
+  .player .shades-swatch i { height: 22px; }
+  .player .shades-swatch { font-size: .75rem; gap: 2px; }
+  .player #shades-stage[data-phase="reveal"] #shades-easel { gap: 6px; }
+  .player #shades-result { font-size: 1rem; }
+}
+
+/* Maxischermo: i testi crescono con lo schermo, per essere letti dal fondo della sala */
+.host #shades-title { font-size: clamp(1.6rem, 2.7vw, 3.8rem); }
+.host #shades-phase { font-size: clamp(.95rem, 1.25vw, 1.7rem); }
+.host #shades-category { font-size: clamp(.8rem, .95vw, 1.3rem); padding: .25em .8em; }
+.host #shades-prompt strong { font-size: clamp(1.2rem, 1.9vw, 2.7rem); }
+.host #shades-prompt span { font-size: clamp(1rem, 1.25vw, 1.75rem); }
+.host #shades-stage:not([data-phase="reveal"]) #shades-count { font-size: clamp(1rem, 1.5vw, 2rem); }
+.host #shades-stage:not([data-phase="reveal"]) #shades-count b { font-size: clamp(3rem, 6.5vw, 8rem); }
+.host #shades-stage[data-phase="reveal"] #shades-count { font-size: clamp(.95rem, 1.1vw, 1.5rem); }
+.host #shades-board li { font-size: clamp(.95rem, 1.2vw, 1.7rem); padding: .6em .9em; }
+.host .shades-dab { width: clamp(30px, 2.2vw, 46px); }
+.host #shades-answer { font-size: clamp(.95rem, 1.2vw, 1.6rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  #shades-stage[data-urgent] #shades-clock { animation: none; }
+  #shades-stage[data-phase="reveal"] #shades-fill { animation: shades-fade .4s both; }
+  #shades-swatches, #shades-board li { animation-duration: .01s !important; animation-delay: 0s !important; }
+  @keyframes shades-fade { from { opacity: 0; } }
+}
