@@ -20,7 +20,8 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - Test: `node --test server/` (punteggi e coerenza dei dati copiati nel server).
 
 ## Backup e pubblicazione
+- Si lavora e si pubblica **solo da `main`** (`chore/god-mode-setup` è solo archivio). Le sessioni cloud lavorano su un loro branch e aprono una PR verso `main`: mai un deploy dal loro branch (il workflow lo rifiuta).
 - Prima di una modifica grande: `git tag backup-AAAA-MM-GG-<cosa>` e `git push origin --tags` (niente più archivi .tar; le cartelle `backup-*` vecchie si cancellano alla scadenza di 72 ore).
 - Dopo ogni modifica al sito senza errori, pubblica subito **senza chiedere**, salvo indicazione contraria.
 - Pubblicazione: `python3 .claude/deploy.py` (`rollback` per tornare indietro); carica solo i file di [.claude/deploy-files.txt](.claude/deploy-files.txt): se aggiungi un file al sito, aggiungilo lì.
-- Dal cloud o senza token: workflow "Pubblica online" ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)); `server: true` solo se è cambiato `server/worker-index.js`. Controlla l'esito prima di dire "online".
+- Dal cloud o senza token: workflow "Pubblica online" ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)) avviato su `main`, che prima lancia i test; `server: true` solo se è cambiato `server/worker-index.js`. Controlla l'esito prima di dire "online".
