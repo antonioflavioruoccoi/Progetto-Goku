@@ -1,154 +1,224 @@
-// Manche 3 di Cultura generale: "Puzzle". L'immagine si scopre un pezzo ogni 3 secondi.
+// Manche 3 di Cultura generale: "Il Museo". Un quadro famoso si scopre una tessera ogni 3 secondi (girano come carte).
 // app.js chiama window.goPuzzle (a ogni aggiornamento dello stato) e window.goPuzzleTick (10 volte al secondo).
+// Schermo: sala con cornice dorata, faretto, targa e Biscotto guida. Telefono: biglietteria con timbri, medaglia, grado e collezione.
+import { createSprite } from "./mascot.js";
+
 const el = (id) => document.getElementById(id);
 const stage = el("puzzle-stage");
 const board = el("puzzle-board");
 const image = el("puzzle-image");
+const plaque = el("puzzle-plaque");
 const form = el("puzzle-form");
 const input = el("puzzle-input");
 const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
+const make = (tag, className, text) => Object.assign(document.createElement(tag), className ? { className } : {}, text !== undefined ? { textContent: text } : {});
+const RANKS = ["Visitatore", "Critico", "Curatore", "Direttore del museo"];
 
-// Tessere a incastro: il corpo di ogni pezzo e' esattamente la sua casella, linguette e incavi sporgono del 20%.
-const TAB = 0.2;
-const piecesBox = Object.assign(document.createElement("div"), { id: "puzzle-pieces" });
-piecesBox.setAttribute("aria-hidden", "true");
-board.insertBefore(piecesBox, el("puzzle-burst"));
-// Sul telefono il puzzle non si vede: i giocatori guardano lo schermo principale.
-const hint = Object.assign(document.createElement("p"), { id: "puzzle-hint" });
-hint.innerHTML = "<strong>Chi o cosa c'è nell'immagine?</strong><span>Guarda lo schermo principale</span>";
-board.append(hint);
+let state = null, api = null, roundKey = "", opened = 0, sending = false, rewarded = "", lastFeedback = "", shownRank = -1, said = "";
 
-// Lati [sopra, destra, sotto, sinistra]: 1 = linguetta fuori, -1 = incavo, 0 = bordo dritto.
-// Ogni lato interno e' condiviso: la linguetta di un pezzo entra nell'incavo del vicino.
-const flipV = (r, c) => ((r * 31 + c * 17) % 7) % 2 ? 1 : -1;
-const flipH = (r, c) => ((r * 13 + c * 29) % 5) % 2 ? 1 : -1;
-const sidesOf = (r, c, rows, cols) => [r ? -flipH(r - 1, c) : 0, c < cols - 1 ? flipV(r, c) : 0, r < rows - 1 ? flipH(r, c) : 0, c ? -flipV(r, c - 1) : 0];
-
-// Contorno della tessera in un quadrato 140x140 (corpo 20..120).
-function piecePath(sides) {
-  const side = (s, x0, y0, dx, dy, nx, ny) => {
-    if (!s) return `L${x0 + dx} ${y0 + dy} `;
-    const p = (t, h) => `${x0 + dx * t - nx * h * s} ${y0 + dy * t - ny * h * s}`;
-    return `L${p(.36, 0)} C${p(.42, 0)} ${p(.42, 6)} ${p(.38, 9)} C${p(.3, 15)} ${p(.4, 19)} ${p(.5, 19)} C${p(.6, 19)} ${p(.7, 15)} ${p(.62, 9)} C${p(.58, 6)} ${p(.58, 0)} ${p(.64, 0)} L${p(1, 0)} `;
-  };
-  const [top, right, bottom, left] = sides;
-  return "M20 20 " + side(top, 20, 20, 100, 0, 0, 1) + side(right, 120, 20, 0, 100, -1, 0) + side(bottom, 120, 120, -100, 0, 0, -1) + side(left, 20, 120, 0, -100, 1, 0) + "Z";
+/* ---------- Biscotto, la guida del museo (solo schermo principale) ---------- */
+const guide = { sprite: null, bubble: null, typing: 0, talkUntil: 0 };
+function buildGuide() {
+  if (guide.sprite) return;
+  guide.sprite = createSprite("biscotto");
+  guide.bubble = make("p", "puzzle-bubble");
+  el("puzzle-guide").append(guide.bubble, guide.sprite.canvas);
 }
-const shapes = new Map();
-function shapeOf(sides) {
-  const key = sides.join();
-  if (!shapes.has(key)) {
-    const d = piecePath(sides);
-    shapes.set(key, { mask: `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140' preserveAspectRatio='none'><path d='${d}'/></svg>`)}")` });
+function say(text) {
+  if (!guide.sprite || !text) return;
+  const bubble = guide.bubble;
+  clearInterval(guide.typing);
+  bubble.classList.remove("is-on");
+  void bubble.offsetWidth;
+  bubble.classList.add("is-on");
+  guide.talkUntil = performance.now() + Math.min(6000, 1200 + text.length * 35);
+  if (calm()) { bubble.textContent = text; return; }
+  let i = 0;
+  bubble.textContent = "";
+  guide.typing = setInterval(() => {
+    bubble.textContent = text.slice(0, ++i);
+    if (i >= text.length) clearInterval(guide.typing);
+  }, 28);
+}
+function drawGuide() {
+  const now = performance.now();
+  guide.sprite?.draw({ state: now < guide.talkUntil ? "wave" : "idle", time: calm() ? 0 : now / 1000, blink: now % 3700 < 140 });
+}
+
+/* ---------- Tessere: una per casella, si girano come carte ---------- */
+function buildTiles(p) {
+  board.querySelectorAll(".puzzle-tile").forEach((tile) => tile.remove());
+  board.style.setProperty("--src", `url("/${p.image}")`);
+  board.style.setProperty("--size", `${p.cols * 100}% ${p.rows * 100}%`);
+  image.after(...Array.from({ length: p.cols * p.rows }, (_, cell) => {
+    const r = Math.floor(cell / p.cols), c = cell % p.cols, tile = make("i", "puzzle-tile");
+    tile.style.cssText = `left:${(c / p.cols) * 100}%;top:${(r / p.rows) * 100}%;width:calc(${100 / p.cols}% + 1px);height:calc(${100 / p.rows}% + 1px)`;
+    tile.style.setProperty("--pos", `${p.cols > 1 ? (c / (p.cols - 1)) * 100 : 0}% ${p.rows > 1 ? (r / (p.rows - 1)) * 100 : 0}%`);
+    return tile;
+  }));
+}
+const flip = (tile) => tile?.animate([
+  { transform: "perspective(700px) rotateY(0deg)", zIndex: 3 },
+  { transform: "perspective(700px) rotateY(90deg) scale(1.18)", zIndex: 3, offset: .45 },
+  { transform: "perspective(700px) rotateY(180deg)", zIndex: 3 }
+], { duration: 750, easing: "cubic-bezier(.3, .7, .3, 1)" });
+
+function openTiles(count, all) {
+  if (all) {
+    board.toggleAttribute("data-done", true);
+    stage.toggleAttribute("data-lit", true);
+    return;
   }
-  return shapes.get(key);
+  if (count === opened) return;
+  const order = state.puzzle.order, tiles = board.getElementsByClassName("puzzle-tile");
+  if (count < opened) { [...tiles].forEach((tile) => tile.removeAttribute("data-open")); opened = 0; }
+  for (let step = opened; step < count; step++) tiles[order[step]]?.setAttribute("data-open", "");
+  // Solo la tessera appena girata si anima: dopo un ricaricamento le altre compaiono gia' aperte
+  if (count === opened + 1 && !calm()) flip(tiles[order[count - 1]]);
+  stage.toggleAttribute("data-lit", count > 0);
+  opened = count;
 }
-
-function makePiece(cell) {
-  const p = state.puzzle, r = Math.floor(cell / p.cols), c = cell % p.cols;
-  const shape = shapeOf(sidesOf(r, c, p.rows, p.cols));
-  const size = 1 + 2 * TAB; // lato della tessera in caselle
-  const piece = document.createElement("div");
-  piece.className = "puzzle-piece";
-  piece.style.cssText = `left:${((c - TAB) / p.cols) * 100}%;top:${((r - TAB) / p.rows) * 100}%;width:${(size / p.cols) * 100}%;height:${(size / p.rows) * 100}%`;
-  const art = document.createElement("div");
-  art.className = "puzzle-piece-art";
-  art.style.maskImage = art.style.webkitMaskImage = shape.mask;
-  const img = document.createElement("img");
-  img.alt = "";
-  img.src = image.src;
-  img.style.cssText = `width:${(p.cols / size) * 100}%;height:${(p.rows / size) * 100}%;left:${(-(c - TAB) / size) * 100}%;top:${(-(r - TAB) / size) * 100}%`;
-  art.append(img);
-  piece.append(art);
-  return piece;
-}
-
-// Entra da fuori, si aggancia e "scatta" in posizione.
-function snapIn(piece, cell) {
-  if (calm()) return;
-  const p = state.puzzle, r = Math.floor(cell / p.cols), c = cell % p.cols;
-  const angle = ((cell * 137) % 360) * Math.PI / 180;
-  const dx = Math.cos(angle) * 160, dy = Math.sin(angle) * 160 - 40;
-  const spin = ((cell * 53) % 50) - 25;
-  piece.animate([
-    { transform: `translate(${dx}%, ${dy}%) rotate(${spin}deg) scale(1.2)`, opacity: 0, filter: "drop-shadow(0 26px 22px #000a)" },
-    { opacity: 1, offset: .12 },
-    { transform: "translate(0, 0) rotate(0deg) scale(1.06)", filter: "drop-shadow(0 10px 10px #0009)", offset: .72 },
-    { transform: "scale(.97)", filter: "drop-shadow(0 2px 3px #0008)", offset: .84 },
-    { transform: "none", filter: "drop-shadow(0 3px 5px #0008)" }
-  ], { duration: 950, easing: "cubic-bezier(.16, 1, .3, 1)" });
-  board.animate([{ transform: "none" }, { transform: `translate(${c < p.cols / 2 ? 1 : -1}px, ${r < p.rows / 2 ? 1 : -1}px)`, offset: .5 }, { transform: "none" }], { duration: 140, delay: 700 });
-}
-
-let state = null, api = null, roundKey = "", opened = 0, sending = false, celebrated = "", lastFeedback = "";
 
 function setupRound(s) {
   const p = s.puzzle;
   roundKey = `${s.room.id}/${s.room.round}`;
   image.src = "/" + p.image;
   board.style.setProperty("--ratio", p.ratio);
-  piecesBox.replaceChildren();
+  buildTiles(p);
   board.removeAttribute("data-done");
+  ["data-lit", "data-got", "data-first"].forEach((name) => stage.removeAttribute(name));
+  el("puzzle-rank").removeAttribute("data-up");
+  plaque.removeAttribute("data-open");
+  plaque.replaceChildren(make("strong", "", "???"));
   opened = 0;
   input.value = "";
   lastFeedback = "";
   setText(el("puzzle-feedback"), "");
   el("puzzle-burst").replaceChildren();
-  stage.removeAttribute("data-solved");
 }
 
-function openTiles(count, all) {
-  const order = state.puzzle.order;
-  if (all) {
-    if (opened === Infinity) return;
-    board.setAttribute("data-done", "");
-    opened = Infinity;
-    return;
-  }
-  if (count === opened) return;
-  const fresh = count === opened + 1;
-  // I pezzi gia' posati restano nel DOM: reinserirli faceva ripartire le loro animazioni (lampo su tutti i pezzi)
-  let keep = 0;
-  while (keep < count && piecesBox.children[keep]?.dataset.cell === String(order[keep])) keep++;
-  while (piecesBox.children.length > keep) piecesBox.lastElementChild.remove();
-  for (let step = keep; step < count; step++) {
-    const piece = makePiece(order[step]);
-    piece.dataset.cell = order[step];
-    piecesBox.append(piece);
-  }
-  if (fresh && count > 0) snapIn(piecesBox.lastElementChild, order[count - 1]);
-  opened = count;
+// Targa: a fine quadro si gira e mostra titolo, autore, anno e museo.
+function showPlaque(p) {
+  if (plaque.hasAttribute("data-open")) return;
+  plaque.setAttribute("data-open", "");
+  const line = (tag, text) => (text ? [make(tag, "", String(text))] : []);
+  plaque.replaceChildren(...line("strong", p.answer), ...line("span", [p.artist, p.year].filter(Boolean).join(", ")), ...line("small", p.museum));
+  if (!calm()) plaque.animate([{ transform: "perspective(600px) rotateX(-90deg)" }, { transform: "perspective(600px) rotateX(14deg)", offset: .7 }, { transform: "none" }], { duration: 800, easing: "ease-out" });
 }
 
-function celebrate(points, first) {
-  stage.setAttribute("data-solved", "");
+/* ---------- Biglietteria del telefono: collezione e grado restano nella scheda (sessionStorage) ---------- */
+function remember(s, got) {
+  const key = `museo:${s.room.id}`, round = s.room.round;
+  let book = {};
+  try { book = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
+  const old = book[round] || {};
+  const page = { image: s.puzzle.image, got: got || old.got || "", title: s.puzzle.answer ?? old.title ?? "" };
+  if (page.got !== old.got || page.title !== old.title) {
+    book[round] = page;
+    try { sessionStorage.setItem(key, JSON.stringify(book)); } catch {}
+  }
+  return book;
+}
+// Serie di titoli indovinati di fila in questa manche (il quadro in corso conta solo se gia' indovinato o finito).
+function streakOf(book, round, closed) {
+  let count = 0;
+  for (let r = closed ? round : round - 1; book[r]?.got === "correct"; r--) count++;
+  return count;
+}
+function showRank(level) {
+  if (level === shownRank) return;
+  const node = el("puzzle-rank");
+  setText(el("puzzle-rank-name"), RANKS[level]);
+  node.removeAttribute("data-up");
+  if (shownRank >= 0 && level > shownRank) {
+    void node.offsetWidth;
+    node.setAttribute("data-up", "");
+    vibrate([20, 40, 20]);
+  }
+  shownRank = level;
+}
+function showCollection(book, total) {
+  const list = el("puzzle-collection"), signature = JSON.stringify(book);
+  list.hidden = false;
+  if (list.dataset.signature === signature) return;
+  list.dataset.signature = signature;
+  list.replaceChildren(...Array.from({ length: total }, (_, i) => {
+    const page = book[i + 1], item = make("li");
+    item.style.setProperty("--i", i);
+    if (page?.got) {
+      item.dataset.got = page.got;
+      item.append(Object.assign(make("img"), { src: "/" + page.image, alt: page.title || `Quadro ${i + 1}` }));
+    } else item.textContent = "?";
+    return item;
+  }));
+}
+
+// Titolo giusto: flash da macchina fotografica, timbro "Autenticato" (CSS), vibrazione; il primo prende medaglia e coriandoli d'oro.
+function reward(got, first) {
+  if (got === "artist") { vibrate([30, 40, 30]); return; }
   vibrate(first ? [40, 50, 40, 50, 160] : [40, 60, 120]);
-  const burst = el("puzzle-burst");
-  const label = document.createElement("strong");
-  label.className = "puzzle-points";
-  label.textContent = `+${points}`;
-  const pieces = calm() ? [] : Array.from({ length: 26 }, (_, i) => {
-    const piece = document.createElement("i");
-    piece.style.setProperty("--a", `${Math.round((360 / 26) * i + Math.random() * 10)}deg`);
-    piece.style.setProperty("--d", `${Math.round(90 + Math.random() * 90)}px`);
-    piece.style.setProperty("--c", ["#e8cb77", "#52cc8d", "#f1f5ff", "#ef7474"][i % 4]);
+  if (calm()) return;
+  const flash = make("div", "puzzle-flash");
+  document.body.append(flash);
+  flash.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 520, easing: "ease-out" }).onfinish = () => flash.remove();
+  const colors = first ? ["#f6dc84", "#fff3bf", "#e2b84a", "#b8862b"] : ["#e8cb77", "#f1f5ff", "#c62b3d", "#52cc8d"];
+  const count = first ? 36 : 20;
+  el("puzzle-burst").replaceChildren(...Array.from({ length: count }, (_, i) => {
+    const piece = make("i");
+    piece.style.setProperty("--a", `${Math.round((360 / count) * i + Math.random() * 10)}deg`);
+    piece.style.setProperty("--d", `${Math.round(100 + Math.random() * 110)}px`);
+    piece.style.setProperty("--c", colors[i % colors.length]);
     return piece;
-  });
-  burst.replaceChildren(label, ...pieces);
-  if (first) {
-    const badge = document.createElement("span");
-    badge.className = "puzzle-badge";
-    badge.textContent = "Occhio di falco!";
-    burst.append(badge);
-  }
+  }));
 }
 
 function feedback(text, tone = "") {
   const node = el("puzzle-feedback");
   node.dataset.tone = tone;
   setText(node, text);
+}
+
+function playerView(s, revealed) {
+  const p = s.puzzle, room = s.room, me = s.me;
+  const got = ["correct", "artist"].includes(me.result) ? me.result : "";
+  stage.dataset.got = got;
+  stage.toggleAttribute("data-first", !!me.first);
+  const mine = `${roundKey}:${me.result}:${me.attempts}`;
+  if (got && rewarded !== `${roundKey}:${got}`) { rewarded = `${roundKey}:${got}`; reward(got, me.first); }
+  else if (mine !== lastFeedback && me.attempts && !revealed && got !== "correct") {
+    form.classList.remove("puzzle-shake");
+    void form.offsetWidth;
+    form.classList.add("puzzle-shake");
+    vibrate(90);
+  }
+  lastFeedback = mine;
+
+  const left = p.attempts - (me.attempts || 0), tries = `${left} ${left === 1 ? "tentativo rimasto" : "tentativi rimasti"}`;
+  if (got === "correct") feedback(`Esatto! +${me.points} punti${me.first ? ` (bonus primo +${p.first_bonus})` : ""}`, "good");
+  else if (got && (revealed || me.done)) feedback(`Solo il pittore · +${me.points} punti`, "silver");
+  else if (me.done) feedback(revealed ? "Tentativi finiti · 0 punti" : "Tentativi finiti. Aspetta la soluzione…", "bad");
+  else if (revealed) feedback("Nessuna risposta giusta · 0 punti", "bad");
+  else if (got) feedback(`Pittore giusto! Ora il titolo vale i punti pieni · ${tries}`, "silver");
+  else if (me.result === "wrong") feedback(`No, non è giusto · ${tries}`, "bad");
+  else feedback("");
+  input.placeholder = got === "artist" ? "Ora il titolo…" : "Titolo del quadro o pittore";
+
+  // Biglietto: grado, timbro, punti o soluzione; dopo l'ultimo quadro, la collezione.
+  const book = remember(s, got), final = revealed && room.round === p.total;
+  showRank(Math.min(RANKS.length - 1, streakOf(book, room.round, revealed || got === "correct")));
+  setText(el("puzzle-stamp"), got === "correct" ? "Autenticato" : "Hai riconosciuto l'artista!");
+  setText(el("puzzle-ticket-no"), `Sala ${room.manche} · N° ${room.round}/${p.total}`);
+  const text = el("puzzle-ticket-text");
+  const collected = Object.values(book).filter((page) => page.got).length;
+  text.dataset.tone = final ? "" : revealed ? "answer" : got ? "points" : "";
+  setText(text, final ? `La tua collezione: ${collected} ${collected === 1 ? "quadro" : "quadri"} su ${p.total}`
+    : revealed ? `${p.answer}${p.artist ? ` · ${p.artist}` : ""}`
+    : got === "correct" ? `+${me.points} punti` : got ? `+${me.points} · metà punti`
+    : me.done ? "Tentativi finiti" : "Guarda il quadro sullo schermo grande");
+  if (final) showCollection(book, p.total);
+  else el("puzzle-collection").hidden = true;
 }
 
 window.goPuzzle = (s, host, tools) => {
@@ -161,6 +231,17 @@ window.goPuzzle = (s, host, tools) => {
   stage.dataset.phase = revealed ? "reveal" : "question";
   stage.toggleAttribute("data-paused", room.phase === "paused");
   setText(el("puzzle-round"), `${room.round}/${p.total}`);
+  setText(el("puzzle-sign"), `Sala ${room.manche}`);
+  if (revealed) showPlaque(p);
+
+  if (host) {
+    buildGuide();
+    if (!said.startsWith(`${roundKey}:`)) {
+      said = `${roundKey}:intro`;
+      say(room.round === 1 ? "Benvenuti al Museo! Sono Biscotto, la vostra guida: scrivete il titolo del quadro. Anche solo il pittore vale metà punti." : `Quadro ${room.round} di ${p.total}: luci in sala!`);
+    }
+    if (revealed && said !== `${roundKey}:fact`) { said = `${roundKey}:fact`; say(p.fact); }
+  }
 
   const player = !host && !!me;
   form.hidden = !player || !asking || !!me.done;
@@ -168,30 +249,11 @@ window.goPuzzle = (s, host, tools) => {
   tries.hidden = !player || revealed || me.result === "correct";
   [...tries.children].forEach((dot, i) => dot.toggleAttribute("data-used", i < (me?.attempts || 0)));
   tries.setAttribute("aria-label", `Tentativi rimasti: ${p.attempts - (me?.attempts || 0)} di ${p.attempts}`);
+  if (player) playerView(s, revealed);
 
-  if (player) {
-    const mine = `${roundKey}:${me.result}:${me.attempts}`;
-    if (me.result === "correct") {
-      feedback(`Esatto! +${me.points} punti${me.first ? ` (bonus primo +${p.first_bonus})` : ""}`, "good");
-      if (celebrated !== roundKey) { celebrated = roundKey; celebrate(me.points, me.first); }
-    } else if (me.done) feedback(revealed ? "Tentativi finiti · 0 punti" : "Tentativi finiti. Aspetta la soluzione…", "bad");
-    else if (revealed) feedback("Nessuna risposta giusta · 0 punti", "bad");
-    else if (me.result === "wrong" && mine !== lastFeedback) {
-      feedback(`No, non è giusto · ${p.attempts - me.attempts} ${p.attempts - me.attempts === 1 ? "tentativo rimasto" : "tentativi rimasti"}`, "bad");
-      form.classList.remove("puzzle-shake");
-      void form.offsetWidth;
-      form.classList.add("puzzle-shake");
-      vibrate(90);
-    }
-    lastFeedback = mine;
-  }
-
-  const answer = el("puzzle-answer");
-  answer.hidden = !revealed;
-  if (revealed) setText(answer, `Soluzione: ${p.answer}`);
   const first = el("puzzle-first");
-  first.hidden = !p.first;
-  if (p.first) setText(el("puzzle-first-text"), me?.first ? `Hai indovinato per primo · +${p.first_bonus}` : `Il primo a indovinare: ${p.first} · +${p.first_bonus}`);
+  first.hidden = !p.first || (player && me.first);
+  if (p.first) setText(el("puzzle-first-text"), `Il primo a indovinare: ${p.first} · +${p.first_bonus}`);
   setText(el("puzzle-count"), `${p.found}/${s.players.length} hanno indovinato`);
 
   const ranking = el("puzzle-ranking");
@@ -201,14 +263,10 @@ window.goPuzzle = (s, host, tools) => {
     if (ranking.dataset.signature !== signature) {
       ranking.dataset.signature = signature;
       ranking.replaceChildren(...s.players.slice(0, 5).map((x, i) => {
-        const row = document.createElement("li");
+        const row = make("li");
         row.style.setProperty("--i", i);
         if (x.user_id === me?.user_id) row.setAttribute("aria-current", "true");
-        const name = document.createElement("span");
-        name.textContent = `${x.rank}. ${x.nickname}`;
-        const score = document.createElement("strong");
-        score.textContent = `${x.score} pt`;
-        row.append(name, score);
+        row.append(make("span", "", `${x.rank}. ${x.nickname}`), make("strong", "", `${x.score} pt`));
         return row;
       }));
     }
@@ -220,14 +278,18 @@ window.goPuzzleTick = (s, remaining, untilStart) => {
   const p = s.puzzle, revealed = p.answer !== undefined;
   const intro = !revealed && untilStart > 0;
   const elapsed = Math.max(0, s.duration_ms - remaining);
-  openTiles(intro ? 0 : Math.min(p.order.length, Math.floor(elapsed / p.tile_ms) + 1), revealed);
+  const tile = Math.min(p.order.length, Math.floor(elapsed / p.tile_ms) + 1);
+  openTiles(intro ? 0 : tile, revealed);
+  // A meta' del tempo Biscotto da' l'indizio.
+  if (guide.sprite && !revealed && !intro && elapsed >= s.duration_ms / 2 && said === `${roundKey}:intro`) { said = `${roundKey}:hint`; say(p.hint); }
+  drawGuide();
   stage.toggleAttribute("data-intro", intro);
   const seconds = Math.ceil((revealed ? 0 : remaining) / 1000);
   const value = String(seconds).padStart(2, "0");
-  if (el("puzzle-seconds").textContent !== value) el("puzzle-seconds").replaceChildren(Object.assign(document.createElement("span"), { textContent: value }));
+  if (el("puzzle-seconds").textContent !== value) el("puzzle-seconds").replaceChildren(make("span", "", value));
   stage.toggleAttribute("data-urgent", !intro && !revealed && seconds <= 5 && s.room.phase === "question");
   el("puzzle-progress").firstElementChild.style.transform = `scaleX(${revealed ? 0 : Math.min(1, remaining / s.duration_ms)})`;
-  setText(el("puzzle-phase"), s.room.phase === "paused" ? "In pausa" : revealed ? (s.room.round === p.total ? (s.room.manche < s.room.manche_total ? "Soluzione · poi la prossima manche" : "Soluzione · poi il podio") : "Soluzione · prossima immagine") : intro ? "Preparati…" : `Pezzo ${Math.min(p.order.length, Math.floor(elapsed / p.tile_ms) + 1)} di ${p.order.length} · vale ${seconds * p.points_per_second} punti`);
+  setText(el("puzzle-phase"), s.room.phase === "paused" ? "In pausa" : revealed ? (s.room.round === p.total ? (s.room.manche < s.room.manche_total ? "Soluzione · poi la prossima manche" : "Soluzione · poi il podio") : "Soluzione · prossimo quadro") : intro ? "Si spengono le luci…" : `Tessera ${tile} di ${p.order.length} · vale ${seconds * p.points_per_second} punti`);
   const canType = !intro && s.room.phase === "question" && remaining > 0 && !s.me?.done;
   input.disabled = el("puzzle-send").disabled = !canType || sending;
 };
@@ -241,6 +303,7 @@ form.addEventListener("submit", async (event) => {
   const { room } = state;
   try {
     const result = await api.rpc("answer", { room_id: room.id, manche: room.manche, round: room.round, answer, request_id: crypto.randomUUID() });
+    // Dopo "solo il pittore" il campo si svuota e resta attivo: si puo' ancora scrivere il titolo.
     if (result.result !== "correct") input.value = "";
     await api.refresh();
   } catch (error) {

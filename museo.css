@@ -1,0 +1,298 @@
+/* Manche 3 "Il Museo": sala di velluto bordeaux, cornice dorata barocca, faretto, targa e cordoni.
+   Sul telefono il quadro non si vede: c'e' la biglietteria (timbri, medaglia, grado, collezione). Logica in puzzle.js. */
+body.culture-quiz.puzzle-quiz {
+  --cg-panel: #3a0f1a;
+  --cg-panel-2: #4b1624;
+  --cg-line: #84404d;
+  --cg-line-soft: #5a2331;
+  --cg-muted: #e6c9bd;
+  --gold: linear-gradient(135deg, #5e400f, #f6dc84 16%, #a77a22 31%, #fff3bf 46%, #b8862b 61%, #f0cf6c 77%, #5e400f);
+  --brass: linear-gradient(180deg, #f6e3a1, #d2a94a 45%, #a47a2a 56%, #e2c06c);
+  background:
+    repeating-linear-gradient(90deg, #ffffff07 0, #0000 16px, #0000002e 34px, #0000 50px, #ffffff07 64px),
+    radial-gradient(130% 90% at 50% 8%, #7d1b2e, #4c0d19 55%, #1f050b);
+  background-attachment: fixed;
+}
+
+#puzzle-stage {
+  grid-area: stage;
+  display: grid;
+  grid-template: "meta" auto "hall" minmax(0, 1fr) "bottom" auto / minmax(0, 1fr);
+  gap: clamp(8px, 1.4dvh, 14px);
+  min-height: 0;
+  text-align: left;
+}
+.host #puzzle-stage { grid-template: "meta meta" auto "hall bottom" minmax(0, 1fr) / minmax(0, 1fr) clamp(220px, 22vw, 380px); column-gap: clamp(16px, 2vw, 32px); }
+
+/* Testata: targa "Sala", titolo, tempo */
+#puzzle-meta { grid-area: meta; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 12px; color: var(--muted); }
+#puzzle-title { display: flex; align-items: center; gap: .4em; margin: 0; font: 800 clamp(1.35rem, 6vw, 2.2rem)/1 var(--cg-title); letter-spacing: -.03em; color: var(--cg-ink); }
+#puzzle-sign {
+  padding: .32em .6em .28em; border-radius: 4px; background: var(--brass); color: #3b2508;
+  font: 800 .42em/1 var(--cg-title); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px #fff4c4, inset 0 0 0 2px #8a6420, 0 3px 8px #0008;
+}
+#puzzle-round { color: var(--cg-accent); font-size: .6em; letter-spacing: .02em; }
+#puzzle-phase { margin: 4px 0 0; color: var(--cg-muted); font-size: clamp(.85rem, 2vw, 1.1rem); font-weight: 700; }
+#puzzle-stage[data-paused] #puzzle-phase { color: var(--cg-accent); }
+#puzzle-clock { color: var(--cg-ink); font: 800 clamp(32px, 6dvh, 68px)/.95 var(--cg-title); font-variant-numeric: tabular-nums; letter-spacing: -.06em; }
+#puzzle-clock small { margin-left: 4px; color: var(--muted); font-size: .36em; letter-spacing: 0; }
+#puzzle-seconds span { display: inline-block; animation: chronology-pop .18s var(--cg-motion); }
+#puzzle-stage[data-urgent] #puzzle-clock { color: var(--cg-accent); }
+#puzzle-stage[data-urgent] #puzzle-seconds span { animation: chronology-count .38s var(--cg-motion); }
+#puzzle-progress { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 3px; background: var(--cg-line-soft); }
+#puzzle-progress span { display: block; height: 100%; background: var(--cg-accent); transform-origin: left; transition: transform .1s linear; }
+#puzzle-stage:is([data-intro], [data-phase="reveal"]) :is(#puzzle-clock, #puzzle-progress) { visibility: hidden; }
+
+/* La parete: le misure (in unita' del contenitore) fanno stare cornice, targa e cordoni senza scorrere */
+#puzzle-hall {
+  grid-area: hall;
+  position: relative;
+  container-type: size;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+#puzzle-hall > * { --fw: clamp(10px, 4.2cqmin, 44px); --plaque: clamp(46px, 11cqh, 96px); --rope: clamp(20px, 6cqh, 56px); --top: calc(var(--fw) * 1.1); --gap: clamp(6px, 2cqh, 18px); }
+/* Faretto: alone caldo sulla parete quando si gira la prima tessera */
+#puzzle-hall::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease-out;
+  background: radial-gradient(ellipse 42% 78% at 50% 2%, #ffe6a861, #ffd98a1c 55%, #0000 76%);
+}
+#puzzle-stage[data-lit] #puzzle-hall::before { opacity: 1; }
+
+#puzzle-frame {
+  position: relative; z-index: 1; flex: none;
+  margin-top: var(--top);
+  padding: var(--fw);
+  border-radius: calc(var(--fw) * .2);
+  background: repeating-linear-gradient(60deg, #fff2 0 2px, #0000 2px 6px), var(--gold);
+  box-shadow: inset 0 0 0 1px #2a1a04, inset 0 0 0 2px #fff3bf, inset 0 0 calc(var(--fw) * .7) #5e400faa, 0 calc(var(--fw) * .9) calc(var(--fw) * 2.2) #000c;
+  filter: brightness(.6) saturate(.75);
+  transition: filter .7s ease-out;
+}
+#puzzle-stage[data-lit] #puzzle-frame { filter: none; animation: museo-flicker .9s steps(1); }
+@keyframes museo-flicker { 0% { filter: brightness(.6) saturate(.75); } 14% { filter: none; } 22% { filter: brightness(.6); } 32% { filter: none; } }
+/* Perline intagliate lungo la cornice */
+#puzzle-frame::before {
+  content: ""; position: absolute; inset: calc(var(--fw) * .3); pointer-events: none;
+  border: calc(var(--fw) * .16) dotted #fff1b0b3; border-radius: 2px;
+}
+/* Lampada da quadro in ottone */
+#puzzle-frame::after {
+  content: ""; position: absolute; left: 32%; right: 32%; top: calc(var(--top) * -.9); height: calc(var(--fw) * .55);
+  border-radius: 99px; background: var(--brass); box-shadow: 0 2px 4px #0009;
+}
+#puzzle-stage[data-lit] #puzzle-frame::after { box-shadow: 0 2px 4px #0009, 0 calc(var(--fw) * .5) calc(var(--fw) * 1.6) #ffe7a0cc; }
+/* Fregi barocchi agli angoli */
+#puzzle-frame > i {
+  position: absolute; z-index: 2; width: calc(var(--fw) * 2.6); aspect-ratio: 1; pointer-events: none;
+  background: radial-gradient(circle at 30% 30%, #fff6c8, #e2b84a 45%, #7a5414);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M1 1h22c-4 2-6 6-4 10-4-2-9-1-11 3-1 3 0 6 3 7-5 1-8-1-9-5L1 1zm25 0c6 0 11 2 13 6-3-1-6 0-7 2-1-4-3-6-6-8zM1 26c0 6 2 11 6 13-1-3 0-6 2-7-4-1-6-3-8-6z'/%3E%3Ccircle cx='12' cy='12' r='3.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M1 1h22c-4 2-6 6-4 10-4-2-9-1-11 3-1 3 0 6 3 7-5 1-8-1-9-5L1 1zm25 0c6 0 11 2 13 6-3-1-6 0-7 2-1-4-3-6-6-8zM1 26c0 6 2 11 6 13-1-3 0-6 2-7-4-1-6-3-8-6z'/%3E%3Ccircle cx='12' cy='12' r='3.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #000a);
+}
+#puzzle-frame > i:nth-of-type(1) { top: calc(var(--fw) * -.4); left: calc(var(--fw) * -.4); }
+#puzzle-frame > i:nth-of-type(2) { top: calc(var(--fw) * -.4); right: calc(var(--fw) * -.4); transform: scaleX(-1); }
+#puzzle-frame > i:nth-of-type(3) { bottom: calc(var(--fw) * -.4); right: calc(var(--fw) * -.4); transform: scale(-1); }
+#puzzle-frame > i:nth-of-type(4) { bottom: calc(var(--fw) * -.4); left: calc(var(--fw) * -.4); transform: scaleY(-1); }
+
+/* La tela: dimensione "contain" dentro lo spazio lasciato da cornice, targa e cordoni */
+#puzzle-board {
+  position: relative;
+  aspect-ratio: var(--ratio, 1);
+  width: min(calc(100cqw - 2 * var(--fw) - 36px), calc((100cqh - 2 * var(--fw) - var(--top) - var(--plaque) - var(--rope) * .35 - var(--gap)) * var(--ratio, 1)));
+  overflow: hidden;
+  background: #1d0810;
+  box-shadow: 0 0 0 2px #3d2a08, 0 0 0 4px #f3d77a99;
+}
+#puzzle-board::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .8s;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, #fff4d03d, #0000 70%);
+}
+#puzzle-stage[data-lit] #puzzle-board::after { opacity: 1; }
+#puzzle-image { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; opacity: 0; }
+#puzzle-board[data-done] #puzzle-image { opacity: 1; animation: museo-complete 1s var(--cg-motion); }
+@keyframes museo-complete { from { opacity: 0; filter: brightness(1.6) blur(3px); } }
+
+/* Tessere: girano come carte (dorso = tela grezza, fronte = pezzo del quadro) */
+.puzzle-tile { position: absolute; transform-style: preserve-3d; transform: perspective(700px); transition: opacity .6s ease-out .4s; }
+.puzzle-tile[data-open] { transform: perspective(700px) rotateY(180deg); }
+.puzzle-tile::before, .puzzle-tile::after { content: ""; position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.puzzle-tile::before {
+  background: repeating-linear-gradient(45deg, #ffffff09 0 2px, #0000 2px 5px), repeating-linear-gradient(-45deg, #00000026 0 2px, #0000 2px 5px), #4a1a28;
+  inset: 2px; box-shadow: inset 0 0 0 1px #e8cb7766, inset 0 0 10px #0008;
+}
+.puzzle-tile::after { transform: rotateY(180deg); background-image: var(--src); background-position: var(--pos); background-size: var(--size); background-repeat: no-repeat; }
+#puzzle-board[data-done] .puzzle-tile { opacity: 0; }
+
+/* Targa in ottone: "???" durante il quadro, a fine quadro si gira e mostra titolo, autore, anno, museo */
+#puzzle-plaque {
+  position: relative; z-index: 1; flex: none;
+  display: grid; place-content: center; gap: 2px;
+  min-height: var(--plaque); padding-block: 6px; margin: var(--gap) 0 calc(var(--rope) * .35);
+  min-width: min(52cqw, 260px); max-width: 92cqw;
+  padding: 0 clamp(18px, 3cqw, 38px);
+  border-radius: 6px; background: var(--brass); color: #3b2508; text-align: center;
+  box-shadow: inset 0 0 0 1px #fff4c4, inset 0 0 0 3px #8a6420, 0 6px 14px #000a;
+  transform-origin: 50% 0;
+}
+#puzzle-plaque::before, #puzzle-plaque::after { content: ""; position: absolute; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6cc, #6b4a12); }
+#puzzle-plaque::before { left: 8px; }
+#puzzle-plaque::after { right: 8px; }
+#puzzle-plaque strong { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 800 clamp(.95rem, 3.4cqh, 1.9rem)/1.05 var(--cg-title); text-shadow: 0 1px 0 #fff7; text-wrap: balance; }
+#puzzle-plaque span { font: 700 clamp(.75rem, 2.3cqh, 1.2rem)/1.15 var(--cg-text); }
+#puzzle-plaque small { font: 600 clamp(.65rem, 1.8cqh, 1rem)/1.1 var(--cg-text); opacity: .8; }
+
+/* Cordoni di velluto rosso con colonnine d'ottone, davanti al quadro */
+#puzzle-ropes { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--rope); pointer-events: none; }
+#puzzle-ropes svg { position: absolute; left: calc(var(--rope) * .07); right: calc(var(--rope) * .07); top: 0; width: calc(100% - var(--rope) * .14); height: 100%; overflow: visible; }
+#puzzle-ropes path { fill: none; stroke: #5e0a15; stroke-width: calc(var(--rope) * .17); stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 4px 3px #0008); }
+#puzzle-ropes path + path { stroke: #c62b3d; stroke-width: calc(var(--rope) * .07); filter: none; }
+#puzzle-ropes i { position: absolute; bottom: 0; width: calc(var(--rope) * .14); height: 92%; border-radius: 99px 99px 2px 2px; background: linear-gradient(90deg, #5e400f, #f7e08c 35%, #b8862b 60%, #5e400f); }
+#puzzle-ropes i:first-of-type { left: 0; }
+#puzzle-ropes i:last-of-type { right: 0; }
+#puzzle-ropes i::before { content: ""; position: absolute; left: 50%; top: calc(var(--rope) * -.12); width: calc(var(--rope) * .28); aspect-ratio: 1; border-radius: 50%; translate: -50% 0; background: radial-gradient(circle at 35% 30%, #fff6cc, #e2b84a 40%, #6b4a12); }
+#puzzle-ropes i::after { content: ""; position: absolute; left: 50%; bottom: 0; width: calc(var(--rope) * .56); height: calc(var(--rope) * .1); translate: -50% 0; border-radius: 50% 50% 2px 2px; background: linear-gradient(90deg, #5e400f, #f7e08c 40%, #5e400f); }
+
+/* Coriandoli, flash */
+#puzzle-burst { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; overflow: clip; pointer-events: none; }
+#puzzle-burst i { position: absolute; width: 9px; height: 14px; border-radius: 2px; background: var(--c); animation: museo-confetti 1.3s var(--cg-motion) forwards; }
+@keyframes museo-confetti {
+  from { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 1; }
+  to { transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(260deg); opacity: 0; }
+}
+.puzzle-flash { position: fixed; z-index: 50; inset: 0; background: #fffdf4; pointer-events: none; }
+
+/* Colonna dell'Host: Biscotto guida, primo, conteggio, classifica */
+#puzzle-bottom { grid-area: bottom; display: grid; gap: 8px; align-content: start; min-height: 0; }
+#puzzle-guide { display: none; }
+.host #puzzle-bottom { gap: clamp(8px, 1.4dvh, 14px); overflow: hidden; align-content: center; }
+.host #puzzle-guide { display: grid; justify-items: center; gap: 4px; }
+.host #puzzle-guide canvas { display: block; width: clamp(96px, 18dvh, 200px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 8px 0 #0005); }
+.puzzle-bubble {
+  position: relative; width: 100%; min-height: 3.6em; margin: 0 0 10px; padding: .7em .95em; border-radius: 16px;
+  background: #f6ecd4; color: #3b1a22; font: 800 clamp(.9rem, 1.2dvh + .45vw, 1.35rem)/1.3 var(--cg-text); text-wrap: pretty;
+  box-shadow: 0 5px 0 #8a6420, 0 14px 26px #0007;
+  opacity: 0; transform: translateY(8px) scale(.94); transform-origin: 50% 100%; transition: opacity .2s, transform .35s cubic-bezier(.3, 1.5, .5, 1);
+}
+.puzzle-bubble::after { content: ""; position: absolute; left: 50%; bottom: -11px; border: 11px solid transparent; border-top-color: #f6ecd4; border-bottom: 0; transform: translateX(-50%); }
+.puzzle-bubble.is-on { opacity: 1; transform: none; }
+#puzzle-first { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--cg-accent); font-weight: 700; }
+#puzzle-first[hidden] { display: none; }
+#puzzle-first svg { width: 20px; height: 20px; flex: none; fill: currentColor; }
+#puzzle-count { margin: 0; color: var(--cg-muted); font-size: clamp(1rem, 1.6dvh, 1.3rem); }
+#puzzle-ranking { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+#puzzle-ranking[hidden] { display: none; }
+#puzzle-ranking li {
+  display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; border-radius: 10px; background: var(--cg-panel);
+  animation: museo-rise .4s var(--cg-motion) backwards; animation-delay: calc(var(--i) * 70ms);
+}
+#puzzle-ranking li[aria-current] { box-shadow: inset 0 0 0 2px var(--cg-accent); }
+@keyframes museo-rise { from { transform: translateY(10px) scale(.92); opacity: 0; } }
+.player #puzzle-stage[data-phase="question"] #puzzle-count { display: none; }
+/* Schermi bassi: in classifica bastano i primi 3, cosi' il fumetto di Biscotto non spinge fuori niente */
+@media (max-height: 820px) { .host #puzzle-ranking li:nth-child(n+4) { display: none; } }
+/* Host su schermo verticale stretto: una colonna, Biscotto piccolo accanto al fumetto, niente classifica */
+@media (max-width: 700px) {
+  .host #puzzle-stage { grid-template: "meta" auto "hall" minmax(0, 1fr) "bottom" auto / minmax(0, 1fr); }
+  .host #puzzle-guide { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .host #puzzle-guide canvas { grid-area: 1 / 1; width: 44px; }
+  .host .puzzle-bubble { grid-area: 1 / 2; min-height: 0; margin: 0; font-size: .85rem; }
+  .host .puzzle-bubble::after { left: -9px; bottom: auto; top: calc(50% - 9px); border: 9px solid transparent; border-right-color: #f6ecd4; border-left: 0; transform: none; }
+  .host #puzzle-ranking { display: none; }
+}
+
+/* Risposta (solo telefono) */
+#puzzle-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0; }
+#puzzle-form[hidden] { display: none; }
+#puzzle-input {
+  min-width: 0; min-height: 54px; padding: 0 14px; border: 2px solid var(--cg-line); border-radius: 12px;
+  background: #fbf5e6; color: #3b1a22; font: 700 1.1rem var(--cg-text);
+}
+#puzzle-input::placeholder { color: #9a7f72; }
+#puzzle-input:focus { border-color: var(--cg-accent); outline: none; }
+#puzzle-send {
+  min-height: 54px; padding: 0 20px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--gold); color: #2a1a04; font: 800 1.05rem var(--cg-title); box-shadow: inset 0 0 0 1px #fff3bf, 0 3px 0 #5e400f;
+}
+#puzzle-send:active:enabled { transform: translateY(2px) scale(.97); box-shadow: inset 0 0 0 1px #fff3bf, 0 1px 0 #5e400f; }
+#puzzle-send:disabled, #puzzle-input:disabled { opacity: .55; }
+#puzzle-form.puzzle-shake { animation: museo-shake .4s; }
+@keyframes museo-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+#puzzle-tries { display: flex; gap: 6px; }
+#puzzle-tries[hidden] { display: none; }
+#puzzle-tries span { width: 26px; height: 6px; border-radius: 3px; background: var(--cg-accent); transition: background .3s; }
+#puzzle-tries span[data-used] { background: var(--cg-bad); opacity: .5; }
+#puzzle-feedback { margin: 0; min-height: 1.3em; color: var(--cg-muted); font-weight: 700; }
+#puzzle-feedback[data-tone="good"] { color: var(--cg-good); }
+#puzzle-feedback[data-tone="silver"] { color: #d9e1ea; }
+#puzzle-feedback[data-tone="bad"] { color: var(--cg-bad); }
+
+/* Telefono: niente quadro, c'e' la biglietteria */
+#puzzle-ticket { display: none; }
+.player :is(#puzzle-frame, #puzzle-plaque, #puzzle-ropes) { display: none; }
+.player #puzzle-ticket {
+  position: relative; display: grid; align-content: center; justify-items: center; gap: clamp(6px, 2.4cqh, 16px);
+  width: min(100%, 440px); max-height: 100%; padding: clamp(12px, 4cqh, 26px) 22px; border-radius: 14px;
+  background: radial-gradient(120% 80% at 50% 0%, #fffaf0, #f3e6c8); color: #3b1a22; text-align: center;
+  box-shadow: 0 0 0 3px #b8862b, 0 0 0 5px #f3d77a88, 0 16px 34px #000a;
+  transition: box-shadow .5s;
+}
+/* Fori del biglietto */
+.player #puzzle-ticket::before, .player #puzzle-ticket::after { content: ""; position: absolute; top: calc(50% - 11px); width: 22px; height: 22px; border-radius: 50%; background: #3a0a14; box-shadow: inset 0 2px 4px #000a; }
+.player #puzzle-ticket::before { left: -11px; }
+.player #puzzle-ticket::after { right: -11px; }
+#puzzle-ticket p { margin: 0; }
+#puzzle-ticket-head { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding-bottom: 8px; border-bottom: 2px dashed #b8862b88; font: 800 .72rem/1.2 var(--cg-text); letter-spacing: .12em; text-transform: uppercase; color: #7a1a2c; }
+#puzzle-rank { display: grid; gap: 2px; }
+#puzzle-rank small { font: 700 .7rem/1 var(--cg-text); letter-spacing: .16em; text-transform: uppercase; opacity: .65; }
+#puzzle-rank strong { font: 800 clamp(1.5rem, min(8cqw, 7cqh), 2.4rem)/1.05 var(--cg-title); color: #7a1a2c; letter-spacing: -.02em; }
+#puzzle-rank[data-up] strong { animation: museo-promo .8s cubic-bezier(.3, 1.5, .5, 1); }
+#puzzle-rank[data-up]::after { content: "Promosso!"; justify-self: center; margin-top: 4px; padding: 3px 10px; border-radius: 99px; background: #7a1a2c; color: #fff3bf; font: 800 .75rem/1.2 var(--cg-title); animation: museo-rise .5s var(--cg-motion); }
+@keyframes museo-promo { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
+#puzzle-ticket-text { font: 700 clamp(1rem, 4.4cqw, 1.25rem)/1.25 var(--cg-text); text-wrap: balance; }
+#puzzle-ticket-text[data-tone="points"] { color: #8a6420; font: 800 clamp(2rem, min(11cqw, 10cqh), 3rem)/1 var(--cg-title); animation: museo-promo .7s cubic-bezier(.3, 1.5, .5, 1); }
+#puzzle-ticket-text[data-tone="answer"] { font-family: var(--cg-title); font-weight: 800; }
+
+/* Premi sul biglietto: timbro (oro = titolo, argento = solo il pittore) e medaglia "Prima visione". Alla soluzione lasciano posto al titolo. */
+#puzzle-rewards { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
+#puzzle-stage:not([data-got="correct"], [data-got="artist"]) #puzzle-rewards, #puzzle-stage[data-phase="reveal"] #puzzle-rewards { display: none; }
+#puzzle-stamp {
+  max-width: 78%; padding: .22em .55em; border: 4px double currentColor; border-radius: 8px;
+  font: 900 clamp(1.3rem, 8cqw, 2.2rem)/1 var(--cg-title); letter-spacing: .08em; text-transform: uppercase; text-align: center;
+  transform: rotate(-8deg); mix-blend-mode: multiply;
+}
+#puzzle-stage[data-got="correct"] #puzzle-stamp { color: #a67818; animation: museo-stamp .45s cubic-bezier(.3, 1.5, .5, 1); }
+#puzzle-stage[data-got="artist"] #puzzle-stamp { color: #6f7c8c; font-size: clamp(.95rem, 5cqw, 1.3rem); letter-spacing: .02em; text-transform: none; text-wrap: balance; animation: museo-stamp-silver .45s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes museo-stamp { from { transform: rotate(-24deg) scale(2.4); opacity: 0; } }
+@keyframes museo-stamp-silver { from { transform: rotate(-24deg) scale(2.4); opacity: 0; } }
+.player #puzzle-stage[data-got="correct"] #puzzle-ticket { box-shadow: 0 0 0 3px #b8862b, 0 0 0 5px #f3d77a, 0 0 34px 8px #f3d77a99, 0 16px 34px #000a; animation: museo-glow 1.6s ease-in-out 2; }
+@keyframes museo-glow { 50% { box-shadow: 0 0 0 3px #b8862b, 0 0 0 7px #fff3bf, 0 0 60px 18px #f3d77acc, 0 16px 34px #000a; } }
+#puzzle-medal {
+  position: relative; display: none; place-items: center; flex: none; margin-top: 16px;
+  width: clamp(58px, 16cqw, 76px); aspect-ratio: 1; border-radius: 50%; padding: 6px;
+  background: radial-gradient(circle at 35% 30%, #fff6cc, #e7c25a 45%, #8a6420); color: #3b2508;
+  font: 800 .66rem/1.05 var(--cg-title); text-transform: uppercase; text-align: center;
+  box-shadow: 0 0 0 3px #f6dc84, 0 6px 14px #0008;
+}
+/* Nastro da cui pende la medaglia */
+#puzzle-medal::before { content: ""; position: absolute; bottom: 94%; left: 32%; width: 36%; height: 22px; background: linear-gradient(90deg, #a3192b 50%, #7a0f1e 50%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+#puzzle-stage[data-first] #puzzle-medal { display: grid; animation: museo-medal .7s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes museo-medal { from { transform: translateY(-40px) rotate(-30deg) scale(.3); opacity: 0; } }
+
+/* Fine manche: la tua collezione sul biglietto */
+#puzzle-collection { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
+#puzzle-collection[hidden] { display: none; }
+#puzzle-collection li {
+  position: relative; display: grid; place-items: center; overflow: hidden; height: clamp(40px, 16cqh, 96px); border: 2px dashed #b8862b66; border-radius: 4px;
+  background: #e9dcc0; color: #b9a27a; font: 800 1.1rem var(--cg-title);
+  animation: museo-rise .45s var(--cg-motion) backwards; animation-delay: calc(var(--i) * 120ms);
+}
+#puzzle-collection li[data-got="correct"] { border-color: #b8862b; box-shadow: 0 0 10px #f3d77a99; }
+#puzzle-collection li[data-got="artist"] { border-color: #9aa5b1; }
+#puzzle-collection img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#puzzle-collection li[data-got="artist"] img { filter: grayscale(1) sepia(.25); }

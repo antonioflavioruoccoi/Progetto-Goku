@@ -14,8 +14,8 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 ## Mappa (dettagli in docs/)
 - Quiz originale Pixelcard (giocatore singolo): `index.html`, `style.css`, `game.js` → [docs/pixelcard.md](docs/pixelcard.md)
 - Multiplayer, dashboard, mascotte, immagini: `play/ host/ admin/ invite/` (4 HTML identici), `app.js`, `app.css`, `dashboard.*`, `mascot.js` → [docs/multiplayer.md](docs/multiplayer.md)
-- Cultura generale, 11 manche: Popolazione, Cronologia, Puzzle, Prato fiorito, Per un pelo, Album, 50 Sfumature, Flashback, Punti di vista, Cartolina, Moooseca!
-  - [Puzzle](docs/manche-puzzle.md) · [Album](docs/manche-album.md) · [50 Sfumature](docs/manche-50-sfumature.md) · [Flashback](docs/manche-flashback.md) · [Punti di vista](docs/manche-punti-di-vista.md) · [Cartolina](docs/manche-cartolina.md) · [Moooseca!](docs/manche-moooseca.md)
+- Cultura generale, 11 manche: Popolazione, Cronologia, Il Museo, Prato fiorito, Per un pelo, Album, 50 Sfumature, Flashback, Punti di vista, Cartolina, Moooseca!
+  - [Il Museo](docs/manche-puzzle.md) · [Album](docs/manche-album.md) · [50 Sfumature](docs/manche-50-sfumature.md) · [Flashback](docs/manche-flashback.md) · [Punti di vista](docs/manche-punti-di-vista.md) · [Cartolina](docs/manche-cartolina.md) · [Moooseca!](docs/manche-moooseca.md)
   - [Round bonus Imprevisto](docs/bonus-imprevisto.md) (dopo le manche 3, 6, 9)
 - Test: `node --test server/` (punteggi e coerenza dei dati copiati nel server).
 

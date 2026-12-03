@@ -1,3 +1,6 @@
-# Manche 3 Puzzle
+# Manche 3 Il Museo (ex Puzzle)
 
-- **Manche 3 Puzzle** (scambiata con Per un pelo, ora manche 5): [puzzle.js](../puzzle.js). Le foto vengono da `nome-cartella/` e sono copiate compresse in `assets/puzzle/` con un nome in codice; nomi, risposte e ordine dei pezzi sono in `PUZZLE_IMAGES` nel server. Sul telefono il puzzle non si vede.
+- **Manche 3 Il Museo**: [puzzle.js](../puzzle.js) + [museo.css](../museo.css) (sezione `#puzzle-stage` nelle 4 pagine HTML). Quadri famosi di pubblico dominio in `assets/puzzle/` (nome in codice); titoli, risposte, autore, anno, museo, indizio (`hint`) e curiosità (`fact`) sono in `PUZZLE_IMAGES` nel server.
+- **Schermo principale**: parete di velluto bordeaux, targa "Sala N", cornice dorata barocca in CSS (si adatta al formato del quadro, misure in unità `cq` del contenitore `#puzzle-hall`: niente scroll), faretto che si accende alla prima tessera, tessere che si girano come carte, targa d'ottone "???" che a fine quadro si gira con titolo, autore, anno e museo, cordoni rossi. Biscotto (mascot.js) fa da guida: saluta, dice l'indizio a metà tempo e la curiosità alla soluzione.
+- **Telefono**: il quadro non si vede, c'è la biglietteria. Risposta "artist" (solo il pittore) = metà punti, timbro d'argento, si può ancora scrivere il titolo. Titolo giusto = timbro "Autenticato", flash, vibrazione; il primo prende la medaglia "Prima visione" e coriandoli d'oro. Grado per titoli di fila: Visitatore → Critico → Curatore → Direttore del museo. Dopo il 5° quadro il biglietto mostra la collezione (miniature dei quadri indovinati).
+- Grado e collezione sono solo grafica, salvati nel telefono in `sessionStorage` (`museo:<id stanza>`): il punteggio vero resta nel server.
