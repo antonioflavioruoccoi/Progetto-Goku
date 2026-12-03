@@ -641,6 +641,8 @@ cartolina/vendor/maplibre-gl.js
 da modificare.webp
 dashboard.css
 dashboard.js
+finale.css
+finale.js
 flashback.css
 flashback.js
 game.js

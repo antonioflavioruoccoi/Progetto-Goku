@@ -6,6 +6,8 @@
 
 - **Quiz**: *Pokémon* (6 carte + 6 PokéIndizi + 12 PokéPrice) e *Cultura generale* (11 manche: Popolazione, Cronologia, Puzzle, Prato fiorito, Per un pelo, Album dei ricordi, 50 Sfumature, Flashback, Punti di vista, Cartolina dal passato, Moooseca!). Le regole di gioco sono nel server (`server/worker-index.js`): si pubblicano con l'opzione `server`.
 
+- **Gran finale** (solo Cultura generale): [finale.js](../finale.js) + [finale.css](../finale.css), agganciati in `app.js` al posto del vecchio podio (`window.goFinale`). Biscotto presenta la classifica dall'ultimo al primo (6°+ veloci, 5° e 4° "per un pelo", podio con rullo di tamburi), con un titolo personale per tutti calcolato da `manche_scores`. Timeline unica da `room.finished_at` + orologio del server (`server_now`): schermo e telefoni rivelano insieme, un ricaricamento riprende dal punto giusto, "Salta" dell'host manda `skip_show`. Telefono: busta sigillata che si apre all'annuncio, classifica con "???", poi "Dettaglio punti" e sondaggio (rpc `feedback`). Admin: pannello "Feedback" in dashboard (rpc `feedback_list`). Battute in `L` dentro finale.js.
+
 - **Immagini**: `assets/` (flags, interface, pokeindizi, pokemon-cardmarket-100-500, pokeprice), `nome-cartella/` (Puzzle), `Album dei ricordi/` (Album), `50sfumature/` (50 Sfumature); quelle del quiz originale sono nella cartella principale.
 
 ## Verifica

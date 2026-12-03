@@ -1964,19 +1964,20 @@ var bonusNext = (b, now) => [b.shop_end, bonusAskStart(b), b.ask_end, b.end].fil
 // worker/index.js
 var quizOf = /* @__PURE__ */ __name((r) => r.quiz || "pokemon", "quizOf");
 var cultureStages = [
-  { id: "population", count: population_comparisons_default.pairs.length, duration: 15e3 },
-  { id: "chronology", count: CHRONOLOGY_ROUNDS, duration: 3e4 },
-  { id: "puzzle", count: PUZZLE_ROUNDS, duration: 6e4 },
-  { id: "meadow", count: MEADOW_ROUNDS, duration: 3e4 },
-  { id: "vault", count: VAULT_ROUNDS, duration: VAULT_DURATION },
-  { id: "album", count: ALBUM_ROUNDS, duration: ALBUM_DURATION },
-  { id: "shades", count: SHADES_ROUNDS, duration: SHADES_DURATION },
-  { id: "flashback", count: FLASHBACK_ROUNDS, duration: FLASHBACK_DURATION },
-  { id: "punti", count: PUNTI_ROUNDS, duration: PUNTI_DURATION },
-  { id: "cartolina", count: CARTOLINA_ROUNDS, duration: CARTOLINA_DURATION },
-  { id: "music", count: MUSIC_ROUNDS, duration: 5 * MUSIC_STEP }
+  { id: "population", name: "Popolazione", count: population_comparisons_default.pairs.length, duration: 15e3 },
+  { id: "chronology", name: "Cronologia", count: CHRONOLOGY_ROUNDS, duration: 3e4 },
+  { id: "puzzle", name: "Puzzle", count: PUZZLE_ROUNDS, duration: 6e4 },
+  { id: "meadow", name: "Prato fiorito", count: MEADOW_ROUNDS, duration: 3e4 },
+  { id: "vault", name: "Per un pelo", count: VAULT_ROUNDS, duration: VAULT_DURATION },
+  { id: "album", name: "Album", count: ALBUM_ROUNDS, duration: ALBUM_DURATION },
+  { id: "shades", name: "50 Sfumature", count: SHADES_ROUNDS, duration: SHADES_DURATION },
+  { id: "flashback", name: "Flashback", count: FLASHBACK_ROUNDS, duration: FLASHBACK_DURATION },
+  { id: "punti", name: "Punti di vista", count: PUNTI_ROUNDS, duration: PUNTI_DURATION },
+  { id: "cartolina", name: "Cartolina", count: CARTOLINA_ROUNDS, duration: CARTOLINA_DURATION },
+  { id: "music", name: "Moooseca!", count: MUSIC_ROUNDS, duration: 5 * MUSIC_STEP }
 ];
 // Stanze create prima dell'inversione delle manche 3 e 5 (26/11/2026): finiscono la partita nel vecchio ordine
+var pokemonManches = [{ id: "cards", name: "Carte" }, { id: "clues", name: "Indizi" }, { id: "price", name: "Prezzo" }];
 var legacyCultureStages = [0, 1, 4, 3, 2, 5].map((i) => cultureStages[i]);
 var stagesOf = /* @__PURE__ */ __name((r) => r.culture_order === 2 ? cultureStages : legacyCultureStages, "stagesOf");
 var cultureStage = /* @__PURE__ */ __name((r) => quizOf(r) === "culture" ? stagesOf(r)[(r.manche || 1) - 1] : null, "cultureStage");
@@ -2095,7 +2096,7 @@ var index_default = {
         );
       }
       const raw = await request.text();
-      if (raw.length > 4096) fail("Richiesta troppo grande", 413);
+      if (raw.length > 8192) fail("Richiesta troppo grande", 413);
       let body;
       try {
         body = JSON.parse(raw);
@@ -2217,7 +2218,7 @@ var Goku = class {
     for (const old of this.newest(kind).slice(limit)) this.del(kind, old.id);
   }
   newest(kind) {
-    return this.all(kind).sort((a, b) => (b.created || b.starts_at || 0) - (a.created || a.starts_at || 0));
+    return this.all(kind).sort((a, b) => (b.created || b.created_at || b.starts_at || 0) - (a.created || a.created_at || a.starts_at || 0));
   }
   license(s) {
     return s?.license ? this.get("license", s.license) : null;
@@ -2238,7 +2239,13 @@ var Goku = class {
       while (stagesOf(r)[total] && r[stagesOf(r)[total].id + "Order"]) total++;
       publicData.manche_total = total;
     }
+    if (r.phase === "finished") publicData.manche_played = this.manchePlayed(r);
     return publicData;
+  }
+  // Manche giocate davvero, in ordine (quella in corso conta solo se è iniziato almeno un round)
+  manchePlayed(r) {
+    if (quizOf(r) === "pokemon") return r.round > 0 ? pokemonManches.slice(0, pokemonManches.findIndex((m) => m.id === (r.manche ?? "cards")) + 1) : [];
+    return stagesOf(r).slice(0, (r.manche || 1) - (r.round > 0 ? 0 : 1)).map(({ id, name }) => ({ id, name }));
   }
   advanceRound(r, now = Date.now()) {
     if (r.bonus) return;
@@ -2256,6 +2263,7 @@ var Goku = class {
         r.manche++;
       } else {
         r.phase = "finished";
+        r.finished_at = now;
         return;
       }
       r.round = r.settled = 0;
@@ -2925,8 +2933,13 @@ var Goku = class {
       this.changed.add(r2.id);
       return { id: r2.id };
     }
-    const r = this.get("room", p.room_id);
+    if (action === "feedback_list") {
+      requireAdmin();
+      return { feedback: this.newest("feedback").slice(0, 200) };
+    }
+    const r = this.get("room", p.room_id ?? p.room);
     if (!this.readable(s, r)) fail("Stanza non accessibile");
+    if (action === "feedback") return this.feedbackAction(s, r, p, now);
     if (action === "state") {
       const becameActive = isVault(r) && !(r.polling?.[s.id] > now - POLL_PRESENCE_MS);
       if (this.recordPoll(r, s.id, now)) {
@@ -3254,7 +3267,11 @@ var Goku = class {
           r.settled = r.round;
         } else this.settle(r, true);
         r.phase = "finished";
+        r.finished_at = now;
         if (isVault(r)) delete r.paused_from;
+      } else if (c === "skip_show" && r.phase === "finished") {
+        r.ended_at ??= r.finished_at;
+        r.finished_at = now - 6e5; // i telefoni saltano alla fine dello show della classifica
       } else fail("Comando non disponibile");
       r.revision++;
       this.put("room", r.id, r);
@@ -3264,6 +3281,30 @@ var Goku = class {
     fail("Operazione non disponibile", 400);
   }
   // Telefono: compra una carta (pick: 50/100/150/200, 0 = passo) o risponde (choice: 0-3)
+  // Questionario di fine quiz: una risposta per giocatore e stanza (se la rimanda, sovrascrive)
+  feedbackAction(s, r, p, now) {
+    const player = r.players[s.id];
+    if (!player) fail("Solo giocatori");
+    if (r.phase !== "finished") fail("Partita non ancora finita");
+    const played = new Set(this.manchePlayed(r).map((m) => m.id)), manche = {};
+    if (!p.manche || typeof p.manche !== "object" || Array.isArray(p.manche)) fail("Dati non validi", 400);
+    for (const [id, v] of Object.entries(p.manche)) {
+      if (!played.has(id) || !v || typeof v !== "object") fail("Manche non valida", 400);
+      if (!["tanto", "poco", "giusto"].includes(v.duration)) fail("Durata non valida", 400);
+      if (![true, false, null, void 0].includes(v.like)) fail("Voto non valido", 400);
+      manche[id] = { duration: v.duration, like: v.like ?? null };
+    }
+    const text = (t) => {
+      if (t !== void 0 && typeof t !== "string") fail("Testo non valido", 400);
+      return (t || "").trim().slice(0, 1e3);
+    };
+    const id = r.id + ":" + s.id;
+    const isNew = !this.get("feedback", id);
+    this.put("feedback", id, { id, room_id: r.id, room_code: r.code, quiz: quizOf(r), finished_at: r.ended_at ?? r.finished_at ?? null, nickname: player.nickname, user_id: s.id, created_at: now, manche, improve: text(p.improve), propose: text(p.propose) });
+    // la pulizia legge tutti i feedback: la facciamo ogni 50 risposte nuove, non a ogni invio
+    if (isNew && (this.feedbackWrites = (this.feedbackWrites || 0) + 1) % 50 === 0) this.keepNewest("feedback", 2e3);
+    return { ok: true };
+  }
   bonusAction(s, r, p, now) {
     const b = r.bonus, player = r.players[s.id];
     if (!b || !player) fail("Il round bonus non è attivo");
