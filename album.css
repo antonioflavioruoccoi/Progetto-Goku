@@ -224,6 +224,7 @@
 #album-child-frame::after, #album-back figure::after { right: -4px; bottom: -4px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 #album-child, #album-adult { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; background: var(--paper-edge); -webkit-user-drag: none; }
 #album-child-frame figcaption, #album-back figcaption { padding-top: 6px; font: 700 clamp(1.3rem, 2.4vw, 1.9rem)/1.1 var(--hand); text-align: center; color: var(--paper-ink); }
+.album-credit { display: block; margin-top: 4px; font: 500 .62rem/1.25 system-ui, sans-serif; text-align: center; color: var(--paper-ink); opacity: .6; overflow-wrap: anywhere; }
 
 /* Indizi scritti a mano */
 #album-clues { display: grid; gap: clamp(8px, 1.6svh, 16px); margin: 0; padding: 0; list-style: none; counter-reset: clue; }

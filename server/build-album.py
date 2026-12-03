@@ -15,6 +15,7 @@ import hashlib, json, os, re, shutil, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLUES = os.path.join(ROOT, "album-dei-ricordi", "indizi.json")
+CREDITS = os.path.join(ROOT, "album-dei-ricordi", "crediti.json")  # { "Nome Persona": { "testo": "Foto: ...", ... } }
 PHOTOS = os.path.join(ROOT, "Album dei ricordi")
 ASSETS = "assets/album"
 WORKER = os.path.join(ROOT, "server", "worker-index.js")
@@ -90,6 +91,12 @@ def main():
     clues = load_clues()
     photos, warnings = find_photos()
     errors = []
+    try:
+        credits = {nfc(k): v for k, v in json.load(open(CREDITS, encoding="utf-8")).items()}
+    except (FileNotFoundError, json.JSONDecodeError) as e:
+        fail([f"crediti.json mancante o scritto male: {e}"])
+    errors += [f'{name}: manca la fonte della foto adulto in crediti.json (campo "testo")' for name in clues
+               if not str((credits.get(name) or {}).get("testo", "")).strip()]
     for name in clues:
         have = photos.get(name.casefold(), {})
         for kind, label in (("child", "bambino"), ("adult", "adulto")):
@@ -109,6 +116,7 @@ def main():
         "clues": clues[name],
         "child": copy_photo(photos[name.casefold()]["child"]),
         "adult": copy_photo(photos[name.casefold()]["adult"]),
+        "credit": credits[name]["testo"].strip(),
     } for name in clues]
     used = {v[k] for v in vips for k in ("child", "adult")}
     for f in os.listdir(os.path.join(ROOT, ASSETS)):

@@ -178,6 +178,7 @@ window.goAlbum = (s, host, tools) => {
   if (revealed) {
     if (host && !el("album-adult").getAttribute("src")) el("album-adult").src = "/" + a.adult;
     setText(el("album-adult-name"), a.answer);
+    setText(el("album-credit"), a.credit || "");
     setText(el("album-answer"), `Era ${a.answer}!`);
     if (!recap.childElementCount) recap.replaceChildren(...a.clues.map((clue, i) => {
       const item = document.createElement("li");
