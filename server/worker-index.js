@@ -1628,17 +1628,21 @@ var puzzleAnswer = /* @__PURE__ */ __name((text, item, remainingMs, firstTaken, 
 var drawPuzzle = /* @__PURE__ */ __name(() => pick(PUZZLE_IMAGES.map((_, i) => i), PUZZLE_ROUNDS), "drawPuzzle");
 var puzzleDuration = /* @__PURE__ */ __name((item) => item.order.length * PUZZLE_TILE_MS, "puzzleDuration");
 
-// worker/album.js (manche 6 "Album dei ricordi"). I dati li scrive server/build-album.py da album-dei-ricordi/indizi.json
-// album-data:start
-var ALBUM_VIPS = [{"name": "Amadeus", "answers": ["Amadeus"], "clues": ["Il mio vero nome è Amedeo Sebastiani e sono nato a Ravenna.", "Ho iniziato come DJ a Radio Deejay.", "Ho condotto cinque Festival di Sanremo di fila, dal 2020 al 2024."], "child": "assets/album/8edc66f69a3e5bcab246.jpg", "adult": "assets/album/6b415d420835f061aef2.jpg", "credit": "Foto: Quirinale, licenza libera con attribuzione, via Wikimedia Commons"}, {"name": "Antonino Cannavacciuolo", "answers": ["Antonino Cannavacciuolo", "Cannavacciuolo"], "clues": ["Sono nato a Vico Equense nel 1975.", "Il mio ristorante stellato è Villa Crespi, sul lago d'Orta.", "Sono il giudice più grosso di MasterChef Italia e conduco Cucine da incubo."], "child": "assets/album/3e3d01f5644e94c1db8f.webp", "adult": "assets/album/e3e6dc2ea37abd6aa237.jpg", "credit": "Foto: Chelinami, CC BY-SA 4.0, via Wikimedia Commons"}, {"name": "Bill Clinton", "answers": ["Bill Clinton", "Clinton"], "clues": ["Sono nato a Hope, in Arkansas, nel 1946.", "Suono il sassofono e sono stato governatore dell'Arkansas.", "Sono stato il 42° presidente degli Stati Uniti, marito di Hillary."], "child": "assets/album/1c8a69b957a2524d51a5.webp", "adult": "assets/album/9729f06a245e037ce82c.jpg", "credit": "Fonte: Wikimedia Commons (pubblico dominio)"}, {"name": "Carlo Conti", "answers": ["Carlo Conti", "Conti"], "clues": ["Sono nato a Firenze nel 1961 e ho iniziato in radio.", "Ho condotto L'Eredità e Tale e quale show.", "Ho presentato Sanremo dal 2015 al 2017 e sono tornato a condurlo nel 2025."], "child": "assets/album/380ffc5041d1497d969c.jpg", "adult": "assets/album/8a5f05e11721be38d292.jpg", "credit": "Foto: Ferdinando Traversa, CC BY-SA 4.0, via Wikimedia Commons"}, {"name": "Chiara Ferragni", "answers": ["Chiara Ferragni", "Ferragni"], "clues": ["Sono nata a Cremona nel 1987 e ho studiato alla Bocconi.", "Il mio blog si chiamava The Blonde Salad.", "Sono l'influencer più famosa d'Italia e ho sposato Fedez."], "child": "assets/album/88d321ae7ce3f2cc2129.webp", "adult": "assets/album/3dd8b34e6f050155e618.jpg", "credit": "Foto: Pedro J Pacheco, CC BY-SA 4.0, via Wikimedia Commons"}, {"name": "Elettra Lamborghini", "answers": ["Elettra Lamborghini", "Lamborghini"], "clues": ["Sono nata a Bologna nel 1994, in una famiglia famosa per i trattori.", "Sono diventata famosa con il twerking e il reality Super Shore.", "Ho cantato Musica (e il resto scompare) a Sanremo e mio nonno fondò le auto con il toro."], "child": "assets/album/7cd81c40455cd614c462.jpg", "adult": "assets/album/90b77dbc8cf1963f91b6.jpg", "credit": "Foto: LucaFazPhoto, CC BY-SA 4.0, via Wikimedia Commons"}, {"name": "Elisabetta Canalis", "answers": ["Elisabetta Canalis", "Canalis"], "clues": ["Sono nata a Sassari nel 1978.", "Sono stata una velina di Striscia la notizia.", "Sono stata la fidanzata di George Clooney."], "child": "assets/album/2c28514823c9c923c066.webp", "adult": "assets/album/86e8198ee85fff9b7397.jpg", "credit": "Foto: nicolas genin, CC BY-SA 2.0, via Wikimedia Commons"}, {"name": "Fiorello", "answers": ["Fiorello"], "clues": ["Il mio primo nome è Rosario e sono nato a Catania nel 1960.", "Ho iniziato come animatore nei villaggi e sono esploso con il Karaoke.", "Ho fatto Viva Rai2! con il mio amico Amadeus: sono lo showman per eccellenza."], "child": "assets/album/9710d5d64a67b618b166.jpg", "adult": "assets/album/a217d8f008375a901ea6.jpg", "credit": "Fonte: Wikimedia Commons (pubblico dominio)"}, {"name": "Laura Pausini", "answers": ["Laura Pausini", "Pausini"], "clues": ["Sono nata a Faenza e cresciuta a Solarolo.", "Ho vinto un Grammy e un Golden Globe.", "Ho vinto Sanremo Giovani nel 1993 con La solitudine."], "child": "assets/album/770da1965b8787a22331.jpg", "adult": "assets/album/9c386ced8979a5cf725c.jpg", "credit": "Foto: Ferdinando Traversa, CC BY-SA 4.0, via Wikimedia Commons"}, {"name": "Raffaella Carrà", "answers": ["Raffaella Carrà", "Carrà"], "clues": ["Il mio vero cognome era Pelloni e sono nata a Bologna nel 1943.", "Ho scandalizzato la TV mostrando l'ombelico.", "Ho cantato Tanti auguri e A far l'amore comincia tu."], "child": "assets/album/e830a0547496a83e3c87.webp", "adult": "assets/album/0ea4ce667370825c476a.jpg", "credit": "Fonte: Wikimedia Commons (pubblico dominio)"}, {"name": "Selena Gomez", "answers": ["Selena Gomez", "Gomez"], "clues": ["Sono nata in Texas nel 1992 e porto il nome di una cantante tejana.", "Ho fondato Rare Beauty e recito in Only Murders in the Building.", "Sono diventata famosa con I maghi di Waverly su Disney Channel."], "child": "assets/album/8d2d0f4d00cf893157ab.webp", "adult": "assets/album/c7692b5f2ee0f2ca53c1.jpg", "credit": "Foto: Frank Sun, CC BY-SA 4.0, via Wikimedia Commons"}, {"name": "Stefano De Martino", "answers": ["Stefano De Martino", "De Martino"], "clues": ["Sono nato a Torre Annunziata nel 1989.", "Sono diventato famoso come ballerino ad Amici.", "Conduco Affari tuoi e sono stato sposato con Belén Rodríguez."], "child": "assets/album/9b656626bb5d7b5c7634.webp", "adult": "assets/album/57a217b480b82826b747.png", "credit": "Foto: Funweek.it, CC BY 3.0, via Wikimedia Commons"}, {"name": "Terence Hill", "answers": ["Terence Hill", "Hill"], "clues": ["Il mio vero nome è Mario Girotti e sono nato a Venezia.", "Al cinema facevo coppia fissa con Bud Spencer.", "Sono Don Matteo, il prete che indaga in bicicletta."], "child": "assets/album/566bc38d8fa67dc2fb52.jpg", "adult": "assets/album/48c108d87f0735e16f68.jpg", "credit": "Foto: Spencerhilldb, CC BY-SA 4.0, via Wikimedia Commons"}, {"name": "Tiziano Ferro", "answers": ["Tiziano Ferro", "Ferro"], "clues": ["Sono nato a Latina nel 1980.", "Il mio primo album si chiamava Rosso relativo.", "Ho cantato Xdono e Sere nere."], "child": "assets/album/66b225c35469d33b00ca.jpg", "adult": "assets/album/7d8259ca794997767679.jpg", "credit": "Foto: riverblog, CC BY 2.0, via Wikimedia Commons"}, {"name": "Totò", "answers": ["Totò"], "clues": ["Il mio vero nome era Antonio de Curtis e sono nato nel Rione Sanità.", "Ho scritto la poesia 'A livella.", "Sono il principe della risata: «Siamo uomini o caporali?»"], "child": "assets/album/a615a6917c244ab3d949.jpg", "adult": "assets/album/9ecf245384f371eabf29.png", "credit": "Fonte: Wikimedia Commons (pubblico dominio)"}, {"name": "Vasco Rossi", "answers": ["Vasco Rossi", "Rossi"], "clues": ["Sono nato a Zocca, in provincia di Modena, nel 1952.", "Mi chiamano il Blasco.", "Ho cantato Albachiara e Vita spericolata."], "child": "assets/album/d6781897713ce4839138.jpg", "adult": "assets/album/5b3e4896973a5846ff68.jpg", "credit": "Foto: Iaconianni family, CC BY-SA 3.0, via Wikimedia Commons"}, {"name": "Will Smith", "answers": ["Will Smith", "Smith"], "clues": ["Sono nato a Filadelfia nel 1968 e ho iniziato come rapper.", "Ho vinto l'Oscar per Una famiglia vincente - King Richard.", "Ero Willy, il principe di Bel-Air, e ho girato Men in Black."], "child": "assets/album/d53a595bfcd56bc42362.webp", "adult": "assets/album/26d12f6383df00d59b92.jpg", "credit": "Foto: Gage Skidmore, CC BY-SA 3.0, via Wikimedia Commons"}];
-// album-data:end
-var ALBUM_ROUNDS = 5;
-var ALBUM_DURATION = 45e3;
-var ALBUM_CLUE_AT = [15e3, 25e3, 35e3];
-var ALBUM_POINTS_PER_SECOND = 5;
-var ALBUM_BONUS = 50;
-var ALBUM_INTRO = 3e3;
-var ALBUM_ATTEMPTS = 3;
+// worker/identikit.js (manche 6 "Identikit"). I dati li scrive server/build-identikit.py da identikit/indizi.json
+// identikit-data:start
+var IDENTIKIT_VIPS = [{"name": "Stefano De Martino", "answers": ["Stefano De Martino", "De Martino"], "clues": ["È nato a Torre Annunziata nel 1989 e da bambino ha iniziato con la danza.", "Ha lavorato come ballerino professionista in un talent di Canale 5 che lo ha reso popolare.", "Ha condotto il programma comico napoletano \"Made in Sud\".", "Ha presentato \"Stasera tutto è possibile\" su Rai 2, un varietà con giochi e comici.", "Dal 2023 conduce su Rai 1 \"Affari Tuoi\", il gioco dei pacchi."], "intro": "Avanti il prossimo sospettato: faccia al muro, anzi no, di profilo alla luce!", "quip": "Ballava sul palco e adesso balla coi pacchi: sospettato di eleganza aggravata!", "color": "assets/identikit/801e7a074f1a4e1ab2b5.png", "shadow": "assets/identikit/db375d70f5ecceefd98f.png", "sex": "m", "it": true}, {"name": "Gerry Scotti", "answers": ["Gerry Scotti", "Scotti", "Virginio Scotti"], "clues": ["È cresciuto a Miradolo Terme, in provincia di Pavia, e ha esordito come speaker radiofonico.", "Negli anni Ottanta è stato uno dei volti di \"Deejay Television\" su Italia 1.", "Ha condotto \"Passaparola\" e per anni \"Striscia la notizia\".", "Ha presentato la versione italiana di \"Chi vuol essere milionario?\".", "È un volto storico di Mediaset: conduttore di quiz e giudice di \"Tu sì que vales\"."], "intro": "Si accomodi nel confronto all'americana: la sedia è comoda, l'interrogatorio un po' meno.", "quip": "Un galantuomo: ti ruba il milione ma con un sorriso. Io lo assolvo!", "color": "assets/identikit/d1aaec316d9307a94562.png", "shadow": "assets/identikit/0712f30149f6792c6fd5.png", "sex": "m", "it": true}, {"name": "Maria De Filippi", "answers": ["Maria De Filippi", "De Filippi"], "clues": ["È nata a Pavia nel 1961 e si è laureata in Giurisprudenza.", "Ha esordito in televisione come autrice, lontano dai riflettori, prima di passare alla conduzione.", "Nel 1995 ha sposato un celebre giornalista e conduttore, scomparso nel 2023.", "Ha ideato e conduce un talent per giovani cantanti e ballerini nato nei primi anni Duemila.", "È la regina di Canale 5 con \"C'è posta per te\", \"Uomini e Donne\" e \"Amici\"."], "intro": "Sospettata, il fascicolo dice che non ha un alibi. Il fascicolo però è bagnato di caffè.", "quip": "Mi ha consegnato una busta: dentro c'era il mio verdetto. Colpevole di fan numero uno!", "color": "assets/identikit/ed66855edfedde27c903.png", "shadow": "assets/identikit/376035b0df717fe1988c.png", "sex": "f", "it": true}, {"name": "Carlo Conti", "answers": ["Carlo Conti", "Conti"], "clues": ["È nato a Firenze nel 1961 e ha mosso i primi passi in radio e tv locali toscane.", "Ha presentato \"I Migliori Anni\", il sabato sera di Rai 1 dedicato alle canzoni di una volta.", "Ha condotto il preserale \"L'Eredità\" prima di diventare un volto di punta di Rai 1.", "Ha ideato e condotto lo show dove i vip imitano cantanti famosi, \"Tale e Quale Show\".", "Ha guidato il Festival di Sanremo nel 2015, 2016 e 2017."], "intro": "Entra un nuovo sospettato nel confronto: tenete d'occhio le tasche, e i testimoni.", "quip": "Un toscano che imita tutti ma non copia nessuno. Lo arresto per eccesso di simpatia!", "color": "assets/identikit/e0007d4a46ef21308ca7.png", "shadow": "assets/identikit/6131b01017de081e57cc.png", "sex": "m", "it": true}, {"name": "Laura Pausini", "answers": ["Laura Pausini", "Pausini"], "clues": ["È nata a Faenza nel 1974 e da bambina cantava nei piano bar insieme al padre.", "Nel 1993 ha vinto la sezione giovani del Festival di Sanremo diventando famosa in tutto il mondo.", "Ha vinto un Grammy Latino e canta anche in spagnolo, inglese e portoghese.", "Nel 2021 ha ottenuto una candidatura all'Oscar per la canzone \"Io sì (Seen)\".", "Cantante romagnola di \"La solitudine\", \"Strani amori\" e \"Gente\"."], "intro": "Sospettata, si metta sotto la lampada. No, non quella: quella che scotta di più.", "quip": "Dalla Romagna a Hollywood: l'unica che mi ha fatto cantare in commissariato!", "color": "assets/identikit/d254b54cdd117cec0cab.png", "shadow": "assets/identikit/8c884d03c75b4a755711.png", "sex": "f", "it": true}, {"name": "Annalisa", "answers": ["Annalisa", "Annalisa Scarrone", "Scarrone"], "clues": ["È nata a Savona nel 1985 e cresciuta a Carcare, nell'entroterra ligure.", "Ha vinto nel 2011 la categoria canto di un celebre talent di Canale 5.", "Ha partecipato più volte al Festival di Sanremo a partire dal 2012.", "Negli ultimi anni ha dominato le classifiche pop con \"Bellissima\" e \"Mon amour\".", "Cantante ligure di \"Sinceramente\", arrivata sul podio a Sanremo 2024."], "intro": "Una sospettata fa il suo ingresso: nome in codice, silenzio in sala, io ho i pop-corn.", "quip": "Sinceramente? L'avevo capito subito: ha il pop addosso, non c'è alibi!", "color": "assets/identikit/fe03ec4a8c2d262fcb99.png", "shadow": "assets/identikit/6033c8e9a5d09369243d.png", "sex": "f", "it": true}, {"name": "Fiorello", "answers": ["Fiorello", "Rosario Fiorello"], "clues": ["È nato a Catania nel 1960 e ha cominciato come animatore nei villaggi turistici.", "Nei primi anni Novanta ha fatto cantare l'Italia con un programma karaoke su Italia 1.", "Ha condotto in radio e in tv, in diretta, uno show mattutino di grande successo su Rai 2.", "Ha ideato \"Il più grande spettacolo dopo il weekend\" e \"Viva Rai2!\".", "Showman siciliano di \"Viva Rai2!\", famoso per le imitazioni, le battute a raffica e il karaoke."], "intro": "Eccolo, il sospettato: l'ho beccato mentre fingeva di non essere qui. Stia fermo!", "quip": "L'ho interrogato per un'ora: ha fatto un varietà. Colpevole di essere uno show!", "color": "assets/identikit/1eca07b9eec2263a0ab0.png", "shadow": "assets/identikit/7f58cb4ac634d87f5b58.png", "sex": "m", "it": true}, {"name": "Bruno Barbieri", "answers": ["Bruno Barbieri", "Barbieri"], "clues": ["È nato a Medicina, in provincia di Bologna, nel 1962.", "Ha conquistato più stelle Michelin lavorando in ristoranti di alto livello.", "Ha scritto libri di cucina e gira l'Italia in tv per valutare gli alberghi in \"4 Hotel\".", "È giudice del talent culinario di Sky fin dalla prima edizione.", "Chef di \"MasterChef Italia\", con la testa rasata e il tono di chi ha già assaggiato tutto."], "intro": "Sospettato in linea: il mio fiuto dice colpevole, il mio stomaco dice pausa pranzo.", "quip": "Mi ha detto che il mio alibi era scotto. Giudice implacabile, ma coi fornelli giusti!", "color": "assets/identikit/ab0f6cf23da2c6518846.png", "shadow": "assets/identikit/c8753b0d08c193c66fd0.png", "sex": "m", "it": true}, {"name": "Renato Zero", "answers": ["Renato Zero", "Renato Fiacchini", "Fiacchini", "Zero"], "clues": ["È nato a Roma nel 1950 ed è cresciuto nel quartiere della Montagnola.", "Negli anni Settanta ha scandalizzato l'Italia con look eccentrici e travestimenti sul palco.", "Nel 1978 ha pubblicato \"Triangolo\" e \"Mi vendo\", due dei suoi grandi successi.", "I suoi fan sono chiamati \"sorcini\" e lo seguono da oltre cinquant'anni.", "Cantautore romano e teatrale di \"Il cielo\", amatissimo dal suo popolo di sorcini."], "intro": "Un sospettato misterioso si presenta al confronto: io prendo appunti, voi prendete fiato.", "quip": "Un mistero per tutti, tranne che per i sorcini. Lo lascio andare: lo spettacolo è finito!", "color": "assets/identikit/b84574b4c0c1b2008bb5.png", "shadow": "assets/identikit/be9936d827b6a284b086.png", "sex": "m", "it": true}, {"name": "Diletta Leotta", "answers": ["Diletta Leotta", "Leotta"], "clues": ["È nata a Catania nel 1991 e ha iniziato a lavorare in tv nella sua Sicilia.", "Ha lavorato a Sky Sport 24, occupandosi di calcio.", "Ha raccontato la Serie A come bordocampista e conduttrice di dirette sportive.", "È stata il volto di punta di DAZN, la piattaforma in streaming del calcio.", "Giornalista sportiva siciliana, ha co-condotto la prima serata del Festival di Sanremo 2020."], "intro": "La sospettata si presenti al banco: ho le manette pronte e il taccuino già scarabocchiato.", "quip": "Mi ha dato il triplice fischio: arrestato dal fuorigioco della simpatia!", "color": "assets/identikit/01b75b293031530d5b59.png", "shadow": "assets/identikit/30dcd700ad2dd065a5ae.png", "sex": "f", "it": true}, {"name": "Raoul Bova", "answers": ["Raoul Bova", "Bova"], "clues": ["È nato a Roma nel 1971 e da ragazzo ha praticato il nuoto a livello agonistico.", "Ha recitato in \"Come un delfino\", dove interpreta un nuotatore.", "Ha interpretato il Capitano Ultimo, carabiniere protagonista di una fiction di Rai 1.", "Ha recitato in un film hollywoodiano di fantascienza, \"Alien vs. Predator\".", "Attore romano di \"Ultimo\", \"Immaturi\" e \"Come un delfino\", bellezza simbolo del cinema italiano."], "intro": "Sospettato al centro della fila: le luci si abbassano, il mio sospetto si alza.", "quip": "Un tuffo nel fascino e nessun alibi: me l'hanno fatto arrestare con la scusa del nuoto!", "color": "assets/identikit/8b493d913d604070186c.png", "shadow": "assets/identikit/c516b54ebb45c1ac47f5.png", "sex": "m", "it": true}, {"name": "Luca Argentero", "answers": ["Luca Argentero", "Argentero"], "clues": ["È nato a Torino nel 1978 ed è un grande tifoso della Juventus.", "Nel 2003 è entrato nella casa del reality più famoso d'Italia, il Grande Fratello.", "Dopo il reality è passato al cinema, con titoli come \"Lezioni di cioccolato\".", "Ha interpretato un primario in una serie medica di Rai 1, \"Doc - Nelle tue mani\".", "Attore torinese di \"Mio fratello è figlio unico\" e \"Doc\", ex concorrente del Grande Fratello."], "intro": "Avanti un altro sospettato: ho il cappello storto, il caso è complicato, sono pronto.", "quip": "Dal reality al camice bianco: dottore, mi dica, ho ragione a sospettarlo?", "color": "assets/identikit/e4d8e1ff13bc950d19cd.png", "shadow": "assets/identikit/8b3424a5298f7c213601.png", "sex": "m", "it": true}, {"name": "Will Smith", "answers": ["Will Smith", "Smith"], "clues": ["È nato a Philadelphia nel 1968 e ha iniziato come rapper in coppia con un dj.", "Negli anni Novanta ha avuto una sit-com su un ragazzo di città mandato a vivere in una villa di Bel-Air.", "Ha interpretato un agente segreto che combatte gli alieni al fianco di Tommy Lee Jones.", "Ha vinto l'Oscar come miglior attore nel 2022 per \"King Richard\".", "Attore americano di \"Men in Black\", \"Io sono leggenda\" e \"Alì\"."], "intro": "Nuovo sospettato nel confronto: l'alibi è debole, il mio fiuto no. Indagate, indagate!", "quip": "Veniva dai quartieri bassi ed è finito a salvare il mondo: i colpevoli peggiori!", "color": "assets/identikit/01da4f7ce2309f6f0fe3.png", "shadow": "assets/identikit/7a82feaed8f043420022.png", "sex": "m", "it": false}, {"name": "Leonardo DiCaprio", "answers": ["Leonardo DiCaprio", "DiCaprio", "Di Caprio", "Leonardo Di Caprio"], "clues": ["È nato a Los Angeles nel 1974 e ha esordito da bambino in spot e serie tv.", "A 19 anni ha ricevuto la sua prima candidatura all'Oscar per \"Buon compleanno Mr. Grape\".", "Nel 1997 ha recitato in un film sul naufragio di una nave, diventando un'icona della sua generazione.", "Ha vinto l'Oscar come miglior attore nel 2016 per \"Revenant - Redivivo\", dopo anni di attesa.", "Attore di \"Titanic\", \"Inception\" e \"The Wolf of Wall Street\", attivista per l'ambiente."], "intro": "Il sospettato entra in scena: il fascicolo è spesso, il mio dubbio ancora di più.", "quip": "Ha aspettato l'Oscar più di un naufrago: lo arresto per eccesso di pazienza!", "color": "assets/identikit/266a0604972f39f25cd6.png", "shadow": "assets/identikit/ab879a7ce292edeaaacd.png", "sex": "m", "it": false}, {"name": "Anne Hathaway", "answers": ["Anne Hathaway", "Hathaway"], "clues": ["È nata a Brooklyn nel 1982 e ha esordito a teatro e in una serie tv per adolescenti.", "Nel 2001 ha interpretato una ragazza goffa che scopre di essere la principessa di Genovia.", "Ha recitato accanto a Meryl Streep in un film ambientato in una rivista di moda.", "Ha vinto l'Oscar come miglior attrice non protagonista per \"Les Misérables\" nel 2013.", "Attrice di \"Pretty Princess\", \"Il diavolo veste Prada\" e \"Interstellar\"."], "intro": "Sospettata nella fila: sguardo alla lavagna, mani in vista e niente scuse con me.", "quip": "Principessa e assistente tuttofare: una colpevole con più ruoli di un attore di teatro!", "color": "assets/identikit/d0b374d36b412877ffa3.png", "shadow": "assets/identikit/b3262bc2fbf4387d2de9.png", "sex": "f", "it": false}, {"name": "Angelina Jolie", "answers": ["Angelina Jolie", "Jolie"], "clues": ["È nata a Los Angeles nel 1975 ed è figlia di un attore premio Oscar.", "Nel 2000 ha vinto l'Oscar come attrice non protagonista per \"Ragazze interrotte\".", "È stata a lungo ambasciatrice di buona volontà dell'ONU per i rifugiati.", "Ha interpretato un'archeologa avventuriera tratta da un videogioco, \"Tomb Raider\".", "Attrice di \"Maleficent\", \"Mr. & Mrs. Smith\" e \"Salt\"."], "intro": "La sospettata entra nella stanza: sedetevi, io ho già la penna in mano e il sospetto in tasca.", "quip": "Dal Tomb Raider alle Nazioni Unite: ha un curriculum da evasa di lusso!", "color": "assets/identikit/d90033668c3080c5cf26.png", "shadow": "assets/identikit/e97385c9902b11a586a1.png", "sex": "f", "it": false}, {"name": "George Clooney", "answers": ["George Clooney", "Clooney"], "clues": ["È nato a Lexington, nel Kentucky, nel 1961, figlio di un conduttore televisivo.", "Negli anni Novanta ha interpretato un pediatra in \"E.R. - Medici in prima linea\".", "Ha una villa sul lago di Como, dove trascorre parte dell'anno.", "Ha vinto l'Oscar come attore non protagonista per \"Syriana\" e da produttore per \"Argo\".", "Attore di \"Ocean's Eleven\" e \"Up in the Air\", volto di una nota marca di caffè in capsule."], "intro": "Un altro sospettato si presenta: il caso è chiuso, lo dico io. Poi lo riapro.", "quip": "Undici amici, un colpo perfetto: nessun alibi, solo un caffè. Lo arresto con eleganza!", "color": "assets/identikit/77566a184c2df47a1399.png", "shadow": "assets/identikit/9906778e4393f90bac70.png", "sex": "m", "it": false}, {"name": "Elodie", "answers": ["Elodie", "Elodie Di Patrizi", "Di Patrizi"], "clues": ["È nata a Roma nel 1990 e ha tentato la strada della musica partecipando a un talent.", "Ha raggiunto la fama con un talent di Canale 5 a metà degli anni Dieci.", "Ha partecipato a Sanremo nel 2017, nel 2020 con \"Andromeda\" e nel 2023 con \"Due\".", "Ha recitato nel film \"Ti mangio il cuore\" nel 2022, esordendo come attrice.", "Cantante romana di \"Bagno a mezzanotte\", \"Tribale\" e \"Andromeda\"."], "intro": "Sospettata in arrivo: la stanza si fa silenziosa e il mio taccuino si fa curioso.", "quip": "È passata dal talent alla scena: il suo fascino mi ha preso a mezzanotte!", "color": "assets/identikit/84cf2b6ef475cb5329f6.png", "shadow": "assets/identikit/1df72739c96f0a3d88bd.png", "sex": "f", "it": true}, {"name": "Luciana Littizzetto", "answers": ["Luciana Littizzetto", "Littizzetto"], "clues": ["È nata a Torino nel 1964 e ha iniziato tra teatro e cabaret.", "Ha scritto libri comici di successo, come \"Sola come un gatto\" e \"La Jolanda furiosa\".", "Ha co-condotto il Festival di Sanremo accanto a Fabio Fazio.", "Il suo monologo comico, pungente e senza peli sulla lingua, è un appuntamento della domenica sera.", "Comica torinese, per anni spalla di Fabio Fazio in \"Che tempo che fa\"."], "intro": "Sospettata, si avvicini al vetro: qui le domande le faccio io, ma lei risponde.", "quip": "Mi ha fatto ridere tanto che ho confessato io. Detenuta per eccesso di simpatia!", "color": "assets/identikit/ecdd20ac2828ee2161c4.png", "shadow": "assets/identikit/29fca6002e393f505327.png", "sex": "f", "it": true}, {"name": "Checco Zalone", "answers": ["Checco Zalone", "Zalone", "Luca Medici"], "clues": ["È nato a Capurso, in provincia di Bari, nel 1977 e si è laureato in Giurisprudenza.", "Si è fatto conoscere a \"Zelig\" con canzoni parodistiche e dialetto pugliese.", "Il suo primo film, \"Cado dalle nubi\", è uscito nel 2009.", "Ha realizzato film campioni d'incasso come \"Sole a catinelle\" e \"Quo vado?\".", "Comico pugliese di \"Che bella giornata\" e \"Tolo Tolo\"."], "intro": "Entra il sospettato: alibi cercasi, testimoni pure. Io intanto metto su il caffè.", "quip": "Mi ha cantato l'alibi in dialetto: non ho capito niente ma ho riso tantissimo!", "color": "assets/identikit/ee80db1043b8161318da.png", "shadow": "assets/identikit/03031bfcf095d7e060c3.png", "sex": "m", "it": true}];
+// identikit-data:end
+var IDENTIKIT_ROUNDS = 6;
+var IDENTIKIT_CLUES = 5;
+var IDENTIKIT_CLUE_MS = 15e3;
+var IDENTIKIT_DURATION = IDENTIKIT_CLUES * IDENTIKIT_CLUE_MS;
+var IDENTIKIT_INTRO = 3e3;
+var IDENTIKIT_REVEAL = 12e3;
+// L'ultimo sospettato resta sullo schermo 12 s in piu': album di figurine e badge
+var IDENTIKIT_ALBUM = 12e3;
+var IDENTIKIT_FIRST_BONUS = 50;
+var IDENTIKIT_LIVES = 3;
+var IDENTIKIT_QUASI = 2;
 var albumMatch = /* @__PURE__ */ __name((answer, accepted) => {
   const guess = String(answer).replace(/^\s*mi\s+chiamo\s*/i, "");
   const [full, ...surnames] = accepted;
@@ -1650,9 +1654,69 @@ var albumMatch = /* @__PURE__ */ __name((answer, accepted) => {
   const words = guess.trim().split(/\s+/);
   return !/\s/.test(full.trim()) && words.length > 1 && puzzleMatch(words.slice(1).join(" "), [full]);
 }, "albumMatch");
-var drawAlbum = /* @__PURE__ */ __name(() => ALBUM_VIPS.length >= ALBUM_ROUNDS ? pick(ALBUM_VIPS.map((_, i) => i), ALBUM_ROUNDS) : void 0, "drawAlbum");
-var albumElapsed = /* @__PURE__ */ __name((remaining) => ALBUM_DURATION - remaining, "albumElapsed");
-var albumCluesShown = /* @__PURE__ */ __name((r, remaining, revealed) => revealed ? 3 : Date.now() < r.starts_at && r.phase === "question" ? 0 : ALBUM_CLUE_AT.filter((at) => albumElapsed(remaining) >= at).length, "albumCluesShown");
+// "Quasi!": a un paio di lettere da una risposta giusta, ma non abbastanza per albumMatch
+var identikitNear = (answer, accepted) => {
+  const key = puzzleKey(String(answer).replace(/^\s*mi\s+chiamo\s*/i, ""));
+  return key.length >= 4 && !albumMatch(answer, accepted) && accepted.some((name) => {
+    const target = puzzleKey(name);
+    return target.length >= 4 && Math.abs(key.length - target.length) <= 2 && puzzleDistance(key, target) <= (target.length >= 7 ? 3 : 2);
+  });
+};
+// Valgono gli indizi visibili alla risposta giusta: 1 = 250, 2 = 200 ... 5 = 50
+var identikitPoints = (clues) => (6 - Math.min(IDENTIKIT_CLUES, Math.max(1, clues))) * 50;
+var identikitClues = (r, remaining, revealed) => revealed ? IDENTIKIT_CLUES : Date.now() < r.starts_at && r.phase === "question" ? 0 : Math.min(IDENTIKIT_CLUES, Math.max(1, Math.floor((IDENTIKIT_DURATION - remaining) / IDENTIKIT_CLUE_MS) + 1));
+// Una risposta: giusta (punti + primo), "Quasi!" (max 2, nessuna vita persa) o sbagliata (-1 vita, a 0 sei fuori)
+var identikitAnswer = (guess, vip, clues, firstTaken, prev = { attempts: 0, quasi: 0 }) => {
+  const a = { ...prev, quasi: prev.quasi || 0 };
+  if (albumMatch(guess, vip.answers)) {
+    return { ...a, result: "correct", done: true, clues, first: !firstTaken, points: identikitPoints(clues) + (firstTaken ? 0 : IDENTIKIT_FIRST_BONUS) };
+  }
+  if (a.quasi < IDENTIKIT_QUASI && identikitNear(guess, vip.answers)) return { ...a, result: "quasi", quasi: a.quasi + 1 };
+  return { ...a, result: "wrong", attempts: a.attempts + 1, done: a.attempts + 1 >= IDENTIKIT_LIVES };
+};
+// 6 sospettati: 1 straniera, 1 straniero, 2 italiane, 2 italiani, in ordine casuale
+var drawIdentikit = () => {
+  const ids = (sex, it) => IDENTIKIT_VIPS.map((v, i) => v.sex === sex && v.it === it ? i : -1).filter((i) => i >= 0);
+  const picked = [...pick(ids("f", false), 1), ...pick(ids("m", false), 1), ...pick(ids("f", true), 2), ...pick(ids("m", true), 2)];
+  return picked.length === IDENTIKIT_ROUNDS ? shuffle3(picked) : void 0;
+};
+// Badge di fine manche (solo titolo): dal registro dei VIP presi, round per round
+var identikitBadges = (r) => {
+  const log = r.identikit_log || [];
+  const who = (test) => Object.keys(r.players).filter(test).map((id) => ({ user_id: id, nickname: r.players[id].nickname }));
+  return {
+    hawk: who((id) => log.some((x) => x?.[id]?.clues === 1)),
+    hound: who((id) => log.filter((x) => x?.[id]).length >= 3),
+    breath: who((id) => log.some((x) => x?.[id]?.lives === 1))
+  };
+};
+var identikitSnapshot = (r, vip, revealed, remaining, me) => {
+  const mine = r.answers[me];
+  const found = Object.keys(r.answers).filter((id) => r.answers[id].result === "correct").sort((a, b) => r.answers[a].at - r.answers[b].at);
+  const last = revealed && r.round === IDENTIKIT_ROUNDS;
+  return {
+    total: IDENTIKIT_ROUNDS,
+    shadow: vip.shadow,
+    intro: vip.intro,
+    clues: vip.clues.slice(0, identikitClues(r, remaining, revealed)),
+    clue_total: IDENTIKIT_CLUES,
+    clue_ms: IDENTIKIT_CLUE_MS,
+    first_bonus: IDENTIKIT_FIRST_BONUS,
+    lives: IDENTIKIT_LIVES,
+    quasi_max: IDENTIKIT_QUASI,
+    found: found.length,
+    // Chi l'ha preso vede il volto sul suo telefono prima degli altri
+    ...revealed || mine?.result === "correct" ? { name: vip.name, color: vip.color } : {},
+    ...revealed ? {
+      revealed: true,
+      quip: vip.quip,
+      reveal_ms: IDENTIKIT_REVEAL,
+      album_ms: last ? IDENTIKIT_ALBUM : 0,
+      finders: found.map((id) => ({ nickname: r.players[id]?.nickname ?? "?", points: r.answers[id].points, clues: r.answers[id].clues, fastest: !!r.answers[id].first }))
+    } : {},
+    ...last ? { album: r.identikitOrder.map((i) => ({ name: IDENTIKIT_VIPS[i].name, color: IDENTIKIT_VIPS[i].color })), badges: identikitBadges(r) } : {}
+  };
+};
 
 // worker/shades.js (manche 7 "50 Sfumature"). I dati li scrive server/build-sfumature.py da 50sfumature/elementi.json
 // shades-data:start
@@ -2007,7 +2071,7 @@ var cultureStages = [
   { id: "puzzle", name: "Il Museo", count: PUZZLE_ROUNDS, duration: 6e4 },
   { id: "meadow", name: "Prato fiorito", count: MEADOW_ROUNDS, duration: 3e4 },
   { id: "vault", name: "Per un pelo", count: VAULT_ROUNDS, duration: VAULT_DURATION },
-  { id: "album", name: "Album", count: ALBUM_ROUNDS, duration: ALBUM_DURATION },
+  { id: "identikit", name: "Identikit", count: IDENTIKIT_ROUNDS, duration: IDENTIKIT_DURATION },
   { id: "shades", name: "50 Sfumature", count: SHADES_ROUNDS, duration: SHADES_DURATION },
   { id: "flashback", name: "Flashback", count: FLASHBACK_ROUNDS, duration: FLASHBACK_DURATION },
   { id: "punti", name: "Punti di vista", count: PUNTI_ROUNDS, duration: PUNTI_DURATION },
@@ -2024,7 +2088,7 @@ var isChronology = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "chrono
 var isMeadow = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "meadow", "isMeadow");
 var isPuzzle = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "puzzle", "isPuzzle");
 var puzzleItem = /* @__PURE__ */ __name((r) => PUZZLE_IMAGES[r.puzzleOrder[r.round - 1]], "puzzleItem");
-var isAlbum = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "album", "isAlbum");
+var isIdentikit = (r) => cultureStage(r)?.id === "identikit";
 var isShades = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "shades", "isShades");
 var isFlashback = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "flashback", "isFlashback");
 var isPunti = (r) => cultureStage(r)?.id === "punti";
@@ -2269,7 +2333,7 @@ var Goku = class {
     return s && r && (s.role === "admin" || s.id === r.host_id || r.players[s.id]);
   }
   publicRoom(r) {
-    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, albumOrder, shadesOrder, flashbackOrder, puntiOrder, musicOrder, cartolinaOrder, vaultResult, polling, settled, culture_order, bonus, bonus_used, bonus_done, ...publicData } = r;
+    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, identikitOrder, identikit_log, shadesOrder, flashbackOrder, puntiOrder, musicOrder, cartolinaOrder, vaultResult, polling, settled, culture_order, bonus, bonus_used, bonus_done, ...publicData } = r;
     publicData.quiz ||= "pokemon";
     publicData.manche ||= publicData.quiz === "culture" ? 1 : "cards";
     if (publicData.quiz === "culture") {
@@ -2318,7 +2382,7 @@ var Goku = class {
     delete r.chronology_view;
     if (isChronology(r)) r.chronology_points = CHRONOLOGY_POINTS;
     if (isVault(r)) delete r.vaultResult;
-    r.starts_at = now + (isVault(r) ? vaultIntro(r.round) : isChronology(r) ? CHRONOLOGY_INTRO : isMeadow(r) ? MEADOW_INTRO : isPuzzle(r) ? PUZZLE_INTRO : isAlbum(r) ? ALBUM_INTRO : isShades(r) ? SHADES_INTRO : isFlashback(r) ? r.round === 1 ? FLASHBACK_INTRO_FIRST : FLASHBACK_INTRO : isPunti(r) ? PUNTI_INTRO : isMusic(r) ? MUSIC_INTRO : isCartolina(r) ? CARTOLINA_INTRO : r.manche === "price" ? 0 : 2e3);
+    r.starts_at = now + (isVault(r) ? vaultIntro(r.round) : isChronology(r) ? CHRONOLOGY_INTRO : isMeadow(r) ? MEADOW_INTRO : isPuzzle(r) ? PUZZLE_INTRO : isIdentikit(r) ? IDENTIKIT_INTRO : isShades(r) ? SHADES_INTRO : isFlashback(r) ? r.round === 1 ? FLASHBACK_INTRO_FIRST : FLASHBACK_INTRO : isPunti(r) ? PUNTI_INTRO : isMusic(r) ? MUSIC_INTRO : isCartolina(r) ? CARTOLINA_INTRO : r.manche === "price" ? 0 : 2e3);
     r.remaining_ms = roundDuration(r);
     r.deadline = r.starts_at + r.remaining_ms;
     r.answers = {};
@@ -2422,18 +2486,18 @@ var Goku = class {
     if (r.bonus) return this.settleBonus(r, now);
     let changed = false;
     const complete = /* @__PURE__ */ __name(() => {
-      const ids = isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
+      const ids = isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
       return ids.length > 0 && ids.every((id) => r.answers[id]?.done);
     }, "complete");
     const allAnswered = r.phase === "question" && now >= r.starts_at && now < r.deadline && complete();
     if (r.phase === "question" && (r.deadline <= now || allAnswered)) {
       if (quizOf(r) === "culture") {
-        if (isChronology(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r)) {
+        if (isChronology(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r)) {
           if (isChronology(r)) r.chronology_view = "solution";
           r.remaining_ms = 0;
           r.deadline = null;
         } else {
-          r.remaining_ms = isVault(r) ? VAULT_REVEAL - (allAnswered ? VAULT_SOLUTION_AT : 0) : isMeadow(r) ? MEADOW_REVEAL : isPuzzle(r) ? PUZZLE_REVEAL : 1e4;
+          r.remaining_ms = isVault(r) ? VAULT_REVEAL - (allAnswered ? VAULT_SOLUTION_AT : 0) : isMeadow(r) ? MEADOW_REVEAL : isPuzzle(r) ? PUZZLE_REVEAL : isIdentikit(r) ? IDENTIKIT_REVEAL + (r.round === IDENTIKIT_ROUNDS ? IDENTIKIT_ALBUM : 0) : 1e4;
           r.deadline = now + r.remaining_ms;
         }
       } else r.deadline = Math.min(r.deadline, now);
@@ -2454,8 +2518,8 @@ var Goku = class {
       r.revision++;
       changed = true;
     }
-    if (isAlbum(r) && r.phase === "question") {
-      const count = albumCluesShown(r, Math.max(0, Math.min(ALBUM_DURATION, r.deadline - Date.now())), false);
+    if (isIdentikit(r) && r.phase === "question") {
+      const count = identikitClues(r, Math.max(0, Math.min(IDENTIKIT_DURATION, r.deadline - Date.now())), false);
       if (count !== (r.cluesShown || 0)) {
         r.cluesShown = count;
         changed = true;
@@ -2514,7 +2578,7 @@ var Goku = class {
     if (isChronology(r)) return r.chronologyOrder[r.round - 1];
     if (isMeadow(r)) return r.meadowOrder[r.round - 1];
     if (isPuzzle(r)) return puzzleItem(r);
-    if (isAlbum(r)) return ALBUM_VIPS[r.albumOrder[r.round - 1]];
+    if (isIdentikit(r)) return IDENTIKIT_VIPS[r.identikitOrder[r.round - 1]];
     if (isShades(r)) return SHADES_ITEMS[r.shadesOrder[r.round - 1]];
     if (isFlashback(r)) return FLASHBACK_NEWS[r.flashbackOrder[r.round - 1]];
     if (isPunti(r)) return r.puntiOrder[r.round - 1];
@@ -2570,7 +2634,7 @@ var Goku = class {
     const chronology = isChronology(r) && question;
     const meadow = isMeadow(r) && question;
     const puzzle = isPuzzle(r) && question;
-    const album = isAlbum(r) && question;
+    const identikit = isIdentikit(r) && question;
     const shades = isShades(r) && question;
     const flashback = isFlashback(r) && question;
     const punti = isPunti(r) && question;
@@ -2587,7 +2651,7 @@ var Goku = class {
       server_now: Date.now(),
       remaining_ms: remaining,
       ...r.bonus ? { bonus: this.bonusView(s, r) } : {},
-      ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle || album || shades || flashback || punti || music || cartolina ? { duration_ms: roundDuration(r) } : {},
+      ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle || identikit || shades || flashback || punti || music || cartolina ? { duration_ms: roundDuration(r) } : {},
       ...punti ? { punti: puntiSnapshot(r, punti, cultureRevealed) } : {},
       ...music ? { music: musicSnapshot(r, music, cultureRevealed, this.control(s, r)) } : {},
       ...cartolina ? { cartolina: cartolinaSnapshot(r, cartolina, cultureRevealed) } : {},
@@ -2635,20 +2699,7 @@ var Goku = class {
           ...cultureRevealed ? { answer: puzzle.name, artist: puzzle.artist[0], year: puzzle.year, museum: puzzle.museum, fact: puzzle.fact, reveal_ms: PUZZLE_REVEAL } : {}
         }
       } : {},
-      ...album ? {
-        album: {
-          total: ALBUM_ROUNDS,
-          child: album.child,
-          clues: album.clues.slice(0, albumCluesShown(r, remaining, cultureRevealed)),
-          clue_at: ALBUM_CLUE_AT,
-          points_per_second: ALBUM_POINTS_PER_SECOND,
-          bonus: ALBUM_BONUS,
-          attempts: ALBUM_ATTEMPTS,
-          found: Object.values(r.answers).filter((a) => a.result === "correct").length,
-          bonus_players: Object.keys(r.answers).filter((id) => r.answers[id].bonus).map((id) => r.players[id]?.nickname).filter(Boolean),
-          ...cultureRevealed ? { answer: album.name, adult: album.adult, credit: album.credit } : {}
-        }
-      } : {},
+      ...identikit ? { identikit: identikitSnapshot(r, identikit, cultureRevealed, remaining, s.id) } : {},
       ...shades ? {
         shades: {
           total: SHADES_ROUNDS,
@@ -2705,7 +2756,7 @@ var Goku = class {
         } : population || chronology || meadow ? { choice: r.answers[s.id]?.choice || null } : {},
         ...meadow && cultureRevealed ? { fastest: !!r.answers[s.id]?.fastest } : {},
         ...puzzle ? { first: !!r.answers[s.id]?.first } : {},
-        ...album ? { bonus: !!r.answers[s.id]?.bonus } : {},
+        ...identikit ? { lives: IDENTIKIT_LIVES - (r.answers[s.id]?.attempts || 0), quasi: r.answers[s.id]?.quasi || 0, first: !!r.answers[s.id]?.first } : {},
         ...shades ? { choice: r.answers[s.id]?.choice || null, accuracy: cultureRevealed ? r.answers[s.id]?.accuracy ?? null : null } : {},
         ...flashback || punti || cartolina ? { choice: r.answers[s.id]?.choice || null } : {},
         ...music ? { guesses: r.answers[s.id]?.guesses || {}, step: r.answers[s.id]?.step || 0 } : {}
@@ -2732,7 +2783,7 @@ var Goku = class {
     }
   }
   async schedule() {
-    const deadlines = this.all("room").filter((r) => r.phase === "question" || quizOf(r) === "culture" && r.phase === "reveal" && r.deadline !== null).map((r) => r.phase === "question" && r.manche === "clues" ? [r.starts_at, r.deadline - 2e4, r.deadline - 1e4, r.deadline].find((time) => time > Date.now()) || r.deadline : r.phase === "question" && isAlbum(r) ? [...ALBUM_CLUE_AT.map((at) => r.deadline - ALBUM_DURATION + at), r.deadline].find((time) => time > Date.now()) || r.deadline : r.deadline);
+    const deadlines = this.all("room").filter((r) => r.phase === "question" || quizOf(r) === "culture" && r.phase === "reveal" && r.deadline !== null).map((r) => r.phase === "question" && r.manche === "clues" ? [r.starts_at, r.deadline - 2e4, r.deadline - 1e4, r.deadline].find((time) => time > Date.now()) || r.deadline : r.phase === "question" && isIdentikit(r) ? [0, 1, 2, 3, 4].map((k) => r.deadline - IDENTIKIT_DURATION + k * IDENTIKIT_CLUE_MS).concat(r.deadline).find((time) => time > Date.now()) || r.deadline : r.deadline);
     for (const r of this.all("room")) if (r.bonus) deadlines.push(bonusNext(r.bonus, Date.now()) ?? Date.now() + 1e3);
     const next = deadlines.length ? Math.min(...deadlines) : null;
     if (await this.ctx.storage.getAlarm() !== next) {
@@ -2943,7 +2994,7 @@ var Goku = class {
         players: {},
         answers: {},
         name_filter: p.name_filter !== false,
-        ...selectedQuiz === "culture" ? { culture_order: 2, population_year: populationYear, population_pairs: drawPopulationPairs(), chronologyOrder: drawChronology(), vaultOrder: drawVault(), meadowOrder: drawMeadow(), puzzleOrder: drawPuzzle(), albumOrder: drawAlbum(), shadesOrder: drawShades(), flashbackOrder: drawFlashback(), puntiOrder: drawPunti(), musicOrder: drawMusic(), cartolinaOrder: drawCartolina() } : {},
+        ...selectedQuiz === "culture" ? { culture_order: 2, population_year: populationYear, population_pairs: drawPopulationPairs(), chronologyOrder: drawChronology(), vaultOrder: drawVault(), meadowOrder: drawMeadow(), puzzleOrder: drawPuzzle(), identikitOrder: drawIdentikit(), shadesOrder: drawShades(), flashbackOrder: drawFlashback(), puntiOrder: drawPunti(), musicOrder: drawMusic(), cartolinaOrder: drawCartolina() } : {},
         ...selectedQuiz === "pokemon" ? { order, priceOrder: selectPriceCards(quiz_default.priceCards) } : {}
       };
       this.put("room", r2.id, r2);
@@ -2995,7 +3046,7 @@ var Goku = class {
     if (action === "bonus") return this.bonusAction(s, r, p, now);
     if (action === "answer") {
       if (!r.players[s.id]) fail("Solo giocatori");
-      if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
+      if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
       const answer = r.answers[s.id] || {
         attempts: 0,
         done: false,
@@ -3147,23 +3198,17 @@ var Goku = class {
         this.changed.add(r.id);
         return result2;
       }
-      if (isAlbum(r)) {
+      if (isIdentikit(r)) {
         if (typeof p.answer !== "string" || p.answer.trim().length < 1 || p.answer.length > 80) fail("Scrivi un nome (massimo 80 caratteri)");
         if (answer.last && now - answer.last < 250) fail("Attendi prima di riprovare", 429);
-        answer.last = now;
-        const left = Math.max(0, r.deadline - now);
-        if (albumMatch(p.answer, this.question(r).answers)) {
-          const bonus = albumElapsed(left) < ALBUM_CLUE_AT[0];
-          answer.done = true;
-          answer.result = "correct";
-          answer.points = Math.ceil(left / 1e3) * ALBUM_POINTS_PER_SECOND + (bonus ? ALBUM_BONUS : 0);
-          if (bonus) answer.bonus = true;
-        } else {
-          answer.attempts++;
-          answer.done = answer.attempts >= ALBUM_ATTEMPTS;
-          answer.result = "wrong";
+        const clues = identikitClues(r, Math.max(0, r.deadline - now), false);
+        Object.assign(answer, identikitAnswer(p.answer, this.question(r), clues, Object.values(r.answers).some((a2) => a2.first), answer), { last: now });
+        if (answer.result === "correct") {
+          answer.at = now;
+          r.identikit_log ??= [];
+          r.identikit_log[r.round - 1] = { ...r.identikit_log[r.round - 1], [s.id]: { clues, lives: IDENTIKIT_LIVES - answer.attempts } };
         }
-        const result2 = { result: answer.result, points: answer.points, attempts: answer.attempts, done: answer.done, ...answer.bonus ? { bonus: true } : {} };
+        const result2 = { result: answer.result, points: answer.points, attempts: answer.attempts, quasi: answer.quasi, done: answer.done, ...answer.first ? { first: true } : {} };
         const keys2 = Object.keys(answer.requests);
         if (keys2.length >= 20) delete answer.requests[keys2[0]];
         answer.requests[p.request_id] = result2;
@@ -3393,7 +3438,7 @@ var Goku = class {
   async handleDisconnect(room) {
     await this.ctx.blockConcurrencyWhile(async () => {
       const r = this.get("room", room);
-      const changed = r && (isTimeline(r) || isPuzzle(r) || isAlbum(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r)) && this.settle(r);
+      const changed = r && (isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r)) && this.settle(r);
       await this.broadcast(room);
       if (changed) await this.schedule();
     });
@@ -3407,6 +3452,12 @@ export {
   BONUS_FALLBACK,
   addPoints,
   albumMatch,
+  identikitAnswer,
+  identikitNear,
+  identikitPoints,
+  identikitBadges,
+  drawIdentikit,
+  IDENTIKIT_VIPS,
   inappropriateName,
   shadesScore,
   flashbackScore,

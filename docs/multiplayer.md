@@ -4,11 +4,11 @@
 
 - **Dashboard** (Admin, Host, Gioca live, Invito): grafica in [dashboard.css](../dashboard.css) con i colori di Cultura generale, attiva solo fuori dalle stanze (`body.live-shell` senza `.host`/`.player`). [dashboard.js](../dashboard.js): menu attivo e mascotte (tieni premuto il logo: terremoto, cade Biscotto o Cervello, cammina muovendo gambe e braccia, se la tocchi saluta). Le mascotte sono pixel art disegnata in codice in [mascot.js](../mascot.js) (`createSprite`, pose fall/land/wake/walk/idle/wave). I link licenza puntano a `invite/#token=…`: la pagina `invite/index.html` è una copia di `admin/index.html` (le 4 pagine sono identiche, modificale tutte).
 
-- **Quiz**: *Pokémon* (6 carte + 6 PokéIndizi + 12 PokéPrice) e *Cultura generale* (11 manche: Popolazione, Cronologia, Puzzle, Prato fiorito, Per un pelo, Album dei ricordi, 50 Sfumature, Flashback, Punti di vista, Cartolina dal passato, Moooseca!). Le regole di gioco sono nel server (`server/worker-index.js`): si pubblicano con l'opzione `server`.
+- **Quiz**: *Pokémon* (6 carte + 6 PokéIndizi + 12 PokéPrice) e *Cultura generale* (11 manche: Popolazione, Cronologia, Puzzle, Prato fiorito, Per un pelo, Identikit, 50 Sfumature, Flashback, Punti di vista, Cartolina dal passato, Moooseca!). Le regole di gioco sono nel server (`server/worker-index.js`): si pubblicano con l'opzione `server`.
 
 - **Gran finale** (solo Cultura generale): [finale.js](../finale.js) + [finale.css](../finale.css), agganciati in `app.js` al posto del vecchio podio (`window.goFinale`). Biscotto presenta la classifica dall'ultimo al primo (6°+ veloci, 5° e 4° "per un pelo", podio con rullo di tamburi), con un titolo personale per tutti calcolato da `manche_scores`. Timeline unica da `room.finished_at` + orologio del server (`server_now`): schermo e telefoni rivelano insieme, un ricaricamento riprende dal punto giusto, "Salta" dell'host manda `skip_show`. Telefono: busta sigillata che si apre all'annuncio, classifica con "???", poi "Dettaglio punti" e sondaggio (rpc `feedback`). Admin: pannello "Feedback" in dashboard (rpc `feedback_list`). Battute in `L` dentro finale.js.
 
-- **Immagini**: `assets/` (flags, interface, pokeindizi, pokemon-cardmarket-100-500, pokeprice), `nome-cartella/` (Puzzle), `Album dei ricordi/` (Album), `50sfumature/` (50 Sfumature); quelle del quiz originale sono nella cartella principale.
+- **Immagini**: `assets/` (flags, interface, pokeindizi, pokemon-cardmarket-100-500, pokeprice), `nome-cartella/` (Puzzle), `identikit/vip/` (Identikit, copiati in `assets/identikit/`), `50sfumature/` (50 Sfumature); quelle del quiz originale sono nella cartella principale.
 
 ## Verifica
 
