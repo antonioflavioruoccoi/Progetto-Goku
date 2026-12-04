@@ -262,7 +262,15 @@ function build() {
   root.replaceChildren();
   root.dataset.view = st.host ? "host" : "phone";
   const top = h("header", "fn-top");
-  const marquee = h("h2", "fn-marquee", "Gran Finale");
+  // insegna da casinò: ogni lettera cade come il rullo di una slot machine
+  const marquee = h("h2", "fn-marquee");
+  marquee.setAttribute("aria-label", "Gran Finale");
+  [..."Gran Finale"].forEach((ch, i) => {
+    const reel = h("span", "", ch === " " ? "\u00a0" : ch);
+    reel.style.setProperty("--i", i);
+    reel.setAttribute("aria-hidden", "true");
+    marquee.append(reel);
+  });
   top.append(marquee);
   if (st.host && st.canControl) {
     st.dom.skip = h("button", "fn-skip", "Salta ⏭");

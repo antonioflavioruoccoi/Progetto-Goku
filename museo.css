@@ -69,30 +69,50 @@ body.culture-quiz.puzzle-quiz {
   margin-top: var(--top);
   padding: var(--fw);
   border-radius: calc(var(--fw) * .2);
-  background: repeating-linear-gradient(60deg, #fff2 0 2px, #0000 2px 6px), var(--gold);
-  box-shadow: inset 0 0 0 1px #2a1a04, inset 0 0 0 2px #fff3bf, inset 0 0 calc(var(--fw) * .7) #5e400faa, 0 calc(var(--fw) * .9) calc(var(--fw) * 2.2) #000c;
+  background:
+    radial-gradient(ellipse 55% 38% at 50% 0, #fff8 , #0000 70%) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(60deg, #fff2 0 2px, #0000 2px 6px), var(--gold);
+  /* modanatura: bordo scuro, filo lucido, luce dall'alto e ombra in basso, poi l'ombra sul muro */
+  box-shadow: inset 0 0 0 1px #2a1a04, inset 0 0 0 2px #fff3bf, inset 0 calc(var(--fw) * .12) 0 #fffbe0aa, inset 0 calc(var(--fw) * -.16) 0 #5e400fcc,
+    inset 0 0 calc(var(--fw) * .7) #5e400faa, 0 0 0 calc(var(--fw) * .08) #1a0f02, 0 calc(var(--fw) * .9) calc(var(--fw) * 2.2) #000c;
   filter: brightness(.6) saturate(.75);
   transition: filter .7s ease-out;
 }
 #puzzle-stage[data-lit] #puzzle-frame { filter: none; animation: museo-flicker .9s steps(1); }
 @keyframes museo-flicker { 0% { filter: brightness(.6) saturate(.75); } 14% { filter: none; } 22% { filter: brightness(.6); } 32% { filter: none; } }
-/* Perline intagliate lungo la cornice */
+/* Gola interna incassata (scura in alto, lucida in basso) con un filo di perline */
 #puzzle-frame::before {
-  content: ""; position: absolute; inset: calc(var(--fw) * .3); pointer-events: none;
-  border: calc(var(--fw) * .16) dotted #fff1b0b3; border-radius: 2px;
+  content: ""; position: absolute; inset: calc(var(--fw) * .5); pointer-events: none; border-radius: 2px;
+  border: calc(var(--fw) * .2) solid; border-color: #5e400f #f8e39a #fff3bf #7a5414;
+  outline: calc(var(--fw) * .09) dotted #fff1b0cc; outline-offset: calc(var(--fw) * .14);
+  box-shadow: 0 0 0 1px #2a1a0466, inset 0 0 0 1px #2a1a04;
 }
-/* Lampada da quadro in ottone */
+/* Lampada da quadro in ottone: paralume con orlo, due bracci fissati alla cornice */
 #puzzle-frame::after {
-  content: ""; position: absolute; left: 32%; right: 32%; top: calc(var(--top) * -.9); height: calc(var(--fw) * .55);
-  border-radius: 99px; background: var(--brass); box-shadow: 0 2px 4px #0009;
+  content: ""; position: absolute; z-index: 3; left: 28%; right: 28%; top: calc(var(--top) * -1); height: calc(var(--top) + var(--fw) * .45);
+  border-radius: calc(var(--fw) * .36) calc(var(--fw) * .36) 0 0; pointer-events: none;
+  background:
+    linear-gradient(#fff7d6, #e9c763 30%, #a77a22 70%, #4a300a) top / 100% calc(var(--fw) * .62) no-repeat,
+    linear-gradient(#3b2508, #3b2508) 0 calc(var(--fw) * .62) / 100% calc(var(--fw) * .1) no-repeat,
+    linear-gradient(90deg, #5e400f, #f7e08c 50%, #5e400f) 18% 100% / calc(var(--fw) * .14) 100% no-repeat,
+    linear-gradient(90deg, #5e400f, #f7e08c 50%, #5e400f) 82% 100% / calc(var(--fw) * .14) 100% no-repeat;
+  filter: drop-shadow(0 2px 2px #0009);
+  transition: filter .7s ease-out;
 }
-#puzzle-stage[data-lit] #puzzle-frame::after { box-shadow: 0 2px 4px #0009, 0 calc(var(--fw) * .5) calc(var(--fw) * 1.6) #ffe7a0cc; }
+#puzzle-stage[data-lit] #puzzle-frame::after {
+  background:
+    linear-gradient(#fff7d6, #e9c763 30%, #a77a22 70%, #4a300a) top / 100% calc(var(--fw) * .62) no-repeat,
+    linear-gradient(#fffbe6, #fffbe6) 0 calc(var(--fw) * .62) / 100% calc(var(--fw) * .1) no-repeat,
+    linear-gradient(90deg, #5e400f, #f7e08c 50%, #5e400f) 18% 100% / calc(var(--fw) * .14) 100% no-repeat,
+    linear-gradient(90deg, #5e400f, #f7e08c 50%, #5e400f) 82% 100% / calc(var(--fw) * .14) 100% no-repeat;
+  filter: drop-shadow(0 2px 2px #0009) drop-shadow(0 calc(var(--fw) * .3) calc(var(--fw) * .7) #ffe7a0);
+}
 /* Fregi barocchi agli angoli */
 #puzzle-frame > i {
-  position: absolute; z-index: 2; width: calc(var(--fw) * 2.6); aspect-ratio: 1; pointer-events: none;
+  position: absolute; z-index: 2; width: calc(var(--fw) * 2.8); aspect-ratio: 1; pointer-events: none;
   background: radial-gradient(circle at 30% 30%, #fff6c8, #e2b84a 45%, #7a5414);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M1 1h22c-4 2-6 6-4 10-4-2-9-1-11 3-1 3 0 6 3 7-5 1-8-1-9-5L1 1zm25 0c6 0 11 2 13 6-3-1-6 0-7 2-1-4-3-6-6-8zM1 26c0 6 2 11 6 13-1-3 0-6 2-7-4-1-6-3-8-6z'/%3E%3Ccircle cx='12' cy='12' r='3.4'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M1 1h22c-4 2-6 6-4 10-4-2-9-1-11 3-1 3 0 6 3 7-5 1-8-1-9-5L1 1zm25 0c6 0 11 2 13 6-3-1-6 0-7 2-1-4-3-6-6-8zM1 26c0 6 2 11 6 13-1-3 0-6 2-7-4-1-6-3-8-6z'/%3E%3Ccircle cx='12' cy='12' r='3.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M17 7c8-5 19-5 25 1 3 4 0 9-4 8-3-1-3-5 0-5'/%3E%3Cpath d='M7 17c-5 8-5 19 1 25 4 3 9 0 8-4-1-3-5-3-5 0'/%3E%3C/g%3E%3Cpath d='M12 12c9 1 15 7 16 16-9-1-15-7-16-16z'/%3E%3Ccircle cx='10' cy='10' r='8.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M17 7c8-5 19-5 25 1 3 4 0 9-4 8-3-1-3-5 0-5'/%3E%3Cpath d='M7 17c-5 8-5 19 1 25 4 3 9 0 8-4-1-3-5-3-5 0'/%3E%3C/g%3E%3Cpath d='M12 12c9 1 15 7 16 16-9-1-15-7-16-16z'/%3E%3Ccircle cx='10' cy='10' r='8.5'/%3E%3C/svg%3E") center / contain no-repeat;
   filter: drop-shadow(0 1px 1px #000a);
 }
 #puzzle-frame > i:nth-of-type(1) { top: calc(var(--fw) * -.4); left: calc(var(--fw) * -.4); }
@@ -114,6 +134,8 @@ body.culture-quiz.puzzle-quiz {
   background: radial-gradient(ellipse 70% 60% at 50% 0%, #fff4d03d, #0000 70%);
 }
 #puzzle-stage[data-lit] #puzzle-board::after { opacity: 1; }
+/* Ombra della cornice sulla tela, più forte in alto */
+#puzzle-board::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 calc(var(--fw) * .35) calc(var(--fw) * .5) -2px #000a, inset 0 0 calc(var(--fw) * .35) #0008; }
 #puzzle-image { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; opacity: 0; }
 #puzzle-board[data-done] #puzzle-image { opacity: 1; animation: museo-complete 1s var(--cg-motion); }
 @keyframes museo-complete { from { opacity: 0; filter: brightness(1.6) blur(3px); } }

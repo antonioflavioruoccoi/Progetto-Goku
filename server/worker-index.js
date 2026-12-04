@@ -332,7 +332,8 @@ var blasphemy = [
   ["porcozio"],
   ["gesu", ["gesuald"]],
   ["jesus"],
-  ["gesus"]
+  ["gesus"],
+  ["cristo", ["cristofor", "cristobal"]]
 ];
 var banned = [
   // Blasfemia (anche scritta al contrario, es. "oidocrop": vedi inappropriateName)
@@ -1636,7 +1637,7 @@ var IDENTIKIT_ROUNDS = 6;
 var IDENTIKIT_CLUES = 5;
 var IDENTIKIT_CLUE_MS = 15e3;
 var IDENTIKIT_DURATION = IDENTIKIT_CLUES * IDENTIKIT_CLUE_MS;
-var IDENTIKIT_INTRO = 3e3;
+var IDENTIKIT_INTRO = 8e3;
 var IDENTIKIT_REVEAL = 12e3;
 // L'ultimo sospettato resta sullo schermo 12 s in piu': album di figurine e badge
 var IDENTIKIT_ALBUM = 12e3;
@@ -2061,6 +2062,8 @@ function bonusPayout(b) {
   return { result, fastest };
 }
 var bonusAskStart = (b) => b.shop_end + BONUS_T.topic;
+// Shift+N durante il bonus: chi ha comprato una carta senza risultato riprende i punti
+var bonusRefunds = (b) => b.result ? [] : Object.entries(b.picks).filter(([, cost]) => cost);
 var bonusNext = (b, now) => [b.shop_end, bonusAskStart(b), b.ask_end, b.end].filter((t) => t > now).sort((a, z) => a - z)[0] ?? null;
 
 // worker/index.js
@@ -3312,6 +3315,13 @@ var Goku = class {
         fail("Comando non disponibile");
       }
       // durante il bonus i pulsanti dell'Host non fanno niente (niente messaggio d'errore che resta dopo)
+      if (r.bonus && c === "skip_round") {
+        for (const [id, cost] of bonusRefunds(r.bonus)) if (r.players[id]) addPoints(r, id, cost);
+        Object.assign(r.bonus, { result: r.bonus.result ?? {}, fastest: r.bonus.fastest ?? {}, end: now });
+        this.settleBonus(r, now);
+        this.changed.add(r.id);
+        return { ok: true };
+      }
       if (r.bonus && c !== "end") return { ok: true, unchanged: true };
       if (p.revision !== r.revision) fail("Stato cambiato: riprova");
       if (isVault(r) && c === "next" && r.phase !== "intro" && (r.phase !== "reveal" || r.deadline - now > VAULT_REVEAL - VAULT_NEXT))
@@ -3448,6 +3458,7 @@ export {
   Goku,
   bonusDb,
   bonusPayout,
+  bonusRefunds,
   drawBonus,
   BONUS_FALLBACK,
   addPoints,

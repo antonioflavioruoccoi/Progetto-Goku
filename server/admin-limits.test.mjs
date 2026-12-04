@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import { Goku, inappropriateName } from "./worker-index.js";
 
 test("blocca Gesù, Gesu, Jesus e le bestemmie al contrario", () => {
-  for (const bad of ["Gesù", "gesu", "JESUS", "J3sus", "oidocrop", "OidOcrop", "nacoid", "otsircocrop", "suseJ"])
+  for (const bad of ["Gesù", "gesu", "JESUS", "J3sus", "oidocrop", "OidOcrop", "nacoid", "otsircocrop", "suseJ", "Cristo", "CR1ST0", "otsirc"])
     assert.equal(inappropriateName(bad), true, bad);
 });
 
 test("lascia passare nomi normali", () => {
-  for (const ok of ["Antonio", "Gesualdo", "Diana", "Pikachu", "Marco 92"])
+  for (const ok of ["Antonio", "Gesualdo", "Diana", "Pikachu", "Marco 92", "Cristoforo", "Cristina"])
     assert.equal(inappropriateName(ok), false, ok);
 });
 

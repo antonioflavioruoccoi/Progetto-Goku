@@ -11,13 +11,13 @@ Ha preso il posto di "Album dei ricordi" (che resta nel tag `backup-2026-12-04-p
 
 ## Regole (server/worker-index.js)
 - 6 sospettati: 1 straniera, 1 straniero, 2 italiane, 2 italiani, in ordine casuale (`drawIdentikit`).
-- Intro 3 s, poi un indizio ogni 15 s fino a 5 (75 s). Punti = indizi visibili alla risposta giusta: 250, 200, 150, 100, 50; il primo che lo prende +50.
+- Intro 8 s (cartello "Sospettato n. N", luci che si accendono, sagoma che entra, conto alla rovescia 3-2-1), poi un indizio ogni 15 s fino a 5 (75 s). Punti = indizi visibili alla risposta giusta: 250, 200, 150, 100, 50; il primo che lo prende +50.
 - 3 vite per sospettato, niente punti negativi. "Quasi!" (a un paio di lettere da una risposta giusta, `identikitNear`) non toglie vite, al massimo 2 volte; poi conta come errore. Il nome si riconosce con `albumMatch` (refusi, solo cognome, nome d'arte).
 - Fine anticipata quando tutti i giocatori collegati hanno indovinato o sono senza vite. Rivelazione di 12 s, poi il sospettato dopo da solo; l'ultimo resta 12 s in più per l'album di figurine con i badge (Occhio di falco, Fiuto da segugio, Ultimo respiro: solo titolo).
 - Tutto dall'orologio del server: schermo e telefoni rivelano insieme, un ricaricamento riprende dal punto giusto (le animazioni d'entrata e di rivelazione partono solo se si è davvero all'inizio).
 
 ## Decisioni UX
-- **Schermo (host)**: tavola 16:9 come la bozza, misurata in `--u` (1/1280 della larghezza), così resta uguale su ogni proiettore. Chi guarda deve capire in 2 secondi: quanto vale adesso (in alto a destra), quanto manca al prossimo indizio (barra), quanti l'hanno già preso. Gli indizi bloccati mostrano "??? · vale N pt": si vede il prezzo dell'attesa.
+- **Schermo (host)**: le misure del testo stanno sui figli di `.ik-screen` (il `cqw` sul tabellone stesso si misurava sulla finestra e il testo usciva dai riquadri su schermi larghi). Biscotto scrive i fumetti lettera per lettera e saluta mentre parla, come nelle altre manche. Tavola 16:9 come la bozza, misurata in `--u` (1/1280 della larghezza), così resta uguale su ogni proiettore. Chi guarda deve capire in 2 secondi: quanto vale adesso (in alto a destra), quanto manca al prossimo indizio (barra), quanti l'hanno già preso. Gli indizi bloccati mostrano "??? · vale N pt": si vede il prezzo dell'attesa.
 - La fila dei prossimi sospettati usa sagome generiche, non quelle vere: niente vantaggi a chi studia le forme in anticipo.
 - **Telefono**: una colonna sola, pollice in basso: cuori in alto, indizio attuale (per chi vede male lo schermo), sagoma, messaggio, campo di risposta (16 px, niente zoom su iPhone, invio da tastiera). Il pulsante "Invia" resta sempre visibile sopra la tastiera.
 - Stati del telefono: in gioco · sbagliato (cuore che si spezza, vibrazione corta, scossa) · "Quasi!" (avviso giallo, nessun cuore perso) · preso (vibrazione lunga, volto a colori, "+punti", "Nascondi la sua identità agli altri fino alla fine del round") · fuori (sagoma grigia, "Fuori per questo sospettato") · rivelato. A fine manche il telefono mostra i badge vinti.

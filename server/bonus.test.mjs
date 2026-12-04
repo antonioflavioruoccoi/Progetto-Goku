@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bonusDb, bonusPayout, drawBonus, BONUS_FALLBACK } from "./worker-index.js";
+import { bonusDb, bonusPayout, bonusRefunds, drawBonus, BONUS_FALLBACK } from "./worker-index.js";
 
 const file = JSON.parse(readFileSync(new URL("../bonus/domande.json", import.meta.url)));
 
@@ -60,4 +60,10 @@ test("Biscotto: regole lunghe al 1° bonus, brevi al 2°, 'ormai le sapete' al 3
       seen.add(lines[k]);
     }
   });
+});
+
+test("Shift+N salta il bonus: rimborsa le carte comprate solo se non c'è ancora il risultato", () => {
+  const picks = { a: 100, b: 0, c: 200 };
+  assert.deepEqual(bonusRefunds({ picks }), [["a", 100], ["c", 200]]);
+  assert.deepEqual(bonusRefunds({ picks, result: {} }), []);
 });

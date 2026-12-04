@@ -88,9 +88,11 @@ const finders = h("div", "ik-finders");
 const recap = h("div", "ik-recap");
 const recapText = h("ol"), nextNode = h("p", "ik-next");
 recap.append(h("p", "ik-label", "Gli indizi erano"), recapText, nextNode);
+const callout = h("div", "ik-callout"), calloutTitle = h("strong"), countNode = h("b");
+callout.append(calloutTitle, countNode);
 const flash = h("div", "ik-flash");
 const album = h("div", "ik-album");
-screen.append(meter, cone, pool, ...motes, tape, progress, top, queue, queueLabel, suspect, nameBox, bis, panel, finders, recap, album, flash);
+screen.append(meter, cone, pool, ...motes, tape, progress, top, queue, queueLabel, suspect, nameBox, bis, panel, finders, recap, album, callout, flash);
 
 /* ---------- Telefono (giocatore) ---------- */
 const phone = h("div", "ik-phone");
@@ -124,6 +126,25 @@ stage.append(screen, phone);
 /* ---------- Stato ---------- */
 let state = null, api = null, host = false, roundKey = "", feedbackKey = "", sending = false, pending = null, entered = "", fresh = "";
 
+/* Biscotto parla come nelle altre manche: fumetto che compare, lettere una alla volta, saluta mentre parla */
+let typing = 0, talkUntil = 0, said = "";
+function say(text) {
+  if (!text || text === said) return;
+  said = text;
+  clearInterval(typing);
+  bubble.classList.remove("is-on");
+  void bubble.offsetWidth;
+  bubble.classList.add("is-on");
+  talkUntil = performance.now() + Math.min(6000, 1200 + text.length * 35);
+  if (calm()) { bubble.textContent = text; return; }
+  let i = 0;
+  bubble.textContent = "";
+  typing = setInterval(() => {
+    bubble.textContent = text.slice(0, ++i);
+    if (i >= text.length) clearInterval(typing);
+  }, 28);
+}
+
 function setupRound(s) {
   const k = s.identikit, round = s.room.round;
   roundKey = `${s.room.id}/${round}`;
@@ -133,6 +154,7 @@ function setupRound(s) {
   stage.removeAttribute("data-album");
   phone.removeAttribute("data-state");
   setText(tagNum, `N. ${round}`);
+  setText(calloutTitle, `Sospettato n. ${round}`);
   clueList.replaceChildren(...Array.from({ length: k.clue_total }, (_, i) => {
     const li = h("li");
     li.append(h("b", "", String(i + 1)), h("span", "", `??? · vale ${worth(i + 1)} pt`));
@@ -282,7 +304,7 @@ window.goIdentikit = (s, isHost, tools) => {
   setText(step, `Manche ${s.room.manche} di ${s.room.manche_total}`);
   setText(foundNode, `${k.found} / ${s.players.length}`);
   showClues(k.clues);
-  setText(bubble, k.revealed ? k.quip : k.intro);
+  say(k.revealed ? k.quip : k.intro);
   if (k.revealed) renderReveal(s);
   phoneView(s);
 };
@@ -293,8 +315,10 @@ window.goIdentikitTick = (s, remaining, untilStart) => {
   const intro = !k.revealed && untilStart > 0;
   stage.toggleAttribute("data-intro", intro);
   // Primo tick del round: la sagoma entra a scatti solo se siamo davvero all'inizio (dopo un ricaricamento resta ferma)
-  if (entered !== roundKey) { entered = roundKey; suspect.toggleAttribute("data-enter", intro && untilStart > 1500 && !calm()); }
-  sprite.draw({ state: k.revealed ? "wave" : "idle", time: now });
+  if (entered !== roundKey) { entered = roundKey; stage.toggleAttribute("data-enter", intro && untilStart > 1500 && !calm()); }
+  const count = intro && untilStart <= 3000 ? String(Math.ceil(untilStart / 1000)) : "";
+  if (countNode.textContent !== count) { countNode.textContent = count; countNode.style.animation = "none"; void countNode.offsetWidth; countNode.style.animation = ""; }
+  sprite.draw({ state: performance.now() < talkUntil ? "wave" : "idle", time: calm() ? 0 : now, blink: performance.now() % 3700 < 140 });
   if (k.revealed) {
     const total = k.reveal_ms + k.album_ms, since = total - remaining;
     if (fresh !== roundKey) { fresh = roundKey; stage.toggleAttribute("data-fresh", since < 1500 && !calm()); }
@@ -313,7 +337,7 @@ window.goIdentikitTick = (s, remaining, untilStart) => {
     setText(worthNode, s.room.phase === "paused" ? "In pausa" : intro ? "Pronti…" : `Vale ${worth(n)} pt`);
     const sec = Math.ceil(toNext / 1000);
     if (host && !intro && s.room.phase === "question" && sec >= 1 && sec <= 3) once(`tick:${roundKey}:${n}:${sec}`, SFX.tick);
-    if (host && intro && untilStart <= 1800 && untilStart > 800) once(`clang:${roundKey}`, SFX.clang);
+    if (host && intro && untilStart <= 5600 && untilStart > 4500) once(`clang:${roundKey}`, SFX.clang);
   }
   const canType = !intro && s.room.phase === "question" && remaining > 0 && !s.me?.done && !k.revealed;
   input.disabled = send.disabled = !canType || sending;
