@@ -263,6 +263,8 @@
   .player #shades-board li { padding: 5px 12px; }
   .player #shades-board { gap: 4px; }
   .player .shades-swatch i { height: 30px; }
+  /* Solo podio ristretto (primi due + tu): il disegno colorato resta grande */
+  .player #shades-board li:nth-child(n+3):not([aria-current]) { display: none; }
 }
 
 @media (max-height: 640px) {
@@ -294,6 +296,9 @@
   .player .shades-swatch { font-size: .75rem; gap: 2px; }
   .player #shades-stage[data-phase="reveal"] #shades-easel { gap: 6px; }
   .player #shades-result { font-size: 1rem; }
+  /* Soluzione: via la riga "Colora ..." e le didascalie delle pastiglie, il disegno prende il posto */
+  .player #shades-stage[data-phase="reveal"] #shades-prompt span { display: none; }
+  .player #shades-stage[data-phase="reveal"] .shades-swatch figcaption { display: none; }
 }
 
 /* Maxischermo: i testi crescono con lo schermo, per essere letti dal fondo della sala */
