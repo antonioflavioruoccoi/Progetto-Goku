@@ -3,12 +3,13 @@
 Ristorante di sushi in pixel art. Biscotto è lo chef. Ha preso il posto di 50 Sfumature, che ora è il gioco in solitaria della home.
 
 ## Come si gioca
+- Prima della 1ª ondata Biscotto spiega le regole (5 schede, 30 s). Prima di ogni ondata: i 3 tavoli annunciati uno alla volta (2,2 s l'uno) e 3-2-1, sia sul maxischermo sia sul telefono.
 - 3 ondate da 40 secondi. Ogni ondata ha 3 tavoli (concetti) e un nastro con 21 piatti: 12 parole giuste, 3 esche, 1 nigiri d'oro, 2 wasabi, 3 sushi semplici.
 - Sul telefono si trascina il piatto sul tavolo giusto (oppure: tocca il piatto, poi tocca il tavolo).
 - Giusto +25; dal 4° di fila +35. Sbagliato, esca o sushi semplice −15 (il totale non scende sotto zero).
 - Nigiri d'oro: ×2 su quel tavolo per 10 s. Wasabi: 5 s di fiamme, non si serve niente.
 - 12 giusti chiudono l'ondata per quel giocatore. A fine ondata il miglior chef (anche a pari merito) prende +75.
-- Il nastro accelera: un piatto attraversa lo schermo in 6, 5, 4 secondi.
+- Il nastro accelera: un piatto attraversa lo schermo in 6,7, 5,6 e 4,4 secondi.
 
 ## File
 - Regole e punti: `server/worker-index.js` (cerca `SUSHI_`, `sushiServe`, `sushiSnapshot`). Test: `server/sushi-score.test.mjs`.

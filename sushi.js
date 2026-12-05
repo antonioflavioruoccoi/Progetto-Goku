@@ -107,9 +107,8 @@ const feed = h("ol", "ayc-feed"), chefs = h("ol", "ayc-chefs");
 board.append(h("h3", "", "IN CUCINA"), feed, h("h3", "", "MIGLIORI CHEF"), chefs);
 const counter = img("bancone", "ayc-counter");
 const hostBelt = h("div", "ayc-belt");
-const countdown = h("div", "ayc-count");
 const recap = h("div", "ayc-recap");
-hall.append(neon, orders, neko, ...steam, chef, bubble, plaque, speed, board, counter, hostBelt, countdown, recap);
+hall.append(neon, orders, neko, ...steam, chef, bubble, plaque, speed, board, counter, hostBelt, recap);
 new ResizeObserver(() => hall.style.setProperty("--k", screen.clientWidth / 1280)).observe(screen);
 
 function say(text, sub = "", force = false) {
@@ -183,6 +182,53 @@ function renderRecap(s, k) {
   once(`fan:${roundKey}`, SFX.fanfare);
 }
 
+/* ---------- Presentazione: regole di Biscotto, tavoli uno alla volta, 3-2-1 (maxischermo e telefono) ---------- */
+const RULES = [
+  ["Benvenuti all'All you can quiz! Sono Biscotto, lo chef. Qui non si mangia: si serve!", "3 ondate da 40 secondi, 3 tavoli a ondata."],
+  ["Sul nastro girano parole: trascina ogni piatto sul tavolo giusto.", "Oppure tocca il piatto e poi il tavolo. +25 punti, dal 4° di fila +35!"],
+  ["Occhio alle esche! Sembrano buone, ma non vanno su nessun tavolo.", "Esca, tavolo sbagliato o sushi semplice: −15. Lasciateli girare!"],
+  ["Il nigiri d'oro raddoppia i punti del tavolo che lo riceve, per 10 secondi.", "Il wasabi invece scotta: 5 secondi con la bocca in fiamme. Non assaggiatelo!"],
+  ["12 ordini giusti e la tua cucina è pulita. Il miglior chef dell'ondata prende +75.", "A ogni ondata il nastro corre di più. Grembiuli allacciati?"],
+];
+// A che punto della presentazione siamo, da quanto manca alla partenza del nastro
+function introStep(k, untilStart) {
+  if (untilStart <= k.count_ms) return { kind: "count", i: Math.max(1, Math.ceil(untilStart / 1000)) };
+  const tablesLeft = untilStart - k.count_ms;
+  if (tablesLeft <= 3 * k.table_ms || !k.rules_ms) return { kind: "table", i: Math.max(0, 3 - Math.ceil(tablesLeft / k.table_ms)) };
+  const left = tablesLeft - 3 * k.table_ms;
+  return { kind: "rule", i: Math.max(0, RULES.length - Math.ceil(left / (k.rules_ms / RULES.length))) };
+}
+function introCard(s, step) {
+  const k = s.sushi, card = h("div", "ayc-intro-card");
+  card.dataset.kind = step.kind;
+  if (step.kind === "rule") {
+    const [text, sub] = RULES[step.i];
+    const dots = h("span", "ayc-intro-dots");
+    RULES.forEach((_, i) => dots.append(h("i", i <= step.i ? "on" : "")));
+    card.append(img("biscotto-saluta", "ayc-intro-chef", "Biscotto chef"), h("p", "ayc-intro-text", text), h("small", "", sub), dots);
+  } else if (step.kind === "table") {
+    const sign = h("div", "ayc-intro-sign");
+    sign.style.backgroundImage = `url(${A}${TABLE_IMG[step.i]}.png)`;
+    sign.append(h("strong", "", k.tables[step.i]));
+    card.append(h("small", "", `ONDATA ${s.room.round} · TAVOLO ${step.i + 1}`), sign, img("biscotto-chef", "ayc-intro-chef"));
+  } else {
+    card.append(h("small", "", `ONDATA ${s.room.round}: ${k.tables.join(" · ")}`), h("strong", "ayc-intro-num", String(step.i)), h("p", "ayc-intro-text", "Il nastro sta per partire!"));
+  }
+  return card;
+}
+let introKey = "";
+function renderIntro(s, untilStart) {
+  const box = host ? hostIntro : phoneIntro;
+  const step = untilStart > 0 ? introStep(s.sushi, untilStart) : null;
+  const key = step ? `${roundKey}/${host}/${step.kind}/${step.i}` : "";
+  if (key === introKey) return;
+  introKey = key;
+  if (!step) return box.replaceChildren();
+  box.replaceChildren(introCard(s, step));
+  if (step.kind === "table") SFX.gold(); else SFX.pick();
+  if (!host) vibrate(step.kind === "rule" ? 10 : 40);
+}
+
 /* ---------- Telefono: nastro, tre tavoli, conto ---------- */
 const phone = h("div", "ayc-phone");
 const pHud = h("div", "ayc-hud");
@@ -217,7 +263,9 @@ burnSay.append(img("biscotto-saluta", "", "Biscotto"), h("p", "", "Il wasabi non
 burn.append(burnFlames, h("strong", "ayc-burn-title", "SCOTTA!"), burnCount, burnSay);
 const cover = h("div", "ayc-cover");
 const ghost = h("div", "ayc-ghost");
-phone.append(pHud, phoneBelt, pTip, tablesBox, bill, burn, cover, ghost);
+const hostIntro = h("div", "ayc-intro"), phoneIntro = h("div", "ayc-intro");
+hall.append(hostIntro);
+phone.append(pHud, phoneBelt, pTip, tablesBox, bill, burn, cover, phoneIntro, ghost);
 stage.append(screen, phone);
 
 const playing = () => state?.room.phase === "question" && running && !state.me?.done;
@@ -339,7 +387,9 @@ function renderCover(s, k) {
     html = card;
   }
   cover.hidden = !html;
-  if (html) cover.replaceChildren(html);
+  if (!html) return;
+  drop(); // un piatto lasciato in mano non deve restare appeso sopra il riepilogo
+  cover.replaceChildren(html);
 }
 
 /* ---------- Il nastro: posizione di ogni piatto dal tempo trascorso ---------- */
@@ -387,6 +437,10 @@ function setupRound(s) {
   burnUntil = 0;
   gold = null;
   lastFeed = s.sushi.feed.at(-1)?.n ?? 0;
+  bubbleText.textContent = "";
+  introKey = "";
+  hostIntro.replaceChildren();
+  phoneIntro.replaceChildren();
   drop();
   belts.length = 0;
   belts.push(setupBelt(host ? hostBelt : phoneBelt, s.sushi, host));
@@ -417,15 +471,7 @@ window.goSushiTick = (s, remaining, untilStart) => {
   (host ? bar : pBar).style.transform = `scaleX(${k.solution ? 0 : intro ? 1 : remaining / s.duration_ms})`;
   stage.toggleAttribute("data-intro", intro);
   stage.toggleAttribute("data-urgent", running && remaining <= 10000);
-  const n = intro && untilStart <= 3000 ? String(Math.ceil(untilStart / 1000)) : "";
-  setText(countdown, n);
-  if (!host) {
-    if (intro) setText(pTip, `Il nastro parte tra ${Math.ceil(untilStart / 1000)}…`);
-    else if (pTip.childNodes.length === 1) { pTip.replaceChildren("Trascina sul tavolo giusto · ", h("span", "", "occhio alle esche")); }
-    return;
-  }
-  if (intro && s.room.round === 1 && untilStart > 5000) say("Benvenuti all'All you can quiz! Servite ogni parola al tavolo giusto.", "Occhio alle esche: non vanno su nessun tavolo!", true);
-  else if (intro && s.room.round === 1) say("Nigiri d'oro: punti doppi per 10 secondi!", "Il wasabi invece scotta: 5 secondi fermi.", true);
-  else if (intro) say(s.room.round === k.total ? "Ultima ondata: nastro a tutta velocità!" : `Ondata ${s.room.round}! Il nastro accelera!`, "Tre tavoli nuovi, parole nuove", true);
+  renderIntro(s, intro ? untilStart : 0);
+  if (!host) return;
   if (running && remaining <= 10000) once(`last:${roundKey}`, () => say("Ultimi 10 secondi: servite tutto!", "", true));
 };

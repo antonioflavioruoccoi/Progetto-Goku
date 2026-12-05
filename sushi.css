@@ -110,9 +110,6 @@ html:has(body.sushi-quiz.player), body.sushi-quiz.player { overflow: hidden; ove
 .ayc-counter { left: 0; top: 460px; width: 1280px; height: 260px; }
 .ayc-hall .ayc-belt { --p: 96px; left: 0; top: 504px; width: 1280px; height: 96px; }
 .ayc-hall .ayc-plate { cursor: default; }
-.ayc-count { left: 0; top: 0; width: 1280px; height: 720px; display: grid; place-items: center; font: 180px var(--arcade); color: var(--yellow);
-  text-shadow: 8px 8px 0 var(--ink); pointer-events: none; }
-.ayc-count:empty { display: none; }
 .ayc-recap { left: 0; top: 0; width: 1280px; height: 720px; display: grid; place-items: center; background: #0008; }
 .ayc-recap:empty { display: none; }
 .ayc-recap-card { width: 680px; padding: 24px 28px; background: var(--cream); color: var(--ink); box-shadow: 0 0 0 6px var(--ink), 8px 10px 0 6px #0007; animation: ayc-pop .4s steps(4); }
@@ -174,9 +171,36 @@ html:has(body.sushi-quiz.player), body.sushi-quiz.player { overflow: hidden; ove
 .ayc-bill span b { font-size: 15px; color: var(--ink); }
 .ayc-bill strong { font: 18px var(--arcade); color: var(--red); }
 
+/* ---------- Presentazione: regole, tavoli, conto alla rovescia ---------- */
+.ayc-intro { position: absolute; inset: 0; z-index: 35; display: grid; place-items: center; padding: 16px; background: #1a0d12f2; text-align: center; }
+.ayc-intro:empty { display: none; }
+.ayc-hall .ayc-intro { left: 0; top: 0; width: 1280px; height: 720px; }
+.ayc-intro-card { width: min(100%, 340px); display: grid; justify-items: center; gap: 14px; animation: ayc-pop .35s steps(4); }
+.ayc-intro-card small { font-size: 16px; line-height: 1.3; color: #f7d9b8; }
+.ayc-intro-chef { width: 128px; height: 165px; animation: ayc-bob 1s steps(2) infinite; }
+.ayc-intro-text { margin: 0; padding: 14px; font-size: 20px; font-weight: 700; line-height: 1.2; background: var(--cream); color: var(--ink); box-shadow: 0 0 0 4px var(--ink), 4px 6px 0 4px #0007; }
+.ayc-intro-dots { display: flex; gap: 8px; }
+.ayc-intro-dots i { width: 10px; height: 10px; background: #5a3a40; }
+.ayc-intro-dots i.on { background: var(--yellow); }
+.ayc-intro-sign { width: 100%; aspect-ratio: 5 / 3; display: grid; place-items: center; background: center / 100% 100% no-repeat; box-shadow: 0 0 0 4px var(--ink), 0 0 24px 6px #ffd34d88; animation: ayc-slam .45s steps(5); }
+.ayc-intro-sign strong { padding: 8px 14px; font-size: 38px; line-height: 1.05; background: var(--cream); color: var(--ink); box-shadow: 0 0 0 3px var(--ink); }
+@keyframes ayc-slam { from { transform: scale(2) rotate(-8deg); opacity: 0; } }
+.ayc-intro-num { font: 120px/1 var(--arcade); color: var(--yellow); text-shadow: 8px 8px 0 #000; }
+.ayc-hall .ayc-intro-card { width: 760px; gap: 22px; }
+.ayc-hall .ayc-intro-card small { font-size: 28px; }
+.ayc-hall .ayc-intro-chef { width: 192px; height: 248px; }
+.ayc-hall .ayc-intro-text { font-size: 36px; padding: 20px 28px; }
+.ayc-hall .ayc-intro-sign { width: 480px; }
+.ayc-hall .ayc-intro-sign strong { font-size: 64px; }
+.ayc-hall .ayc-intro-card[data-kind="table"] .ayc-intro-chef { display: none; }
+.ayc-hall .ayc-intro-num { font-size: 240px; }
+.ayc-hall .ayc-intro-dots i { width: 16px; height: 16px; }
+
 .ayc-ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; --p: 80px; width: 80px; height: 80px; filter: drop-shadow(4px 6px 0 #0006); }
 .ayc-ghost .ayc-plate { top: 0; margin: 0; transform: scale(1.15) rotate(-6deg); }
-.ayc-ghost[data-parked] { pointer-events: auto; animation: ayc-bob 1s steps(2) infinite; }
+/* "translate" e non "transform": l'animazione non deve cancellare la posizione del piatto in mano */
+.ayc-ghost[data-parked] { pointer-events: auto; animation: ayc-hover 1s steps(2) infinite; }
+@keyframes ayc-hover { 50% { translate: 0 -6px; } }
 .ayc-ghost[data-parked]::after { content: "tocca un tavolo"; position: absolute; left: 50%; top: 86px; transform: translateX(-50%); white-space: nowrap;
   padding: 2px 6px; font-size: 13px; background: var(--yellow); color: var(--ink); }
 

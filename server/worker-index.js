@@ -1809,8 +1809,12 @@ var SUSHI_TABLES = [
 ];
 var SUSHI_ROUNDS = 3;
 var SUSHI_DURATION = 4e4;
-var SUSHI_INTRO_FIRST = 1e4;
-var SUSHI_INTRO = 3e3;
+// Presentazione: regole di Biscotto (solo 1ª ondata), un tavolo annunciato alla volta, conto alla rovescia
+var SUSHI_RULES_MS = 3e4;
+var SUSHI_TABLE_MS = 2200;
+var SUSHI_COUNT_MS = 3e3;
+var SUSHI_INTRO = 3 * SUSHI_TABLE_MS + SUSHI_COUNT_MS;
+var SUSHI_INTRO_FIRST = SUSHI_RULES_MS + SUSHI_INTRO;
 var SUSHI_REVEAL = 1e4;
 var SUSHI_REVEAL_LAST = 14e3;
 var SUSHI_RIGHT = 25;
@@ -1819,7 +1823,7 @@ var SUSHI_WRONG = 15;
 var SUSHI_BEST = 75;
 var SUSHI_GOLD_MS = 1e4;
 var SUSHI_BURN_MS = 5e3;
-var SUSHI_CROSS = [6e3, 5e3, 4e3];
+var SUSHI_CROSS = [6667, 5556, 4444];
 // 3 ondate da 3 tavoli diversi; ogni ondata: 4 parole per tavolo, le 3 esche, 1 nigiri d'oro, 2 wasabi, 3 sushi semplici
 function drawSushi() {
   const tables = pick(SUSHI_TABLES.map((_, i) => i), SUSHI_ROUNDS * 3);
@@ -1868,6 +1872,9 @@ function sushiSnapshot(r, wave, revealed, userId) {
     tables: names,
     plates: wave.plates.map((p) => p.k === "esca" ? { k: "word", w: p.w } : p.k === "word" ? { k: "word", w: p.w } : { k: p.k }),
     cross_ms: SUSHI_CROSS[r.round - 1] ?? SUSHI_CROSS[0],
+    rules_ms: r.round === 1 ? SUSHI_RULES_MS : 0,
+    table_ms: SUSHI_TABLE_MS,
+    count_ms: SUSHI_COUNT_MS,
     gold_ms: SUSHI_GOLD_MS,
     burn_ms: SUSHI_BURN_MS,
     right,
@@ -2752,7 +2759,7 @@ var Goku = class {
       server_now: Date.now(),
       remaining_ms: remaining,
       ...r.bonus ? { bonus: this.bonusView(s, r) } : {},
-      ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle || identikit || shades || flashback || punti || music || cartolina ? { duration_ms: roundDuration(r) } : {},
+      ...price ? { duration_ms: PRICE_DURATION, price: priceSnapshot(r, revealed) } : population || chronology || meadow || puzzle || identikit || shades || sushi || flashback || punti || music || cartolina ? { duration_ms: roundDuration(r) } : {},
       ...punti ? { punti: puntiSnapshot(r, punti, cultureRevealed) } : {},
       ...music ? { music: musicSnapshot(r, music, cultureRevealed, this.control(s, r)) } : {},
       ...cartolina ? { cartolina: cartolinaSnapshot(r, cartolina, cultureRevealed) } : {},
