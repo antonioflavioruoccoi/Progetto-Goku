@@ -17,7 +17,7 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - usa skill che ti servono, aggiungi tutte le skill che non hai cercandole tramite /find skill
 
 ## Mappa (dettagli in docs/)
-- Quiz originale Pixelcard (giocatore singolo): `index.html`, `style.css`, `game.js` → [docs/pixelcard.md](docs/pixelcard.md)
+- Quiz originale Pixelcard (giocatore singolo): `index.html`, `solo.css`, `game.js` → [docs/pixelcard.md](docs/pixelcard.md)
 - Multiplayer, dashboard, mascotte, immagini: `play/ host/ admin/ invite/` (4 HTML identici), `app.js`, `app.css`, `dashboard.*`, `mascot.js` → [docs/multiplayer.md](docs/multiplayer.md)
 - Cultura generale, 11 manche: Popolazione, Cronologia, Il Museo, Prato fiorito, Per un pelo, Identikit, All you can quiz, Flashback, Punti di vista, Cartolina, Moooseca!
   - [Il Museo](docs/manche-puzzle.md) · [Identikit](docs/manche-identikit.md) · [All you can quiz](docs/manche-all-you-can-quiz.md) · [Flashback](docs/manche-flashback.md) · [Punti di vista](docs/manche-punti-di-vista.md) · [Cartolina](docs/manche-cartolina.md) · [Moooseca!](docs/manche-moooseca.md)

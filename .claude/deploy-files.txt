@@ -694,6 +694,7 @@ shades.css
 shades.js
 show_skarmory-illustration-rare-209-191-surging-sparks.webp
 style.css
+solo.css
 surfingpikachusfondo.jpg
 timerball.png
 version.json
