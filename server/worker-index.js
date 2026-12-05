@@ -1791,6 +1791,98 @@ __name(shadesScore, "shadesScore");
 var shadesHex = /* @__PURE__ */ __name((hsv) => "#" + hsvRgb(hsv).map((c) => c.toString(16).padStart(2, "0")).join(""), "shadesHex");
 var validHsv = /* @__PURE__ */ __name((c) => !!c && [c.h, c.s, c.v].every(Number.isInteger) && c.h >= 0 && c.h <= 359 && c.s >= 0 && c.s <= 100 && c.v >= 0 && c.v <= 100, "validHsv");
 
+// worker/sushi.js (manche 7 "All you can quiz"): un nastro di sushi porta parole, il giocatore le serve al tavolo giusto.
+// Dati in sushi/tavoli.json: ogni tavolo ha 5 parole (ne escono 4 a ondata) e un'esca che non va su nessun tavolo.
+var SUSHI_TABLES = [
+  { nome: "Faro", parole: ["lanterna", "guardiano", "scogliera", "sirena", "naufragio"], esca: "pattino" },
+  { nome: "Sartoria", parole: ["orlo", "ditale", "asola", "cartamodello", "imbastitura"], esca: "fodero" },
+  { nome: "Banca", parole: ["mutuo", "caveau", "sportello", "bonifico", "interessi"], esca: "bancarella" },
+  { nome: "Teatro", parole: ["sipario", "quinte", "suggeritore", "loggione", "copione"], esca: "proiettore" },
+  { nome: "Tribunale", parole: ["arringa", "toga", "udienza", "sentenza", "cancelliere"], esca: "aringa" },
+  { nome: "Ospedale", parole: ["corsia", "prognosi", "reparto", "barella", "primario"], esca: "scontrino" },
+  { nome: "Vulcano", parole: ["cratere", "magma", "lapilli", "eruzione", "fumarola"], esca: "valanga" },
+  { nome: "Orchestra", parole: ["leggio", "ottoni", "bacchetta", "spartito", "timpani"], esca: "karaoke" },
+  { nome: "Alveare", parole: ["celletta", "fuco", "pappa reale", "favo", "apicoltore"], esca: "vespaio" },
+  { nome: "Scacchi", parole: ["arrocco", "alfiere", "scacco", "pedone", "gambetto"], esca: "dama" },
+  { nome: "Calcio", parole: ["fuorigioco", "rigore", "traversa", "dribbling", "ammonizione"], esca: "canestro" },
+  { nome: "Museo", parole: ["restauro", "curatore", "teca", "audioguida", "vernissage"], esca: "prestito" }
+];
+var SUSHI_ROUNDS = 3;
+var SUSHI_DURATION = 4e4;
+var SUSHI_INTRO_FIRST = 1e4;
+var SUSHI_INTRO = 3e3;
+var SUSHI_REVEAL = 1e4;
+var SUSHI_REVEAL_LAST = 14e3;
+var SUSHI_RIGHT = 25;
+var SUSHI_STREAK = 35;
+var SUSHI_WRONG = 15;
+var SUSHI_BEST = 75;
+var SUSHI_GOLD_MS = 1e4;
+var SUSHI_BURN_MS = 5e3;
+var SUSHI_CROSS = [6e3, 5e3, 4e3];
+// 3 ondate da 3 tavoli diversi; ogni ondata: 4 parole per tavolo, le 3 esche, 1 nigiri d'oro, 2 wasabi, 3 sushi semplici
+function drawSushi() {
+  const tables = pick(SUSHI_TABLES.map((_, i) => i), SUSHI_ROUNDS * 3);
+  return Array.from({ length: SUSHI_ROUNDS }, (_, w) => {
+    const ids = tables.slice(w * 3, w * 3 + 3);
+    const plates = ids.flatMap((id, t) => [...pick(SUSHI_TABLES[id].parole, 4).map((w2) => ({ k: "word", w: w2, t })), { k: "esca", w: SUSHI_TABLES[id].esca }]);
+    plates.push({ k: "gold" }, { k: "wasabi" }, { k: "wasabi" }, { k: "sushi" }, { k: "sushi" }, { k: "sushi" });
+    return { tables: ids, plates: shuffle3(plates) };
+  });
+}
+__name(drawSushi, "drawSushi");
+// Un piatto servito: torna i campi da unire alla risposta del giocatore e il risultato da mostrare
+function sushiServe(wave, plateId, table, a, now) {
+  const plate = wave.plates[plateId];
+  const served = [...a.served || []];
+  if (!plate || !Number.isInteger(table) || table < 0 || table > 2) return { error: "Piatto o tavolo non valido" };
+  if (served.includes(plateId)) return { error: "Piatto gi\xE0 servito" };
+  if (a.burn && now < a.burn) return { error: "Hai la bocca in fiamme!" };
+  served.push(plateId);
+  if (plate.k === "wasabi") return { a: { served, burn: now + SUSHI_BURN_MS, streak: 0 }, out: { result: "wasabi", burn_ms: SUSHI_BURN_MS } };
+  if (plate.k === "gold") return { a: { served, gold: { t: table, until: now + SUSHI_GOLD_MS } }, out: { result: "gold", table, gold_ms: SUSHI_GOLD_MS } };
+  if (plate.k === "word" && plate.t === table) {
+    const streak = (a.streak || 0) + 1;
+    const pts = (streak >= 4 ? SUSHI_STREAK : SUSHI_RIGHT) * (a.gold?.t === table && now < a.gold.until ? 2 : 1);
+    const right = (a.right || 0) + 1;
+    const hits = [0, 1, 2].map((t) => (a.hits?.[t] || 0) + (t === table ? 1 : 0));
+    return { a: { served, hits, streak, best_streak: Math.max(streak, a.best_streak || 0), right, points: (a.points || 0) + pts, done: right === 12 }, out: { result: "correct", points: pts, streak } };
+  }
+  const points = Math.max(0, (a.points || 0) - SUSHI_WRONG);
+  return { a: { served, streak: 0, errors: (a.errors || 0) + 1, points }, out: { result: "wrong", points: points - (a.points || 0) } };
+}
+__name(sushiServe, "sushiServe");
+// Miglior chef dell'ondata: +75 a chi ha fatto piu' punti (pari merito: a tutti)
+function sushiBest(answers) {
+  const top = Math.max(0, ...Object.values(answers).map((a) => a.points || 0));
+  if (top > 0) for (const a of Object.values(answers)) if ((a.points || 0) === top) Object.assign(a, { best: true, points: top + SUSHI_BEST });
+}
+__name(sushiBest, "sushiBest");
+function sushiSnapshot(r, wave, revealed, userId) {
+  const names = wave.tables.map((id) => SUSHI_TABLES[id].nome);
+  const right = [0, 1, 2].map((t) => Object.values(r.answers).reduce((n, a) => n + (a.hits?.[t] || 0), 0));
+  const me = r.answers[userId] || {};
+  const chefs = Object.entries(r.answers).filter(([id]) => r.players[id]).map(([id, a]) => ({ nickname: r.players[id].nickname, points: a.points || 0, right: a.right || 0, errors: a.errors || 0, best: !!a.best, streak: a.best_streak || 0 })).sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname));
+  return {
+    total: SUSHI_ROUNDS,
+    tables: names,
+    plates: wave.plates.map((p) => p.k === "esca" ? { k: "word", w: p.w } : p.k === "word" ? { k: "word", w: p.w } : { k: p.k }),
+    cross_ms: SUSHI_CROSS[r.round - 1] ?? SUSHI_CROSS[0],
+    gold_ms: SUSHI_GOLD_MS,
+    burn_ms: SUSHI_BURN_MS,
+    right,
+    feed: (r.sushi_feed?.round === r.round ? r.sushi_feed.items : []).slice(-6).map((f) => ({ n: f.n, nickname: f.nickname, table: names[f.t] ?? null, result: f.result, points: f.points })),
+    chefs: chefs.slice(0, 5),
+    mine: { served: me.served || [], hits: me.hits || [0, 0, 0], points: me.points || 0, streak: me.streak || 0, right: me.right || 0, errors: me.errors || 0, burn_ms: me.burn ? Math.max(0, me.burn - Date.now()) : 0, gold: me.gold && me.gold.until > Date.now() ? { table: me.gold.t, ms: me.gold.until - Date.now() } : null },
+    ...revealed ? {
+      solution: wave.tables.map((id, t) => ({ name: names[t], words: wave.plates.filter((p) => p.k === "word" && p.t === t).map((p) => p.w), decoy: SUSHI_TABLES[id].esca })),
+      best: chefs.filter((c) => c.best).map((c) => c.nickname),
+      badges: [...me.right && !me.errors ? ["Senza errori"] : [], ...(me.best_streak || 0) >= 6 ? [`Serie da ${me.best_streak}`] : [], ...me.done ? ["Tutti i tavoli serviti"] : [], ...me.best ? ["Miglior chef"] : []]
+    } : {}
+  };
+}
+__name(sushiSnapshot, "sushiSnapshot");
+
 // worker/flashback.js (manche 8 "Flashback: Edizione Straordinaria"): si legge una notizia e si indovina l'anno.
 // Ogni notizia ha un giorno preciso; il titolo non contiene l'anno, il sottotitolo da' un indizio d'epoca.
 var FLASHBACK_NEWS = [
@@ -2075,7 +2167,7 @@ var cultureStages = [
   { id: "meadow", name: "Prato fiorito", count: MEADOW_ROUNDS, duration: 3e4 },
   { id: "vault", name: "Per un pelo", count: VAULT_ROUNDS, duration: VAULT_DURATION },
   { id: "identikit", name: "Identikit", count: IDENTIKIT_ROUNDS, duration: IDENTIKIT_DURATION },
-  { id: "shades", name: "50 Sfumature", count: SHADES_ROUNDS, duration: SHADES_DURATION },
+  { id: "sushi", name: "All you can quiz", count: SUSHI_ROUNDS, duration: SUSHI_DURATION },
   { id: "flashback", name: "Flashback", count: FLASHBACK_ROUNDS, duration: FLASHBACK_DURATION },
   { id: "punti", name: "Punti di vista", count: PUNTI_ROUNDS, duration: PUNTI_DURATION },
   { id: "cartolina", name: "Cartolina", count: CARTOLINA_ROUNDS, duration: CARTOLINA_DURATION },
@@ -2093,6 +2185,7 @@ var isPuzzle = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "puzzle", "
 var puzzleItem = /* @__PURE__ */ __name((r) => PUZZLE_IMAGES[r.puzzleOrder[r.round - 1]], "puzzleItem");
 var isIdentikit = (r) => cultureStage(r)?.id === "identikit";
 var isShades = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "shades", "isShades");
+var isSushi = (r) => cultureStage(r)?.id === "sushi";
 var isFlashback = /* @__PURE__ */ __name((r) => cultureStage(r)?.id === "flashback", "isFlashback");
 var isPunti = (r) => cultureStage(r)?.id === "punti";
 var isMusic = (r) => cultureStage(r)?.id === "music";
@@ -2336,7 +2429,7 @@ var Goku = class {
     return s && r && (s.role === "admin" || s.id === r.host_id || r.players[s.id]);
   }
   publicRoom(r) {
-    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, identikitOrder, identikit_log, shadesOrder, flashbackOrder, puntiOrder, musicOrder, cartolinaOrder, vaultResult, polling, settled, culture_order, bonus, bonus_used, bonus_done, ...publicData } = r;
+    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, identikitOrder, identikit_log, shadesOrder, sushiOrder, sushi_feed, flashbackOrder, puntiOrder, musicOrder, cartolinaOrder, vaultResult, polling, settled, culture_order, bonus, bonus_used, bonus_done, ...publicData } = r;
     publicData.quiz ||= "pokemon";
     publicData.manche ||= publicData.quiz === "culture" ? 1 : "cards";
     if (publicData.quiz === "culture") {
@@ -2385,7 +2478,7 @@ var Goku = class {
     delete r.chronology_view;
     if (isChronology(r)) r.chronology_points = CHRONOLOGY_POINTS;
     if (isVault(r)) delete r.vaultResult;
-    r.starts_at = now + (isVault(r) ? vaultIntro(r.round) : isChronology(r) ? CHRONOLOGY_INTRO : isMeadow(r) ? MEADOW_INTRO : isPuzzle(r) ? PUZZLE_INTRO : isIdentikit(r) ? IDENTIKIT_INTRO : isShades(r) ? SHADES_INTRO : isFlashback(r) ? r.round === 1 ? FLASHBACK_INTRO_FIRST : FLASHBACK_INTRO : isPunti(r) ? PUNTI_INTRO : isMusic(r) ? MUSIC_INTRO : isCartolina(r) ? CARTOLINA_INTRO : r.manche === "price" ? 0 : 2e3);
+    r.starts_at = now + (isVault(r) ? vaultIntro(r.round) : isChronology(r) ? CHRONOLOGY_INTRO : isMeadow(r) ? MEADOW_INTRO : isPuzzle(r) ? PUZZLE_INTRO : isIdentikit(r) ? IDENTIKIT_INTRO : isShades(r) ? SHADES_INTRO : isSushi(r) ? r.round === 1 ? SUSHI_INTRO_FIRST : SUSHI_INTRO : isFlashback(r) ? r.round === 1 ? FLASHBACK_INTRO_FIRST : FLASHBACK_INTRO : isPunti(r) ? PUNTI_INTRO : isMusic(r) ? MUSIC_INTRO : isCartolina(r) ? CARTOLINA_INTRO : r.manche === "price" ? 0 : 2e3);
     r.remaining_ms = roundDuration(r);
     r.deadline = r.starts_at + r.remaining_ms;
     r.answers = {};
@@ -2489,7 +2582,7 @@ var Goku = class {
     if (r.bonus) return this.settleBonus(r, now);
     let changed = false;
     const complete = /* @__PURE__ */ __name(() => {
-      const ids = isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
+      const ids = isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isSushi(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) ? this.chronologyParticipants(r) : Object.keys(r.players);
       return ids.length > 0 && ids.every((id) => r.answers[id]?.done);
     }, "complete");
     const allAnswered = r.phase === "question" && now >= r.starts_at && now < r.deadline && complete();
@@ -2500,7 +2593,7 @@ var Goku = class {
           r.remaining_ms = 0;
           r.deadline = null;
         } else {
-          r.remaining_ms = isVault(r) ? VAULT_REVEAL - (allAnswered ? VAULT_SOLUTION_AT : 0) : isMeadow(r) ? MEADOW_REVEAL : isPuzzle(r) ? PUZZLE_REVEAL : isIdentikit(r) ? IDENTIKIT_REVEAL + (r.round === IDENTIKIT_ROUNDS ? IDENTIKIT_ALBUM : 0) : 1e4;
+          r.remaining_ms = isVault(r) ? VAULT_REVEAL - (allAnswered ? VAULT_SOLUTION_AT : 0) : isMeadow(r) ? MEADOW_REVEAL : isPuzzle(r) ? PUZZLE_REVEAL : isIdentikit(r) ? IDENTIKIT_REVEAL + (r.round === IDENTIKIT_ROUNDS ? IDENTIKIT_ALBUM : 0) : isSushi(r) ? r.round === SUSHI_ROUNDS ? SUSHI_REVEAL_LAST : SUSHI_REVEAL : 1e4;
           r.deadline = now + r.remaining_ms;
         }
       } else r.deadline = Math.min(r.deadline, now);
@@ -2511,8 +2604,11 @@ var Goku = class {
     if ((force || ["reveal", "finished"].includes(r.phase)) && r.settled < r.round) {
       if (isVault(r)) settleVault(r, this.question(r), allAnswered, addPoints);
       else if (r.manche === "price") settlePrice(r);
-      else for (const [id, a] of Object.entries(r.answers))
-        addPoints(r, id, a.points || 0);
+      else {
+        if (isSushi(r)) sushiBest(r.answers);
+        for (const [id, a] of Object.entries(r.answers))
+          addPoints(r, id, a.points || 0);
+      }
       r.settled = r.round;
       changed = true;
     }
@@ -2583,6 +2679,7 @@ var Goku = class {
     if (isPuzzle(r)) return puzzleItem(r);
     if (isIdentikit(r)) return IDENTIKIT_VIPS[r.identikitOrder[r.round - 1]];
     if (isShades(r)) return SHADES_ITEMS[r.shadesOrder[r.round - 1]];
+    if (isSushi(r)) return r.sushiOrder[r.round - 1];
     if (isFlashback(r)) return FLASHBACK_NEWS[r.flashbackOrder[r.round - 1]];
     if (isPunti(r)) return r.puntiOrder[r.round - 1];
     if (isMusic(r)) return MUSIC_SONGS[r.musicOrder[r.round - 1]];
@@ -2639,6 +2736,7 @@ var Goku = class {
     const puzzle = isPuzzle(r) && question;
     const identikit = isIdentikit(r) && question;
     const shades = isShades(r) && question;
+    const sushi = isSushi(r) && question;
     const flashback = isFlashback(r) && question;
     const punti = isPunti(r) && question;
     const music = isMusic(r) && question;
@@ -2703,6 +2801,7 @@ var Goku = class {
         }
       } : {},
       ...identikit ? { identikit: identikitSnapshot(r, identikit, cultureRevealed, remaining, s.id) } : {},
+      ...sushi ? { sushi: sushiSnapshot(r, sushi, cultureRevealed, s.id) } : {},
       ...shades ? {
         shades: {
           total: SHADES_ROUNDS,
@@ -2997,7 +3096,7 @@ var Goku = class {
         players: {},
         answers: {},
         name_filter: p.name_filter !== false,
-        ...selectedQuiz === "culture" ? { culture_order: 2, population_year: populationYear, population_pairs: drawPopulationPairs(), chronologyOrder: drawChronology(), vaultOrder: drawVault(), meadowOrder: drawMeadow(), puzzleOrder: drawPuzzle(), identikitOrder: drawIdentikit(), shadesOrder: drawShades(), flashbackOrder: drawFlashback(), puntiOrder: drawPunti(), musicOrder: drawMusic(), cartolinaOrder: drawCartolina() } : {},
+        ...selectedQuiz === "culture" ? { culture_order: 2, population_year: populationYear, population_pairs: drawPopulationPairs(), chronologyOrder: drawChronology(), vaultOrder: drawVault(), meadowOrder: drawMeadow(), puzzleOrder: drawPuzzle(), identikitOrder: drawIdentikit(), sushiOrder: drawSushi(), flashbackOrder: drawFlashback(), puntiOrder: drawPunti(), musicOrder: drawMusic(), cartolinaOrder: drawCartolina() } : {},
         ...selectedQuiz === "pokemon" ? { order, priceOrder: selectPriceCards(quiz_default.priceCards) } : {}
       };
       this.put("room", r2.id, r2);
@@ -3049,7 +3148,7 @@ var Goku = class {
     if (action === "bonus") return this.bonusAction(s, r, p, now);
     if (action === "answer") {
       if (!r.players[s.id]) fail("Solo giocatori");
-      if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
+      if (p.round !== r.round || (isVault(r) || isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isSushi(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r) || p.manche === 3) && p.manche !== r.manche) fail("Domanda non pi\xF9 attuale");
       const answer = r.answers[s.id] || {
         attempts: 0,
         done: false,
@@ -3181,6 +3280,31 @@ var Goku = class {
         const points = flashbackScore(p.answer, flashbackYear(this.question(r)));
         const result2 = { done: true };
         r.answers[s.id] = { ...answer, done: true, choice: p.answer, points, requests: { [p.request_id]: result2 } };
+        this.recordPoll(r, s.id, now);
+        r.revision++;
+        this.settle(r);
+        this.put("room", r.id, r);
+        this.changed.add(r.id);
+        return result2;
+      }
+      if (isSushi(r)) {
+        const receipt = answer.requests[p.request_id];
+        if (receipt) return receipt;
+        if (r.phase !== "question" || now < r.starts_at || now >= r.deadline) fail("Il nastro \xE8 fermo");
+        if (answer.done) fail("Hai gi\xE0 servito tutti i tavoli");
+        if (answer.last && now - answer.last < 150) fail("Piano, chef!", 429);
+        if (!Number.isInteger(p.answer?.plate)) fail("Piatto non valido", 400);
+        const served = sushiServe(this.question(r), p.answer.plate, p.answer.table, answer, now);
+        if (served.error) fail(served.error, 400);
+        Object.assign(answer, served.a, { last: now });
+        const result2 = { ...served.out, total: answer.points, done: !!answer.done };
+        const keys2 = Object.keys(answer.requests);
+        if (keys2.length >= 20) delete answer.requests[keys2[0]];
+        answer.requests[p.request_id] = result2;
+        r.answers[s.id] = answer;
+        if (r.sushi_feed?.round !== r.round) r.sushi_feed = { round: r.round, items: [], count: 0 };
+        r.sushi_feed.count++;
+        r.sushi_feed.items = [...r.sushi_feed.items, { n: r.sushi_feed.count, nickname: r.players[s.id].nickname, t: served.out.result === "wasabi" ? -1 : p.answer.table, result: served.out.result, points: served.out.points || 0 }].slice(-12);
         this.recordPoll(r, s.id, now);
         r.revision++;
         this.settle(r);
@@ -3448,7 +3572,7 @@ var Goku = class {
   async handleDisconnect(room) {
     await this.ctx.blockConcurrencyWhile(async () => {
       const r = this.get("room", room);
-      const changed = r && (isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r)) && this.settle(r);
+      const changed = r && (isTimeline(r) || isPuzzle(r) || isIdentikit(r) || isShades(r) || isSushi(r) || isFlashback(r) || isPunti(r) || isMusic(r) || isCartolina(r)) && this.settle(r);
       await this.broadcast(room);
       if (changed) await this.schedule();
     });
@@ -3471,6 +3595,10 @@ export {
   IDENTIKIT_VIPS,
   inappropriateName,
   shadesScore,
+  SUSHI_TABLES,
+  drawSushi,
+  sushiServe,
+  sushiBest,
   flashbackScore,
   puntiScore,
   drawPunti,

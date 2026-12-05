@@ -5,9 +5,9 @@
 import { createSprite, W } from "./mascot.js";
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const IDS = ["population", "chronology", "puzzle", "meadow", "vault", "identikit", "shades", "flashback", "punti", "cartolina", "music"];
-const NAMES = ["Popolazione", "Cronologia", "Il Museo", "Prato fiorito", "Per un pelo", "Identikit", "50 Sfumature", "Flashback", "Punti di vista", "Cartolina dal passato", "Moooseca!"];
-const MANCHE_TITLE = ["Anagrafe vivente", "Macchina del tempo", "Incastro perfetto", "Artificiere del prato", "Precisione al millimetro", "Paparazzo d'oro", "Occhio da pittore", "Archivio ambulante", "Occhio panoramico", "GPS umano", "Orecchio d'oro"];
+const IDS = ["population", "chronology", "puzzle", "meadow", "vault", "identikit", "sushi", "flashback", "punti", "cartolina", "music"];
+const NAMES = ["Popolazione", "Cronologia", "Il Museo", "Prato fiorito", "Per un pelo", "Identikit", "All you can quiz", "Flashback", "Punti di vista", "Cartolina dal passato", "Moooseca!"];
+const MANCHE_TITLE = ["Anagrafe vivente", "Macchina del tempo", "Incastro perfetto", "Artificiere del prato", "Precisione al millimetro", "Paparazzo d'oro", "Chef stellato", "Archivio ambulante", "Occhio panoramico", "GPS umano", "Orecchio d'oro"];
 
 /* ---------- Battute di Biscotto (scelte con un seme dalla stanza: tutti gli schermi dicono la stessa) ---------- */
 const L = {

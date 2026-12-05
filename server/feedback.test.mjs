@@ -46,7 +46,7 @@ test("fine naturale: finished_at e tutte le 11 manche giocate, in ordine", () =>
   assert.equal(r.finished_at, now);
   const pub = g.publicRoom(r);
   assert.equal(pub.finished_at, now);
-  assert.deepEqual(pub.manche_played.map((m) => m.id), ["population", "chronology", "puzzle", "meadow", "vault", "identikit", "shades", "flashback", "punti", "cartolina", "music"]);
+  assert.deepEqual(pub.manche_played.map((m) => m.id), ["population", "chronology", "puzzle", "meadow", "vault", "identikit", "sushi", "flashback", "punti", "cartolina", "music"]);
   assert.deepEqual(pub.manche_played[0], { id: "population", name: "Popolazione" });
   assert.equal(pub.manche_played[10].name, "Moooseca!");
 });

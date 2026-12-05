@@ -4,18 +4,23 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 
 ## Come lavorare
 - Spiega in italiano semplice: l'utente non sa programmare.
-- Stile: catchy (animazioni, immagini, giochi), **mobile first** (touch, verticale, vibrazione), tono da quizzer professionista, UX semplice.
+- Stile: catchy (animazioni, immagini, giochi), **mobile first** (touch, verticale, vibrazione), tono da quizzer professionista.
 - Codice: minimo indispensabile, nello stile esistente; dichiara le ipotesi; verifica prima di dire "fatto". Segnala il codice morto altrui, non cancellarlo.
 - File enormi (`app.js`, `app.css`, `server/worker-index.js`): cerca prima, apri solo le righe giuste. `app.js` è un bundle compresso senza sorgente aggiornato: modificalo con sostituzioni mirate.
 - Browser: `read_page`/`javascript_tool`; al massimo uno screenshot finale (telefono in verticale).
-- Un compito per sessione; finito e pubblicato, suggerisci una sessione nuova. Subagent `haiku` solo se fanno risparmiare.
+- Un compito per sessione; finito e pubblicato, suggerisci una sessione nuova. Subagent `haiku` o sonnet solo se fanno risparmiare token.
 - Prima di toccare una parte, leggi il suo file in `docs/`.
+- usa sempre /advisor per coordinare modelli minori per lo sviluppo
+- /grill me per domande, suggerisci sempre migliorie, sii creativo. 
+- evita: scroll mobile  desktop,scritte sovrapposte, effetto AI slop 
+- Aggiungi animazioni e sistema di rewarding
+- usa skill che ti servono, aggiungi tutte le skill che non hai cercandole tramite /find skill
 
 ## Mappa (dettagli in docs/)
 - Quiz originale Pixelcard (giocatore singolo): `index.html`, `style.css`, `game.js` → [docs/pixelcard.md](docs/pixelcard.md)
 - Multiplayer, dashboard, mascotte, immagini: `play/ host/ admin/ invite/` (4 HTML identici), `app.js`, `app.css`, `dashboard.*`, `mascot.js` → [docs/multiplayer.md](docs/multiplayer.md)
-- Cultura generale, 11 manche: Popolazione, Cronologia, Il Museo, Prato fiorito, Per un pelo, Identikit, 50 Sfumature, Flashback, Punti di vista, Cartolina, Moooseca!
-  - [Il Museo](docs/manche-puzzle.md) · [Identikit](docs/manche-identikit.md) · [50 Sfumature](docs/manche-50-sfumature.md) · [Flashback](docs/manche-flashback.md) · [Punti di vista](docs/manche-punti-di-vista.md) · [Cartolina](docs/manche-cartolina.md) · [Moooseca!](docs/manche-moooseca.md)
+- Cultura generale, 11 manche: Popolazione, Cronologia, Il Museo, Prato fiorito, Per un pelo, Identikit, All you can quiz, Flashback, Punti di vista, Cartolina, Moooseca!
+  - [Il Museo](docs/manche-puzzle.md) · [Identikit](docs/manche-identikit.md) · [All you can quiz](docs/manche-all-you-can-quiz.md) · [Flashback](docs/manche-flashback.md) · [Punti di vista](docs/manche-punti-di-vista.md) · [Cartolina](docs/manche-cartolina.md) · [Moooseca!](docs/manche-moooseca.md)
   - [Round bonus Imprevisto](docs/bonus-imprevisto.md) (dopo le manche 3, 6, 9)
 - Test: `node --test server/` (punteggi e coerenza dei dati copiati nel server).
 
