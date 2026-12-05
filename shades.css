@@ -85,9 +85,8 @@
 #shades-art {
   position: relative; aspect-ratio: var(--ratio);
   width: min(100cqw, 100cqh * var(--ratio));
-  /* Nessuna cornice, nessun bordo: il disegno sta da solo. Dietro, un alone di luce morbido (non un rettangolo)
-     tiene leggibili anche le parti nere o blu scuro sul fondo della pagina */
-  filter: drop-shadow(0 14px 22px #0008);
+  /* Nessuna cornice, nessun bordo, nessuna ombra: il disegno sta da solo. Dietro, un alone di luce morbido
+     (non un rettangolo) tiene leggibili anche le parti nere o blu scuro sul fondo della pagina */
 }
 #shades-canvas { position: relative; isolation: isolate; }
 #shades-canvas::before {
@@ -128,8 +127,10 @@
 }
 .host #shades-tools, #shades-stage[data-phase="reveal"] #shades-tools { display: none; }
 #shades-mixer { display: grid; gap: var(--row-gap); }
-.shades-slider { display: grid; grid-template-columns: 4.9em minmax(0, 1fr); align-items: center; column-gap: 12px; }
-.shades-slider label { color: var(--cg-ink); font: 800 clamp(.88rem, 3.6vw, 1rem)/1 var(--cg-title); letter-spacing: -.01em; }
+.shades-slider { display: grid; grid-template: "label value" auto "track track" auto / minmax(0, 1fr) auto; align-items: end; gap: 6px 12px; }
+.shades-slider label { grid-area: label; color: var(--cg-ink); font: 800 clamp(.88rem, 3.6vw, 1rem)/1 var(--cg-title); letter-spacing: -.01em; }
+.shades-value { grid-area: value; color: var(--cg-muted); font: 700 clamp(.82rem, 3.2vw, .95rem)/1 var(--cg-text); font-variant-numeric: tabular-nums; }
+.shades-slider .shades-track { grid-area: track; }
 .shades-track {
   position: relative; height: var(--track); border-radius: 999px; cursor: pointer;
   touch-action: none; -webkit-user-select: none; user-select: none;
@@ -154,25 +155,29 @@
 .shades-track[data-drag] i { transform: translate(-50%, -50%) scale(1.18); }
 /* Prima del via e dopo lo scadere: strumenti spenti, in grigio */
 #shades-mixer[data-disabled] .shades-track { cursor: default; opacity: .35; filter: grayscale(1); }
-#shades-mixer[data-disabled] label { color: var(--cg-muted); }
+#shades-mixer[data-disabled] :is(label, .shades-value) { color: var(--cg-muted); }
+#shades-mixer[data-disabled] .shades-value { visibility: hidden; }
 .shades-slider:has(input:focus-visible) .shades-track { outline: 3px solid var(--cg-accent); outline-offset: 3px; }
-#shades-send {
+#app #shades-send {
   display: flex; justify-content: center; align-items: center; gap: 10px;
   min-height: var(--send-h); border: 0; border-radius: 14px; background: var(--cg-accent); color: var(--cg-accent-ink);
   font: 800 1.1rem/1 var(--cg-title); cursor: pointer; box-shadow: 0 4px 0 #9c8240; touch-action: manipulation;
   transition: transform .12s var(--shades-ease), box-shadow .12s;
 }
-#shades-send i { width: 22px; aspect-ratio: 1; border-radius: 50%; background: var(--pick); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #0003; }
-#shades-send:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #9c8240; }
-#shades-send:focus-visible { outline: 3px solid var(--cg-ink); outline-offset: 3px; }
-#shades-send:disabled { cursor: default; background: var(--cg-panel); color: var(--cg-muted); box-shadow: none; }
-#shades-send:disabled i { opacity: .35; }
-/* Colore consegnato: stessa altezza degli strumenti, cosi' il disegno non salta */
+#app #shades-send i { width: 22px; aspect-ratio: 1; border-radius: 50%; background: var(--pick); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #0003; }
+@media (hover: hover) { #app #shades-send:hover:enabled { background: #f0d68a; } }
+#app #shades-send:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #9c8240; }
+#app #shades-send:focus-visible { outline: 3px solid var(--cg-ink); outline-offset: 3px; }
+#app #shades-send:disabled { cursor: default; background: var(--cg-panel); color: var(--cg-muted); box-shadow: none; }
+#app #shades-send:disabled i { opacity: .35; }
+/* Colore consegnato: il riquadro copre gli strumenti (che restano al loro posto, invisibili), cosi' il disegno non salta */
+#shades-tools { position: relative; }
 #shades-done { display: none; }
-#shades-stage[data-done] :is(#shades-mixer, #shades-send) { display: none; }
+#shades-stage[data-done] #shades-mixer, #app #shades-stage[data-done] #shades-send { visibility: hidden; }
 #shades-stage[data-done][data-phase="question"] #shades-done {
+  position: absolute; inset: 0; z-index: 1;
   display: flex; align-items: center; justify-content: center; gap: 16px; box-sizing: border-box;
-  min-height: calc(3 * var(--track) + 2 * var(--row-gap) + var(--send-h) + clamp(12px, 1.9svh, 18px)); margin: 0; padding: 16px; border-radius: 16px;
+  margin: 0; padding: 16px; border-radius: 16px;
   background: var(--cg-panel); color: var(--cg-ink); font: 800 1.15rem/1.25 var(--cg-title);
   animation: shades-rise .4s var(--shades-ease);
 }
@@ -249,8 +254,9 @@
   .player #shades-prompt span { font-size: 1.3rem; }
   .player #shades-tools { --track: 56px; --row-gap: 20px; }
   .player .shades-slider label { font-size: 1.2rem; }
+  .player .shades-value { font-size: 1.05rem; }
   .player #shades-tools { --send-h: 64px; }
-  .player #shades-send { font-size: 1.35rem; }
+  .player #app #shades-send { font-size: 1.35rem; }
   .player #shades-result { font-size: 1.7rem; }
   .player #shades-hint, .player #shades-board li, .player .shades-swatch { font-size: 1.1rem; }
 }
@@ -282,7 +288,10 @@
   .player #shades-stage[data-phase="reveal"] { grid-template: "hud hud" auto "easel side" minmax(0, 1fr) / minmax(0, 1fr) minmax(240px, 46%); }
   .player #shades-easel { grid-template-rows: auto minmax(60px, 1fr); }
   .player #shades-tools { align-content: center; min-height: 0; --track: clamp(30px, 9svh, 40px); --row-gap: clamp(8px, 3svh, 14px); }
-  .player #shades-stage[data-done][data-phase="question"] #shades-done { min-height: 0; height: 100%; }
+  /* Poca altezza: etichetta e valore a sinistra della striscia, non sopra */
+  .player .shades-slider { grid-template: "label track" auto "value track" auto / 5.2em minmax(0, 1fr); align-items: center; gap: 2px 10px; }
+  .player .shades-slider label { align-self: end; }
+  .player .shades-value { align-self: start; font-size: .78rem; }
   .player #shades-stage[data-phase="reveal"] #shades-side { align-content: center; overflow-y: auto; }
   .player #shades-clock { width: 52px; font-size: 20px; }
   .player #shades-title { font-size: 1.5rem; }
@@ -294,6 +303,7 @@
   .player .shades-swatch { font-size: .75rem; gap: 2px; }
   .player #shades-stage[data-phase="reveal"] #shades-easel { gap: 6px; }
   .player #shades-result { font-size: 1rem; }
+  .player #shades-board small { display: none; }
 }
 
 /* Maxischermo: i testi crescono con lo schermo, per essere letti dal fondo della sala */
