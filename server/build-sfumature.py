@@ -119,6 +119,9 @@ def main():
     code = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: block, code, flags=re.S)
     open(WORKER, "w", encoding="utf-8").write(code)
 
+    # Copia per il quiz in solitaria della home (index.html): li' il colore serve nel browser
+    json.dump(items, open(os.path.join(ROOT, "sfumature.json"), "w", encoding="utf-8"), ensure_ascii=False)
+
     lines = [l.rstrip("\n") for l in open(DEPLOY, encoding="utf-8") if l.strip() and not l.startswith(ASSETS + "/")]
     open(DEPLOY, "w", encoding="utf-8").write("\n".join(sorted(lines + sorted(used))) + "\n")
     print(f"50 Sfumature pronto: {len(items)} elementi in {ASSETS}/")

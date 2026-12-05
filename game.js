@@ -1,256 +1,343 @@
-'use strict';
+// "50 Sfumature" in solitaria (home del sito): una zona del disegno e' bianca, ricrea il colore originale.
+// Tutto nel browser: i disegni e i colori giusti stanno in sfumature.json (lo scrive server/build-sfumature.py).
+const el = (id) => document.getElementById(id);
+const ROUNDS = 6, DURATION = 60000, INTRO = 3000, MAX = 200, BEST_KEY = "goku-sfumature-best";
+const PAINTS = ["#e4572e", "#f2a541", "#f3d34a", "#5bb36a", "#2fb8a6", "#3d8fd1", "#6a5fd6", "#c64ca3"];
+const NAMES = { h: "Tinta", s: "Intensità", v: "Luce" };
+const game = el("game");
+const bars = { h: el("bar-h"), s: el("bar-s"), v: el("bar-v") };
+const mixer = el("mixer");
+const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
+const pick = (list, n) => [...list].sort(() => Math.random() - .5).slice(0, n);
 
-const cards = [
-  { name: 'Skarmory', image: 'show_skarmory-illustration-rare-209-191-surging-sparks.webp' },
-  { name: 'Poliwhirl', image: 'poliwhirlcard.webp' },
-  { name: 'Chatot', image: 'Chaototcard.jpg' },
-  { name: 'Joltik', image: 'wht.116.joltik.png' },
-  { name: 'Fomantis', image: 'pbl.085.fomantis.png' },
-  { name: 'Heliolisk', image: 'asc.229.heliolisk.png' }
-];
-const $ = id => document.getElementById(id);
-const duration = 30000;
-let pokedex = [], index = 0, score = 0, phase = 'idle';
-let phaseStart = 0, roundStart = 0, pausedAt = null, pausedDuration = 0;
-let attempts = 0;
-const pixels = $('pixels');
-const pixelContext = pixels.getContext('2d');
+// score:start (copia di shadesScore del server: server/solo-score.test.mjs controlla che restino uguali)
+const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+function hsvRgb({ h, s, v }) {
+  const f = (n) => {
+    const k = (n + h / 60) % 6;
+    return Math.round(v / 100 * (1 - s / 100 * Math.max(0, Math.min(k, 4 - k, 1))) * 255);
+  };
+  return [f(5), f(3), f(1)];
+}
+function rgbHsv([r, g, b]) {
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  const h = !d ? 0 : max === r ? (g - b) / d % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s: max ? d / max * 100 : 0, v: max / 2.55 };
+}
+function rgbLab(rgb) {
+  const [r, g, b] = rgb.map((c) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const xyz = [(r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047, r * 0.2126 + g * 0.7152 + b * 0.0722, (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883];
+  const [x, y, z] = xyz.map((t) => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function ciede2000([L1, a1, b1], [L2, a2, b2]) {
+  const rad = Math.PI / 180, C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), Cm = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Cm ** 7 / (Cm ** 7 + 25 ** 7)));
+  const p1 = a1 * (1 + G), p2 = a2 * (1 + G), c1 = Math.hypot(p1, b1), c2 = Math.hypot(p2, b2);
+  const h1 = (Math.atan2(b1, p1) / rad + 360) % 360, h2 = (Math.atan2(b2, p2) / rad + 360) % 360;
+  let dh = c1 * c2 ? h2 - h1 : 0;
+  if (dh > 180) dh -= 360;
+  else if (dh < -180) dh += 360;
+  const dH = 2 * Math.sqrt(c1 * c2) * Math.sin(dh / 2 * rad), Lm = (L1 + L2) / 2, cm = (c1 + c2) / 2;
+  const hm = !(c1 * c2) ? h1 + h2 : Math.abs(h1 - h2) <= 180 ? (h1 + h2) / 2 : (h1 + h2 + (h1 + h2 < 360 ? 360 : -360)) / 2;
+  const T = 1 - 0.17 * Math.cos((hm - 30) * rad) + 0.24 * Math.cos(2 * hm * rad) + 0.32 * Math.cos((3 * hm + 6) * rad) - 0.2 * Math.cos((4 * hm - 63) * rad);
+  const SL = 1 + 0.015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), SC = 1 + 0.045 * cm, SH = 1 + 0.015 * cm * T;
+  const RT = -2 * Math.sqrt(cm ** 7 / (cm ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * rad);
+  return Math.sqrt(((L2 - L1) / SL) ** 2 + ((c2 - c1) / SC) ** 2 + (dH / SH) ** 2 + RT * ((c2 - c1) / SC) * (dH / SH));
+}
+function shadesScore(guess, targetHex) {
+  const target = hexRgb(targetHex), t = rgbHsv(target);
+  const dE = ciede2000(rgbLab(hsvRgb(guess)), rgbLab(target));
+  const base = 10 / (1 + (dE / 25.25) ** 1.55);
+  const hueDiff = Math.min(Math.abs(guess.h - t.h), 360 - Math.abs(guess.h - t.h));
+  const sat = Math.min(guess.s * guess.v, t.s * t.v) / 100;
+  const recovery = (10 - base) * Math.max(0, 1 - (hueDiff / 25) ** 1.5) * Math.min(1, sat / 30) * 0.25;
+  const penalty = base * Math.max(0, (hueDiff - 30) / 150) * Math.min(1, sat / 40) * 0.15;
+  const score = Math.min(10, Math.max(0, base + recovery - penalty));
+  return { accuracy: Math.round(score * 10), points: Math.round(score / 10 * MAX) };
+}
+// score:end
 
-$('music').volume = Number($('volume').value) / 100;
-$('volume').addEventListener('input', () => {
-  $('music').volume = Number($('volume').value) / 100;
-});
+const hsvToHex = (c) => "#" + hsvRgb(c).map((n) => n.toString(16).padStart(2, "0")).join("");
+const current = () => ({ h: +bars.h.value, s: +bars.s.value, v: +bars.v.value });
 
-function normalize(name) {
-  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+let items = [], order = [], round = 0, total = 0, results = [], startedAt = 0, timer = 0, touched = false, done = true;
+
+// Titolo con ogni lettera di un colore diverso
+for (const node of document.querySelectorAll(".rainbow")) {
+  node.setAttribute("aria-label", node.textContent);
+  node.replaceChildren(...[...node.textContent].map((ch, i) => {
+    const span = document.createElement("span");
+    span.textContent = ch === " " ? " " : ch;
+    span.setAttribute("aria-hidden", "true");
+    if (ch.trim()) span.style.cssText = `color:${PAINTS[i % PAINTS.length]};--i:${i}`;
+    return span;
+  }));
 }
 
-function levenshtein(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= b.length; j++) {
-      next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]));
-    }
-    row = next;
-  }
-  return row[b.length];
+function show(screen) {
+  for (const id of ["home", "game", "final"]) el(id).hidden = id !== screen;
+  document.body.dataset.screen = screen;
 }
 
-function resolveName(text) {
-  const input = normalize(text);
-  if (!input) return null;
-  if (pokedex.includes(input)) return input;
-  let best = Infinity, matches = [];
-  for (const name of pokedex) {
-    const limit = name.length >= 8 ? 2 : name.length >= 4 ? 1 : 0;
-    if (Math.abs(input.length - name.length) > limit) continue;
-    const distance = levenshtein(input, name);
-    if (distance > limit || distance > best) continue;
-    if (distance < best) { best = distance; matches = []; }
-    matches.push(name);
-  }
-  return matches.length === 1 ? matches[0] : null;
+function paintBars() {
+  const c = current();
+  const set = (k, v) => game.style.setProperty(k, v);
+  set("--pick", hsvToHex(c));
+  set("--pick-full", hsvToHex({ h: c.h, s: 100, v: c.v }));
+  set("--pick-bright", hsvToHex({ h: c.h, s: c.s, v: 100 }));
+  set("--pick-gray", hsvToHex({ h: c.h, s: 0, v: c.v }));
+  set("--pick-h", c.h / 359);
+  set("--pick-s", c.s / 100);
+  set("--pick-v", c.v / 100);
+  for (const k of "hsv") bars[k].setAttribute("aria-valuetext", `${NAMES[k]} ${c[k]}${k === "h" ? "°" : "%"}`);
 }
 
-function enableAnswers(enabled) {
-  $('answer').disabled = $('submit').disabled = !enabled;
+// Ogni partita: 2 disegni per categoria (loghi, cartoni, bandiere), in ordine sparso
+function draw() {
+  const cats = [...new Set(items.map((x) => x.category))];
+  const per = ROUNDS / cats.length;
+  const ok = Number.isInteger(per) && cats.every((c) => items.filter((x) => x.category === c).length >= per);
+  return pick(ok ? cats.flatMap((c) => pick(items.filter((x) => x.category === c), per)) : items, ROUNDS);
 }
-
-function remaining(now) {
-  return Math.max(0, duration - ((pausedAt ?? now) - roundStart - pausedDuration));
-}
-
-function renderTime(now) {
-  const left = remaining(now);
-  $('seconds').textContent = `${Math.ceil(left / 1000)}s`;
-  renderPixels(left);
-  return left;
-}
-
-// Draw the original asset at low resolution; CSS enlarges its square pixels.
-// Resolution follows elapsed time and stays unchanged while the round is paused.
-function renderPixels(left, force = false) {
-  const asset = cards[index].asset;
-  const blockSize = 40 - 37 * (1 - left / duration);
-  const width = Math.ceil(310 / blockSize);
-  const height = Math.round(width * asset.naturalHeight / asset.naturalWidth);
-  if (!force && pixels.width === width && pixels.height === height) return;
-  pixels.width = width;
-  pixels.height = height;
-  pixelContext.drawImage(asset, 0, 0, width, height);
-}
-
-function nextCard(now) {
-  if (index === cards.length) {
-    phase = 'finished';
-    $('play-area').hidden = true;
-    $('final').hidden = false;
-    $('final-score').textContent = score;
-    $('round').textContent = '6 / 6 carte';
-    $('replay').focus();
-    return;
-  }
-  phase = 'covered';
-  phaseStart = now;
-  pausedAt = null;
-  pausedDuration = 0;
-  attempts = 0;
-  $('continue').hidden = true;
-  $('points-popup').hidden = true;
-  $('answer-form').hidden = false;
-  $('paused').hidden = true;
-  $('timer').disabled = true;
-  $('timer').setAttribute('aria-pressed', 'false');
-  $('timer').setAttribute('aria-label', 'Metti in pausa il timer');
-  enableAnswers(false);
-  $('answer').value = '';
-  $('message').textContent = '';
-  $('message').classList.remove('won');
-  $('round').textContent = `Carta ${index + 1} / 6`;
-  $('seconds').textContent = '30s';
-  $('card').className = 'card reset';
-  $('pokemon').src = cards[index].image;
-  $('pokemon').alt = 'Pokémon da indovinare';
-  const asset = cards[index].asset;
-  $('card').style.aspectRatio = `${asset.naturalWidth} / ${asset.naturalHeight}`;
-  renderPixels(duration, true);
-}
-
-function finishRound(result, now) {
-  if (phase !== 'active') return;
-  const points = result === 'correct' ? Math.ceil(remaining(now) / 1000) * 10 : 0;
-  score += points;
-  phase = 'result';
-  phaseStart = now;
-  $('score').textContent = score;
-  $('seconds').textContent = '0s';
-  $('timer').disabled = true;
-  enableAnswers(false);
-  $('card').classList.add('revealed');
-  $('pokemon').alt = cards[index].name;
-  $('answer-form').hidden = true;
-  $('continue').hidden = false;
-  if (points > 0) {
-    $('points-popup').textContent = `+${points}`;
-    $('points-popup').hidden = false;
-  }
-  if (result === 'correct') $('message').classList.add('won');
-  $('message').textContent = result === 'correct' ? `Hai vinto ${points} punti!` :
-    (result === 'wrong' ? 'Peccato, hai sbagliato' : 'Tempo scaduto!');
-  $('continue').focus({ preventScroll: true });
-}
-
-// One animation loop drives every phase; elapsed time never depends on frame count.
-function tick(now) {
-  if (phase === 'covered' && now - phaseStart >= 250) {
-    $('card').classList.remove('reset');
-    $('card').classList.add('flipped');
-    phase = 'flipping';
-    phaseStart = now;
-  } else if (phase === 'flipping' && now - phaseStart >= 700) {
-    phase = 'active';
-    roundStart = now;
-    enableAnswers(true);
-    $('timer').disabled = false;
-    $('answer').focus({ preventScroll: true });
-  } else if (phase === 'active' && pausedAt === null) {
-    if (renderTime(now) <= 0) finishRound('timeout', now);
-  }
-  if (phase !== 'finished') requestAnimationFrame(tick);
-}
-
-$('timer').addEventListener('click', () => {
-  if (phase !== 'active') return;
-  const now = performance.now();
-  if (pausedAt === null) {
-    if (remaining(now) <= 0) { finishRound('timeout', now); return; }
-    pausedAt = now;
-    $('card').classList.add('paused');
-    renderTime(now);
-  } else {
-    pausedDuration += now - pausedAt;
-    pausedAt = null;
-    $('card').classList.remove('paused');
-  }
-  const paused = pausedAt !== null;
-  $('paused').hidden = !paused;
-  $('timer').setAttribute('aria-pressed', String(paused));
-  $('timer').setAttribute('aria-label', paused ? 'Riprendi il timer' : 'Metti in pausa il timer');
-  enableAnswers(!paused);
-  if (!paused) $('answer').focus({ preventScroll: true });
-});
-
-$('answer-form').addEventListener('submit', event => {
-  event.preventDefault();
-  if (phase !== 'active' || pausedAt !== null) return;
-  const now = performance.now();
-  if (remaining(now) <= 0) { finishRound('timeout', now); return; }
-  const name = resolveName($('answer').value);
-  if (!name) { $('message').textContent = 'Nome errato, riprova'; return; }
-  if (name === normalize(cards[index].name)) {
-    finishRound('correct', now);
-  } else if (++attempts === 3) {
-    finishRound('wrong', now);
-  } else {
-    const left = 3 - attempts;
-    $('message').textContent = `Non è questo Pokémon! ${left === 1 ? 'Resta 1 tentativo.' : 'Restano 2 tentativi.'}`;
-    $('answer').value = '';
-    $('answer').focus({ preventScroll: true });
-  }
-});
-
-$('continue').addEventListener('click', () => {
-  if (phase !== 'result') return;
-  index++;
-  nextCard(performance.now());
-});
-
-document.addEventListener('keydown', event => {
-  if (!event.shiftKey || event.key.toLowerCase() !== 'n' || event.ctrlKey || event.altKey ||
-      event.metaKey || event.repeat || event.isComposing || phase === 'idle' || phase === 'finished') return;
-  if (event.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
-  event.preventDefault();
-  index++;
-  nextCard(performance.now());
-});
 
 function startGame() {
-  if (phase !== 'idle' && phase !== 'finished') return;
-  // Called synchronously from the user gesture to comply with autoplay policies.
-  $('music').play().catch(() => {
-    $('message').textContent = 'Musica non disponibile. Puoi continuare a giocare.';
-  });
-  score = 0;
-  index = 0;
-  $('score').textContent = '0';
-  $('start-panel').hidden = true;
-  $('final').hidden = true;
-  $('play-area').hidden = false;
-  nextCard(performance.now());
-  requestAnimationFrame(tick);
+  order = draw();
+  round = 0;
+  total = 0;
+  results = [];
+  el("g-score").textContent = "0";
+  show("game");
+  nextRound();
 }
-$('start').addEventListener('click', startGame);
-$('replay').addEventListener('click', startGame);
 
-async function loadGame() {
-  try {
-    const response = await fetch('pokemon_pokedex_nazionale.txt');
-    if (!response.ok) throw new Error('Pokédex');
-    pokedex = [...new Set((await response.text()).split(/\r?\n/)
-      .map(line => line.match(/^\s*\d+\s*-\s*(.+?)\s*$/)?.[1]).filter(Boolean).map(normalize))];
-    if (!pokedex.length || cards.some(card => !pokedex.includes(normalize(card.name)))) throw new Error('Pokédex incompleto');
-    await Promise.all(cards.map(card => new Promise((resolve, reject) => {
-      card.asset = new Image();
-      card.asset.onload = resolve;
-      card.asset.onerror = reject;
-      card.asset.src = card.image;
-    })));
-    $('start').disabled = false;
-    $('start').textContent = 'Gioca';
-  } catch {
-    $('start').textContent = 'Caricamento fallito';
-    $('message').textContent = 'Impossibile caricare carte o Pokédex. Ricarica la pagina da un server web.';
-  }
+function nextRound() {
+  const x = order[round];
+  round += 1;
+  el("g-round").textContent = `${round}/${ROUNDS}`;
+  game.style.setProperty("--ratio", x.ratio);
+  el("g-img").src = x.image;
+  el("g-img").alt = `${x.name}: ${x.part} da colorare`;
+  el("g-fill").style.maskImage = el("g-fill").style.webkitMaskImage = `url("${x.mask}")`;
+  el("g-category").textContent = x.category;
+  el("g-name").textContent = x.name;
+  el("g-part").textContent = `Colora ${x.part}`;
+  el("g-result").textContent = el("g-hint").textContent = "";
+  // Si parte da un colore a caso: nessun vantaggio per chi non tocca nulla
+  bars.h.value = Math.floor(Math.random() * 360);
+  bars.s.value = 35 + Math.floor(Math.random() * 50);
+  bars.v.value = 35 + Math.floor(Math.random() * 50);
+  touched = false;
+  done = false;
+  paintBars();
+  game.dataset.phase = "question";
+  el("send").hidden = false;
+  el("next").hidden = true;
+  startedAt = performance.now() + INTRO;
+  clearInterval(timer);
+  timer = setInterval(tick, 100);
+  tick();
 }
-loadGame();
+
+function tick() {
+  const now = performance.now();
+  const intro = now < startedAt;
+  const remaining = Math.max(0, DURATION - (now - startedAt));
+  const seconds = Math.ceil((intro ? startedAt - now : remaining) / 1000);
+  game.toggleAttribute("data-intro", intro);
+  game.toggleAttribute("data-urgent", !intro && seconds <= 10);
+  el("g-seconds").textContent = String(seconds).padStart(2, "0");
+  const count = intro ? String(seconds) : "";
+  if (el("g-count").textContent !== count) {
+    el("g-count").textContent = count;
+    if (count) vibrate(15);
+  }
+  el("g-phase").textContent = intro ? "Prepara i pennelli…" : "Ricrea il colore originale";
+  el("g-progress").firstElementChild.style.transform = `scaleX(${intro ? 1 : remaining / DURATION})`;
+  setEnabled(!intro);
+  if (!intro && remaining <= 0) finishRound();
+}
+
+function setEnabled(on) {
+  for (const bar of Object.values(bars)) bar.disabled = !on;
+  mixer.toggleAttribute("data-disabled", !on);
+  el("send").disabled = !on;
+}
+
+// Consiglio sul colore consegnato, rispetto all'originale (stesso testo della manche multiplayer)
+function hint(mine, target) {
+  const a = rgbHsv(hexRgb(mine)), b = rgbHsv(hexRgb(target));
+  const hue = Math.min(Math.abs(a.h - b.h), 360 - Math.abs(a.h - b.h));
+  if (hue >= 25 && a.s >= 15 && b.s >= 15) return "Tinta sbagliata: il colore era in un altro punto della striscia Tinta.";
+  if (Math.abs(a.v - b.v) >= 8) return a.v > b.v ? "Un po' troppo chiaro: serviva meno Luce." : "Un po' troppo scuro: serviva più Luce.";
+  if (Math.abs(a.s - b.s) >= 8) return a.s > b.s ? "Troppo acceso: serviva meno Intensità." : "Troppo spento: serviva più Intensità.";
+  if (hue >= 8) return "Luce e Intensità giuste: ritocca appena la Tinta.";
+  return "Occhio da pittore!";
+}
+
+const stars = (acc) => acc >= 90 ? 3 : acc >= 75 ? 2 : acc >= 50 ? 1 : 0;
+
+function finishRound() {
+  if (done) return;
+  done = true;
+  clearInterval(timer);
+  setEnabled(false);
+  const x = order[round - 1];
+  // Tempo scaduto senza toccare i cursori: niente punti (come nel multiplayer)
+  const mine = touched ? hsvToHex(current()) : null;
+  const { accuracy, points } = mine ? shadesScore(current(), x.color) : { accuracy: 0, points: 0 };
+  results.push({ ...x, mine, accuracy, points });
+  game.dataset.phase = "reveal";
+  game.removeAttribute("data-urgent");
+  game.style.setProperty("--answer", x.color);
+  game.style.setProperty("--mine", mine || "transparent");
+  el("g-mine").toggleAttribute("data-empty", !mine);
+  el("g-hex").textContent = x.color.toUpperCase();
+  el("g-phase").textContent = "Ecco il colore giusto";
+  const s = stars(accuracy);
+  el("g-result").textContent = mine ? `${"★".repeat(s)}${"☆".repeat(3 - s)} Precisione ${accuracy}% · +${points}` : "Tempo scaduto · 0 punti";
+  el("g-hint").textContent = mine ? hint(mine, x.color) : "La prossima volta premi Consegna prima dello scadere.";
+  el("g-result").dataset.stars = s;
+  addPoints(points);
+  vibrate(s === 3 ? [40, 60, 140] : s ? 40 : [20, 40, 20]);
+  if (s === 3) setTimeout(() => confetti([x.color, mine]), 700);
+  el("send").hidden = true;
+  el("next").hidden = false;
+  el("next").textContent = round < ROUNDS ? "Prossimo disegno" : "Vedi il risultato";
+  setTimeout(() => el("next").focus({ preventScroll: true }), 50);
+}
+
+// Punteggio che sale a scatti, con il "+N" che vola via
+function addPoints(points) {
+  const from = total;
+  total += points;
+  if (!points) return;
+  const pop = el("g-pop");
+  pop.textContent = `+${points}`;
+  pop.classList.remove("go");
+  void pop.offsetWidth;
+  pop.classList.add("go");
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 900);
+    el("g-score").textContent = Math.round(from + points * (1 - (1 - k) ** 3));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+const TITLES = [
+  [1080, "Maestro del colore", "🎨"],
+  [900, "Occhio da pittore", "🖌️"],
+  [700, "Pennello sicuro", "✏️"],
+  [450, "Apprendista colorista", "🖍️"],
+  [0, "Daltonico in incognito", "🙈"],
+];
+
+function finishGame() {
+  show("final");
+  const [, title, icon] = TITLES.find(([min]) => total >= min);
+  el("f-badge").textContent = icon;
+  el("f-title").textContent = title;
+  const best = +localStorage.getItem(BEST_KEY) || 0;
+  const record = total > best;
+  if (record) localStorage.setItem(BEST_KEY, total);
+  el("f-record").hidden = !record;
+  el("f-palette").replaceChildren(...results.map((r, i) => {
+    const li = document.createElement("li");
+    li.style.setProperty("--i", i);
+    li.style.setProperty("--a", r.color);
+    li.style.setProperty("--m", r.mine || "transparent");
+    if (!r.mine) li.dataset.empty = "";
+    const name = document.createElement("span");
+    name.textContent = r.name;
+    const pts = document.createElement("b");
+    pts.textContent = `${r.accuracy}%`;
+    li.append(document.createElement("i"), name, pts);
+    return li;
+  }));
+  // Il totale conta da 0 al punteggio finale
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 1400);
+    el("f-score").textContent = Math.round(total * (1 - (1 - k) ** 3));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  vibrate(record ? [60, 80, 60, 80, 200] : 60);
+  if (record || total >= 900) setTimeout(() => confetti(results.map((r) => r.color)), 500);
+}
+
+// Coriandoli fatti di gocce di colore
+function confetti(colors) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = el("confetti"), ctx = canvas.getContext("2d");
+  const dpr = devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+  const palette = [...colors.filter(Boolean), ...PAINTS];
+  const drops = Array.from({ length: 90 }, () => ({
+    x: innerWidth / 2, y: innerHeight * .45,
+    vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 10,
+    r: 4 + Math.random() * 6, c: palette[Math.floor(Math.random() * palette.length)],
+  }));
+  const t0 = performance.now();
+  const frame = (t) => {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const d of drops) {
+      d.vy += .45; d.x += d.vx; d.y += d.vy; d.vx *= .99;
+      ctx.fillStyle = d.c;
+      ctx.beginPath();
+      ctx.ellipse(d.x, d.y, d.r, d.r * 1.25, Math.atan2(d.vy, d.vx), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (t - t0 < 2400) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  };
+  requestAnimationFrame(frame);
+}
+
+// Cursori trascinabili col dito: ognuno pilota la sua barra nascosta (che resta per tastiera e lettori di schermo)
+const clamp01 = (n) => Math.min(1, Math.max(0, n));
+for (const track of mixer.querySelectorAll(".track")) {
+  const bar = bars[track.parentElement.dataset.bar];
+  const at = (event) => {
+    const r = track.getBoundingClientRect(), inset = r.height / 2;
+    const value = Math.round(clamp01((event.clientX - r.left - inset) / (r.width - 2 * inset)) * +bar.max);
+    if (+bar.value !== value) { bar.value = value; paintBars(); }
+    touched = true;
+  };
+  track.addEventListener("pointerdown", (event) => {
+    if (mixer.hasAttribute("data-disabled")) return;
+    event.preventDefault();
+    track.setPointerCapture(event.pointerId);
+    track.setAttribute("data-drag", "");
+    at(event);
+  });
+  track.addEventListener("pointermove", (event) => { if (track.hasPointerCapture(event.pointerId)) at(event); });
+  const end = () => { if (track.hasAttribute("data-drag")) { track.removeAttribute("data-drag"); vibrate(8); } };
+  track.addEventListener("pointerup", end);
+  track.addEventListener("pointercancel", end);
+}
+for (const bar of Object.values(bars)) bar.addEventListener("input", () => { touched = true; paintBars(); });
+
+el("send").addEventListener("click", () => { touched = true; vibrate([30, 40, 30]); finishRound(); });
+el("next").addEventListener("click", () => (round < ROUNDS ? nextRound() : finishGame()));
+el("start").addEventListener("click", startGame);
+el("replay").addEventListener("click", startGame);
+
+const best = +localStorage.getItem(BEST_KEY) || 0;
+if (best) {
+  el("best").hidden = false;
+  el("best").textContent = `Il tuo record: ${best} punti`;
+}
+
+fetch("sfumature.json")
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    items = data;
+    el("start").disabled = false;
+    el("start").textContent = "Gioca";
+  })
+  .catch(() => { el("start").textContent = "Errore di caricamento: ricarica la pagina"; });

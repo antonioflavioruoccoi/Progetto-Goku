@@ -2,45 +2,69 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#164b70">
-  <title>Pixelcard</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="game.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1629">
+  <title>50 Sfumature · Dr. Goku</title>
+  <link rel="stylesheet" href="style.css?v=sfumature">
+  <script src="game.js?v=sfumature" defer></script>
 </head>
-<body>
-  <label class="audio-control" for="volume">Volume <input id="volume" type="range" min="0" max="100" value="70" aria-label="Volume della musica"></label>
-  <main>
-    <header><h1 aria-label="Pixelcard"><span aria-hidden="true">P</span><span aria-hidden="true">i</span><span aria-hidden="true">x</span><span aria-hidden="true">e</span><span aria-hidden="true">l</span><span aria-hidden="true">c</span><span aria-hidden="true">a</span><span aria-hidden="true">r</span><span aria-hidden="true">d</span></h1><p>Indovina la carta nascosta. Rispondi subito per ottenere più punti dei tuoi rivali.</p></header>
-    <p style="text-align:center"><a href="play/" style="color:white">Gioca multiplayer</a> · <a href="host/" style="color:white">Area Host</a></p>
-    <div class="scoreboard"><span id="round">6 carte · 30 secondi</span><span class="score-total">Punti <strong id="score">0</strong><span id="points-popup" aria-hidden="true" hidden></span></span></div>
-    <section id="play-area" aria-label="Quiz Pokémon">
-      <div class="timer-row">
-        <button id="timer" disabled aria-label="Metti in pausa il timer" aria-pressed="false"><img src="timerball.png" alt=""><span id="seconds">30s</span></button>
-        <span id="paused" hidden>IN PAUSA</span>
-      </div>
-      <div class="scene">
-        <div id="card" class="card">
-          <div class="face back"><img src="da modificare.webp" alt="Dorso della carta Pokémon"></div>
-          <div class="face front"><img id="pokemon" alt="Pokémon da indovinare"><canvas id="pixels" role="img" aria-label="Carta Pokémon pixelata"></canvas></div>
-        </div>
-        <div id="start-panel" class="start-panel"><p>Chi è quel Pokémon?</p><button id="start" disabled>Caricamento…</button></div>
-      </div>
-      <form id="answer-form" autocomplete="off">
-        <img src="pokeball.webp" alt="">
-        <input id="answer" aria-label="Nome del Pokémon" aria-describedby="message" placeholder="Indovina il Pokémon" spellcheck="false" disabled>
-        <button id="submit" disabled>Invia</button>
-      </form>
-      <p id="message" role="status" aria-live="polite"></p>
-      <button id="continue" hidden>Continua</button>
+<body data-screen="home">
+  <main id="app">
+    <!-- Schermata iniziale -->
+    <section id="home" class="screen" aria-labelledby="home-title">
+      <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 id="home-title" class="rainbow">50 Sfumature</h1>
+      <p class="lead">Una parte del disegno è <b>bianca</b>. Mescola Tinta, Intensità e Luce e ricrea il colore originale.</p>
+      <ul class="rules">
+        <li><b>6</b> disegni</li>
+        <li><b>60</b> secondi</li>
+        <li>fino a <b>200</b> punti</li>
+      </ul>
+      <p id="best" class="best" hidden></p>
+      <button id="start" class="cta" disabled>Caricamento…</button>
+      <p class="links"><a href="play/">Gioca in multiplayer</a> · <a href="host/">Area Host</a></p>
     </section>
-    <section id="final" class="final" hidden>
-      <img src="pokeball.webp" alt="">
-      <h2>Quiz completato!</h2><p>Il tuo punteggio totale</p>
-      <p class="final-score"><strong id="final-score">0</strong> / 1800</p>
-      <button id="replay">Rigioca</button>
+
+    <!-- Partita -->
+    <section id="game" class="screen" aria-labelledby="g-title" hidden>
+      <header class="hud">
+        <div>
+          <h2 id="g-title"><span class="rainbow">50 Sfumature</span> <span id="g-round"></span></h2>
+          <p id="g-phase" role="status"></p>
+        </div>
+        <div class="score" aria-label="Punti"><b id="g-score">0</b><small>pt</small><span id="g-pop" aria-hidden="true"></span></div>
+        <div id="g-clock" role="timer" aria-label="Secondi rimanenti"><span id="g-seconds">60</span><small>s</small></div>
+        <div id="g-progress" aria-hidden="true"><span></span></div>
+      </header>
+      <div class="easel">
+        <p class="label"><span id="g-category"></span><strong id="g-name"></strong><span id="g-part"></span></p>
+        <figure id="g-canvas"><div id="g-art"><img id="g-img" alt="" draggable="false"><i id="g-fill" aria-hidden="true"></i></div><span id="g-count" aria-hidden="true"></span></figure>
+        <div id="g-swatches"><figure id="g-mine"><i></i><figcaption>Il tuo</figcaption></figure><figure id="g-answer"><i></i><figcaption>Originale <b id="g-hex"></b></figcaption></figure></div>
+        <p id="g-result" role="status"></p>
+        <p id="g-hint"></p>
+      </div>
+      <div class="tools">
+        <div id="mixer">
+          <div class="slider" data-bar="h"><label for="bar-h">Tinta</label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-h" type="range" min="0" max="359" step="1" value="180"></div>
+          <div class="slider" data-bar="s"><label for="bar-s">Intensità</label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-s" type="range" min="0" max="100" step="1" value="50"></div>
+          <div class="slider" data-bar="v"><label for="bar-v">Luce</label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-v" type="range" min="0" max="100" step="1" value="50"></div>
+        </div>
+        <button id="send" class="cta" type="button"><i aria-hidden="true"></i>Consegna il colore</button>
+        <button id="next" class="cta" type="button" hidden>Prossimo disegno</button>
+      </div>
+    </section>
+
+    <!-- Fine partita -->
+    <section id="final" class="screen" aria-labelledby="f-title" hidden>
+      <p id="f-badge" class="badge"></p>
+      <h2 id="f-title"></h2>
+      <p class="final-score"><strong id="f-score">0</strong><span> / 1200</span></p>
+      <p id="f-record" class="record" hidden>Nuovo record!</p>
+      <ol id="f-palette" aria-label="I tuoi colori contro gli originali"></ol>
+      <button id="replay" class="cta">Rigioca</button>
+      <p class="links"><a href="play/">Sfida gli amici in multiplayer</a></p>
     </section>
   </main>
-  <audio id="music" src="Pokemon FireRedLeafGreen- Pallet Town.mp3" preload="auto" loop></audio>
+  <canvas id="confetti" aria-hidden="true"></canvas>
 </body>
 </html>
