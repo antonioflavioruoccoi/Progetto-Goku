@@ -3,6 +3,7 @@
 // Una sola timeline calcolata da room.finished_at con l'orologio del server: maxischermo e telefoni rivelano
 // insieme e un ricaricamento riprende dal punto giusto. Nessuna posizione appare prima di essere annunciata.
 import { createSprite, W } from "./mascot.js";
+import { avatarImg, loadSelfies } from "./avatar.js";
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const IDS = ["population", "chronology", "puzzle", "meadow", "vault", "identikit", "sushi", "flashback", "punti", "cartolina", "music"];
@@ -315,7 +316,7 @@ function paintRow(li, p) {
   if (li.dataset.on) return;
   li.dataset.on = "1";
   const t = st.titles.get(p.user_id);
-  li.replaceChildren(h("span", "fn-row-pos", `${p.rank}°`), h("span", "fn-row-name", p.nickname), h("span", "fn-row-title", t.name), h("span", "fn-row-pts", `${p.score} pt`));
+  li.replaceChildren(h("span", "fn-row-pos", `${p.rank}°`), avatarImg(p, "av-img fn-av"), h("span", "fn-row-name", p.nickname), h("span", "fn-row-title", t.name), h("span", "fn-row-pts", `${p.score} pt`));
 }
 function paintStep(slot, g) {
   const s = st.dom.steps[[1, 0, 2].indexOf(slot)];
@@ -325,7 +326,7 @@ function paintStep(slot, g) {
   const who = s.firstChild;
   for (const p of g.players) {
     const b = h("div", "fn-step-name");
-    b.append(h("strong", "", p.nickname), h("span", "fn-step-title", st.titles.get(p.user_id).name));
+    b.append(avatarImg(p, "av-img fn-step-av"), h("strong", "", p.nickname), h("span", "fn-step-title", st.titles.get(p.user_id).name));
     who.append(b);
   }
   who.append(h("span", "fn-step-pts", `${g.score ?? g.players[0].score} punti`));
@@ -598,6 +599,7 @@ function open(snap, isHost, tools) {
     played: played(room), dom: {}, lastT: null, line: "", pose: "idle", phase: 0, typing: 0, offset: 0, start: 0, fbAt: null,
   };
   st.titles = titles(players, st.played);
+  loadSelfies(tools?.rpc, room.id, players);
   Object.assign(st, schedule(groups, players.length));
   st.reveal = revealTimes();
   const firstGroup = groups[0];

@@ -721,3 +721,17 @@ assets/sushi/tavolo-crema.png
 assets/sushi/tavolo-rosso.png
 assets/sushi/telefono.png
 sfumature.json
+avatar.css
+avatar.js
+standings.css
+standings.js
+assets/avatars/beat.webp
+assets/avatars/bianca.webp
+assets/avatars/bruto.webp
+assets/avatars/ciocco.webp
+assets/avatars/crumb.webp
+assets/avatars/doppio.webp
+assets/avatars/fondente.webp
+assets/avatars/frollo.webp
+assets/avatars/pepito.webp
+assets/avatars/vaniglio.webp

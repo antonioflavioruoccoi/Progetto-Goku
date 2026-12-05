@@ -2091,6 +2091,13 @@ var cartolinaSnapshot = (r, f, revealed) => ({
 // worker/bonus.js: round bonus "Imprevisto" dopo le manche 3, 6 e 9 di Cultura generale.
 // Domande e battute in bonus/domande.json, lette da GitHub (branch main); BONUS_FALLBACK è la copia di riserva.
 var BONUS_AFTER = [3, 6, 9];
+// Classifica a fine manche (tranne l'ultima: lì c'è il gran finale): 15 giocatori per pagina, 10 s a pagina
+var STANDINGS_PAGE = 15;
+var STANDINGS_PAGE_MS = 1e4;
+var AVATARS = ["frollo", "doppio", "crumb", "beat", "pepito", "fondente", "bruto", "ciocco", "bianca", "vaniglio"];
+// Selfie: solo JPEG piccoli, cancellati 15 minuti dopo la fine della partita (o dopo 12 ore al massimo)
+var SELFIE_MAX = 6e4;
+var SELFIE_KEEP_MS = 9e5;
 var BONUS_COSTS = [50, 100, 150, 200];
 // intro: Imprevisto + regole (lunghe al 1° bonus, brevi al 2°, "lo sapete già" al 3°), con il tempo di leggere ogni fumetto;
 // card: domanda 5 s + risposta 5 s per ogni carta comprata
@@ -2417,7 +2424,21 @@ var Goku = class {
       now
     );
     this.nextPruneAt = now + 36e5;
+    this.dropSelfies(now);
   }
+  // Niente foto dopo la partita: via 15 minuti dopo la fine (tempo del podio), con la stanza o dopo 12 ore
+  dropSelfies(now) {
+    const rooms = new Map(this.all("room").map((r) => [r.id, r]));
+    for (const x of this.all("selfie")) {
+      const r = rooms.get(x.room);
+      if (!r || x.expires <= now || r.finished_at && r.finished_at <= now - SELFIE_KEEP_MS) this.del("selfie", x.room + ":" + x.user_id);
+    }
+    for (const r of rooms.values()) if (r.selfies && r.finished_at && r.finished_at <= now - SELFIE_KEEP_MS) {
+      delete r.selfies;
+      this.put("room", r.id, r);
+    }
+  }
+
   // Tiene solo le 20 licenze o stanze più recenti (stanze vecchie senza data: conta l'ultima domanda).
   keepNewest(kind, limit = 20) {
     for (const old of this.newest(kind).slice(limit)) this.del(kind, old.id);
@@ -2436,7 +2457,7 @@ var Goku = class {
     return s && r && (s.role === "admin" || s.id === r.host_id || r.players[s.id]);
   }
   publicRoom(r) {
-    const { players, answers, order, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, identikitOrder, identikit_log, shadesOrder, sushiOrder, sushi_feed, flashbackOrder, puntiOrder, musicOrder, cartolinaOrder, vaultResult, polling, settled, culture_order, bonus, bonus_used, bonus_done, ...publicData } = r;
+    const { players, answers, order, standings_done, selfies, population_pairs, clueOrder, priceOrder, chronologyOrder, chronology_points, vaultOrder, meadowOrder, puzzleOrder, identikitOrder, identikit_log, shadesOrder, sushiOrder, sushi_feed, flashbackOrder, puntiOrder, musicOrder, cartolinaOrder, vaultResult, polling, settled, culture_order, bonus, bonus_used, bonus_done, ...publicData } = r;
     publicData.quiz ||= "pokemon";
     publicData.manche ||= publicData.quiz === "culture" ? 1 : "cards";
     if (publicData.quiz === "culture") {
@@ -2454,6 +2475,8 @@ var Goku = class {
   }
   advanceRound(r, now = Date.now()) {
     if (r.bonus) return;
+    if (r.standings) delete r.standings;
+    else if (this.standingsDue(r)) return this.beginStandings(r, now);
     if (this.bonusDue(r)) return this.beginBonus(r, now);
     if (quizOf(r) === "pokemon") {
       if ((r.manche ?? "cards") === "cards" && r.round === 6) return this.beginClues(r);
@@ -2507,6 +2530,35 @@ var Goku = class {
   bonusDue(r) {
     const next = stagesOf(r)[r.manche];
     return quizOf(r) === "culture" && stagesOf(r) === cultureStages && r.round === rounds(r) && r.phase !== "intro" && BONUS_AFTER.includes(r.manche) && !r.bonus_done?.includes(r.manche) && !!next && !!r[next.id + "Order"];
+  }
+  standingsDue(r) {
+    const next = stagesOf(r)[r.manche];
+    return quizOf(r) === "culture" && r.round > 0 && r.round === rounds(r) && r.phase !== "intro" && !r.standings_done?.includes(r.manche) && !!next && (next.id === "chronology" || !!r[next.id + "Order"]);
+  }
+  beginStandings(r, now) {
+    const ms = Math.max(1, Math.ceil(Object.keys(r.players).length / STANDINGS_PAGE)) * STANDINGS_PAGE_MS;
+    r.standings_done = [...r.standings_done || [], r.manche];
+    r.standings = { manche: r.manche, ms };
+    delete r.paused_from;
+    r.phase = "reveal";
+    r.remaining_ms = ms;
+    r.deadline = now + ms;
+    r.revision++;
+  }
+  standingsView(r, now) {
+    const m = r.standings.manche, list = rankings(r, this.connectedPlayers(r));
+    const before = [...list].sort((a, b) => b.score - (b.manche_scores?.[m] || 0) - (a.score - (a.manche_scores?.[m] || 0)));
+    const old = new Map(before.map((p, i) => [p.user_id, i + 1]));
+    return {
+      manche: m,
+      name: stagesOf(r)[m - 1]?.name ?? "",
+      ms: r.standings.ms,
+      page_ms: STANDINGS_PAGE_MS,
+      per_page: STANDINGS_PAGE,
+      paused: r.phase === "paused",
+      remaining_ms: r.phase === "paused" ? r.remaining_ms : Math.max(0, r.deadline - now),
+      players: list.map((p, i) => ({ user_id: p.user_id, nickname: p.nickname, avatar: p.avatar ?? null, score: p.score, rank: p.rank, gain: p.manche_scores?.[m] || 0, move: old.get(p.user_id) - (i + 1) }))
+    };
   }
   beginBonus(r, now) {
     const number = Math.min(3, (r.bonus_done?.length ?? 0) + 1), intro_ms = BONUS_T.intro[number - 1];
@@ -2710,6 +2762,10 @@ var Goku = class {
     };
   }
   snapshot(s, r, shared) {
+    const view = this.snapshotBase(s, r, shared);
+    return r.standings ? { ...view, standings: this.standingsView(r, view.server_now) } : view;
+  }
+  snapshotBase(s, r, shared) {
     if (!this.readable(s, r)) fail("Stanza non accessibile");
     if (isVault(r) && r.phase !== "intro") {
       const common = shared ?? this.vaultShared(r);
@@ -2893,6 +2949,7 @@ var Goku = class {
   }
   async schedule() {
     const deadlines = this.all("room").filter((r) => r.phase === "question" || quizOf(r) === "culture" && r.phase === "reveal" && r.deadline !== null).map((r) => r.phase === "question" && r.manche === "clues" ? [r.starts_at, r.deadline - 2e4, r.deadline - 1e4, r.deadline].find((time) => time > Date.now()) || r.deadline : r.phase === "question" && isIdentikit(r) ? [0, 1, 2, 3, 4].map((k) => r.deadline - IDENTIKIT_DURATION + k * IDENTIKIT_CLUE_MS).concat(r.deadline).find((time) => time > Date.now()) || r.deadline : r.deadline);
+    for (const r of this.all("room")) if (r.selfies && r.finished_at) deadlines.push(r.finished_at + SELFIE_KEEP_MS + 1e3);
     for (const r of this.all("room")) if (r.bonus) deadlines.push(bonusNext(r.bonus, Date.now()) ?? Date.now() + 1e3);
     const next = deadlines.length ? Math.min(...deadlines) : null;
     if (await this.ctx.storage.getAlarm() !== next) {
@@ -3125,7 +3182,13 @@ var Goku = class {
         (x) => x.nickname.toLowerCase() === nickname.toLowerCase()
       ))
         fail("Nickname gi\xE0 utilizzato");
-      r2.players[s.id] = { user_id: s.id, nickname, score: 0 };
+      const selfie = p.avatar === "selfie" && typeof p.selfie === "string" && p.selfie.length <= SELFIE_MAX && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(p.selfie);
+      const avatar = selfie ? "selfie" : AVATARS.includes(p.avatar) ? p.avatar : AVATARS[Object.keys(r2.players).length % AVATARS.length];
+      r2.players[s.id] = { user_id: s.id, nickname, score: 0, avatar };
+      if (selfie) {
+        this.put("selfie", r2.id + ":" + s.id, { room: r2.id, user_id: s.id, data: p.selfie, expires: now + 432e5 });
+        r2.selfies = true;
+      }
       this.recordPoll(r2, s.id, now);
       r2.revision++;
       this.put("room", r2.id, r2);
@@ -3139,6 +3202,9 @@ var Goku = class {
     const r = this.get("room", p.room_id ?? p.room);
     if (!this.readable(s, r)) fail("Stanza non accessibile");
     if (action === "feedback") return this.feedbackAction(s, r, p, now);
+    if (action === "avatars") {
+      return { avatars: Object.fromEntries(this.all("selfie").filter((x) => x.room === r.id && r.players[x.user_id]).map((x) => [x.user_id, x.data])) };
+    }
     if (action === "state") {
       const becameActive = isVault(r) && !(r.polling?.[s.id] > now - POLL_PRESENCE_MS);
       if (this.recordPoll(r, s.id, now)) {
@@ -3556,6 +3622,7 @@ var Goku = class {
   }
   async alarm() {
     return this.ctx.blockConcurrencyWhile(async () => {
+      this.dropSelfies(Date.now());
       for (const r of this.all("room")) {
         const changed = this.settle(r);
         if (changed) await this.broadcast(r.id);

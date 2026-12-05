@@ -133,7 +133,7 @@ html.finale-on #results { display: none !important; }
 /* ---------- Classifica che si riempie dal basso ---------- */
 .fn-board { display: grid; gap: 6px; align-content: end; margin: 0; padding: 0; list-style: none; min-width: 0; max-height: 100%; overflow: auto; }
 .fn-row {
-  display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; grid-template-areas: "pos name pts" "pos title pts";
+  display: grid; grid-template-columns: 2.6em 2.6em minmax(0, 1fr) auto; grid-template-areas: "pos av name pts" "pos av title pts";
   align-items: center; column-gap: 10px; padding: 8px 12px; border-radius: 12px;
   background: linear-gradient(90deg, #ffffff18, #ffffff08); border: 1px solid #ffffff1a; border-left: 4px solid var(--gold);
   box-shadow: 0 4px 0 #0004;
@@ -145,6 +145,9 @@ html.finale-on #results { display: none !important; }
   background: radial-gradient(circle, #b3122a 0 54%, #fff 55% 58%, transparent 59%), repeating-conic-gradient(#fff 0 12deg, #b3122a 12deg 45deg);
   box-shadow: 0 3px 0 #5a0614, 0 0 0 2px #0003;
 }
+.fn-av { grid-area: av; width: 2.6em; height: 2.6em; object-fit: contain; image-rendering: pixelated; }
+.fn-step-av { width: clamp(48px, 9vh, 110px); height: clamp(48px, 9vh, 110px); justify-self: center; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 6px 10px #0008); animation: fn-rise .7s var(--pop) both; }
+.fn-av.is-selfie, .fn-step-av.is-selfie { border-radius: 50%; object-fit: cover; image-rendering: auto; border: 2px solid var(--gold); box-sizing: border-box; }
 .fn-row-name { grid-area: name; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fn-row-title { grid-area: title; color: var(--muted); font-size: .85em; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fn-row-pts { grid-area: pts; font-weight: 800; }

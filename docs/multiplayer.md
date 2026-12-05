@@ -13,3 +13,9 @@
 ## Verifica
 
 Avvia `python3 -m http.server 8000` e apri http://localhost:8000 (non con doppio clic). Quiz originale: prova avvio, pausa, risposta o scadenza, **Continua**, **Rigioca**; se cambi carte, durata o punti, aggiorna le etichette in `index.html` e `game.js`. Multiplayer: in locale serve il Worker (`npx wrangler dev` con una configurazione di prova fuori dalla repo: DO `GOKU` classe `Goku` SQLite, assets nella cartella del sito, `ADMIN_PASSWORD` di prova); altrimenti si prova online. Controlla sempre in verticale su telefono.
+
+## Avatar e classifica di fine manche
+- `avatar.js` / `avatar.css`: nel modulo "Entra nella partita" si sceglie uno dei 10 biscotti (`assets/avatars/*.webp`) o un selfie (informativa + consenso, fotocamera frontale, JPEG 160×160). app.js manda `window.avatarChoice()` con il `join`.
+- Server: il giocatore ha `avatar`; il selfie sta a parte (record `selfie`, rpc `avatars`) e `dropSelfies` lo cancella 15 minuti dopo la fine della partita (al massimo 12 ore).
+- `standings.js` / `standings.css`: dopo ogni manche tranne l'ultima, fase `standings` decisa dal server (`advanceRound` → `beginStandings`): 15 giocatori per pagina, 10 s a pagina, Pausa e Shift+N dell'Host. Poi bonus (se c'è) e manche successiva.
+- Gli avatar si vedono solo qui e nel podio (`finale.js`).
