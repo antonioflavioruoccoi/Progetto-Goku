@@ -22,6 +22,7 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - **Struttura**: `improve-codebase-architecture` quando un file diventa ingestibile o prima di un refactor.
 - **Domande all'utente**: `grill-me` / `grilling` per piani e idee vaghe.
 - **Verifica**: `create-verification-skill` per creare un controllo ripetibile di una parte (es. una manche); `verification-before-completion` prima di dire “fatto”.
+- **Animazioni (obbligatorio, sempre)**: ogni volta che si fanno animazioni, usare le skill `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-performance` (e `gsap-react` / `gsap-frameworks` se serve) di GreenSock; per i video/animazioni HTML in HyperFrames usare `hyperframes` e `motion-doctrine` (gateway da leggere prima). Non scrivere animazioni senza averle lette.
 
 ## Mappa (dettagli in docs/)
 - Quiz originale Pixelcard (giocatore singolo): `index.html`, `solo.css`, `game.js` → [docs/pixelcard.md](docs/pixelcard.md)
