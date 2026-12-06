@@ -740,3 +740,5 @@ atlante.js
 assets/fonts/fraunces-latin.woff2
 assets/fonts/space-mono-700-latin.woff2
 assets/interface/treno.svg
+popolazione.js
+land.js

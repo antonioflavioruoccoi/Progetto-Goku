@@ -9,7 +9,7 @@ Decisa il 2026-12-06. Anteprima: `proposte/identita-m1-m2-m4.html` (proposta A; 
 - Su telefono **e** schermo grande.
 
 ## Scene
-- **Popolazione**: due timbri del passaporto con le **bandiere vere ridisegnate come timbro** (`assets/flags/{iso2}.svg` con filtro/cornice), bilancia che pende alla rivelazione, numero che scorre come un contachilometri.
+- **Popolazione** (`popolazione.js`, dati costa in `land.js`): bilancia incisa a china (SVG) con i due pulsanti veri come timbri sui piatti; pende sulla risposta scelta, poi sulla nazione giusta. Sull'host mappamondo che gira (disegnato pixel per pixel da una cartina piatta: niente poligoni che diventano neri) e Biscotto a sinistra; sul telefono Biscotto sotto la bilancia, alla rivelazione a metà tra bilancia e classifica. Biscotto dice una curiosità (testi in `FACTS`, altrimenti calcolata dai numeri). Le barre sono nascoste.
 - **Cronologia**: binario con 4 stazioni; le carte sono biglietti che si agganciano; sullo schermo grande un trenino “timbra” l'anno.
 - **Prato fiorito**: erbario, fiori pressati con etichetta in numeri romani; la bomba è un'**ortica**.
 

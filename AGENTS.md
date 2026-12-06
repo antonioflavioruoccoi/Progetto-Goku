@@ -16,6 +16,13 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - Aggiungi animazioni e sistema di rewarding
 - usa skill che ti servono, aggiungi tutte le skill che non hai cercandole tramite /find skill
 
+## Skill da usare (in `.claude/skills/` o globali; usale quando servono, senza chiedere)
+- **UI/UX (ogni modifica di grafica, layout, animazioni)**: prima `unslop` (via l'effetto “fatto dall'AI”), poi `impeccable`, `better-interface` / `interface-review`, `better-typography`, `better-colors`, `better-layout`, `better-motion`, `better-accessibility`; animazioni: `animate`, `improve-animations`, `emil-design-eng`, `animation-performance`; mobile: `mobile-native`. Fine lavoro: `interface-review` + un solo screenshot.
+- **Codice**: dopo aver scritto codice, `deslop` (toglie i “segni” dell'AI); per cambi grandi o dopo una sessione lunga, `thermo-nuclear-code-quality-review`; per lint JS `migrate-oxlint-config` (solo se si decide di introdurre oxlint).
+- **Struttura**: `improve-codebase-architecture` quando un file diventa ingestibile o prima di un refactor.
+- **Domande all'utente**: `grill-me` / `grilling` per piani e idee vaghe.
+- **Verifica**: `create-verification-skill` per creare un controllo ripetibile di una parte (es. una manche); `verification-before-completion` prima di dire “fatto”.
+
 ## Mappa (dettagli in docs/)
 - Quiz originale Pixelcard (giocatore singolo): `index.html`, `solo.css`, `game.js` → [docs/pixelcard.md](docs/pixelcard.md)
 - Multiplayer, dashboard, mascotte, immagini: `play/ host/ admin/ invite/` (4 HTML identici), `app.js`, `app.css`, `dashboard.*`, `mascot.js` → [docs/multiplayer.md](docs/multiplayer.md)
