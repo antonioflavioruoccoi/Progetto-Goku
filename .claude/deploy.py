@@ -8,7 +8,7 @@ Uso:   python3 .claude/deploy.py            -> pubblica i file elencati in .clau
 Come funziona: scarica dal Worker online il codice attuale e le impostazioni, carica i file del sito
 come nuova versione e la rende attiva. La chiave API la mette in automatico l'ambiente (api.cloudflare.com).
 """
-import base64, hashlib, json, mimetypes, os, subprocess, sys, tempfile
+import base64, hashlib, json, mimetypes, os, shutil, subprocess, sys, tempfile
 
 ACCOUNT = "ac9a473c680cccb5a466a6741c94404a"
 WORKER = "dr-goku"
@@ -60,7 +60,7 @@ def main():
         return print(f"Tornato alla versione {prev}")
 
     # Manche 6 Identikit: controlla ritratti e indizi.json e aggiorna dati e file da caricare (si ferma se manca qualcosa)
-    worker_file = os.path.join(ROOT, "server/worker-index.js")
+    worker_file = os.path.join(ROOT, "server/modules/identikit.js")
     before = open(worker_file, "rb").read()
     if subprocess.run([sys.executable, os.path.join(ROOT, "server/build-identikit.py")]).returncode:
         sys.exit("Pubblicazione annullata: correggi Identikit e riprova.")
@@ -89,10 +89,15 @@ def main():
         head, body = chunk.lstrip(b"\r\n").split(b"\r\n\r\n", 1)
         name = head.split(b'name="')[1].split(b'"')[0].decode()
         parts[name] = body[:-2] if body.endswith(b"\r\n") else body
-    for n in ("index.js", "index.js.map"):
+    for n in parts:  # index.js, index.js.map e gli eventuali moduli (modules/*.js)
+        os.makedirs(os.path.dirname(os.path.join(tmp, n)), exist_ok=True)
         open(os.path.join(tmp, n), "wb").write(parts[n])
-    if "--worker" in sys.argv:  # codice del server nuovo (solo se richiesto esplicitamente)
+    if "--worker" in sys.argv:  # codice del server nuovo (solo se richiesto esplicitamente): index.js + server/modules/*.js
         open(os.path.join(tmp, "index.js"), "wb").write(open(os.path.join(ROOT, sys.argv[sys.argv.index("--worker") + 1]), "rb").read())
+        os.makedirs(os.path.join(tmp, "modules"), exist_ok=True)
+        for m in os.listdir(os.path.join(ROOT, "server/modules")):
+            shutil.copy(os.path.join(ROOT, "server/modules", m), os.path.join(tmp, "modules", m))
+    modules = [n for n in os.listdir(os.path.join(tmp, "modules"))] if os.path.isdir(os.path.join(tmp, "modules")) else []
 
     # 2) carico solo i file nuovi o cambiati
     sess = ok(curl("-X", "POST", f"{API}/scripts/{WORKER}/assets-upload-session", "-H", "Content-Type: application/json",
@@ -122,7 +127,8 @@ def main():
     new = ok(curl("-X", "POST", f"{API}/scripts/{WORKER}/versions",
                   "-F", f"metadata=@{mp};type=application/json",
                   "-F", f"index.js=@{tmp}/index.js;type=application/javascript+module;filename=index.js",
-                  "-F", f"index.js.map=@{tmp}/index.js.map;type=application/source-map;filename=index.js.map"), "creazione versione")
+                  "-F", f"index.js.map=@{tmp}/index.js.map;type=application/source-map;filename=index.js.map",
+                  *[a for m in modules for a in ("-F", f"modules/{m}=@{tmp}/modules/{m};type=application/javascript+module;filename=modules/{m}")]), "creazione versione")
     new_id = new["id"]
     names = {b["name"] for b in ok(curl(f"{API}/scripts/{WORKER}/versions/{new_id}"), "controllo versione")["resources"]["bindings"]}
     if not {"ADMIN_PASSWORD", "ASSETS", "GOKU"} <= names:
