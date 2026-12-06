@@ -7,7 +7,7 @@ Uso:  python3 server/build-identikit.py
 2. Cerca in identikit/vip/ il ritratto "vip-<nome-con-trattini>.png" e la sagoma "vip-<nome>-ombra.png".
 3. Se manca qualcosa si ferma con un errore chiaro e non cambia nulla.
 4. Copia le immagini in assets/identikit/ con un nome in codice (cosi' il nome del file non svela la risposta),
-   scrive i dati nel codice del server (server/worker-index.js) e aggiorna .claude/deploy-files.txt.
+   scrive i dati nel codice del server (server/modules/identikit.js) e aggiorna .claude/deploy-files.txt.
 Lo lancia anche .claude/deploy.py prima di ogni pubblicazione.
 """
 import hashlib, json, os, re, sys, unicodedata
@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLUES = os.path.join(ROOT, "identikit", "indizi.json")
 IMAGES = os.path.join(ROOT, "identikit", "vip")
 ASSETS = "assets/identikit"
-WORKER = os.path.join(ROOT, "server", "worker-index.js")
+WORKER = os.path.join(ROOT, "server", "modules", "identikit.js")
 DEPLOY = os.path.join(ROOT, ".claude", "deploy-files.txt")
 START, END = "// identikit-data:start", "// identikit-data:end"
 CLUE_COUNT = 5
@@ -108,7 +108,7 @@ def main():
 
     code = open(WORKER, encoding="utf-8").read()
     if code.count(START) != 1 or code.count(END) != 1:
-        fail([f"in server/worker-index.js mancano i segnaposto {START} / {END}"])
+        fail([f"in server/modules/identikit.js mancano i segnaposto {START} / {END}"])
     block = f"{START}\nvar IDENTIKIT_VIPS = {json.dumps(vips, ensure_ascii=False)};\n{END}"
     code = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: block, code, flags=re.S)
     open(WORKER, "w", encoding="utf-8").write(code)
