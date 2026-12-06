@@ -33,7 +33,7 @@ test("6 disegni: 2 per ognuna delle 3 categorie", () => {
 
 test("la home ha il suo foglio di stile: non tocca style.css di multiplayer e admin", () => {
   const read = (f) => readFileSync(new URL(f, root), "utf8");
-  assert.match(read("index.html"), /href="solo\.css"/);
+  assert.match(read("index.html"), /href="solo\.css(\?[^"]*)?"/);
   assert.doesNotMatch(read("index.html"), /style\.css/);
   assert.doesNotMatch(read("style.css"), /html[^{}]*\{[^}]*overflow:\s*hidden/);
   assert.match(read(".claude/deploy-files.txt"), /^solo\.css$/m);

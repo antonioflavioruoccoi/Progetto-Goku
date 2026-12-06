@@ -7,7 +7,7 @@ Uso:  python3 server/build-sfumature.py      (serve Pillow e numpy: lancialo sul
    "colore" e' il colore (circa) della zona da far indovinare; "tolleranza" (facoltativa, default 24)
    allarga o stringe la zona.
 2. Per ogni PNG di 50sfumature/ crea in assets/sfumature/ (nome in codice, cosi' non svela nulla):
-   - <codice>.png   immagine con la zona dipinta di bianco e un contorno scuro
+   - <codice>.png   immagine con la zona dipinta di bianco (senza contorno: niente cornice)
    - <codice>-m.png maschera della zona (serve al telefono per colorarla)
    Il colore esatto lo misura sull'immagine e resta solo nel server: il sito non lo vede prima della soluzione.
 3. Scrive i dati nel server (server/worker-index.js) e aggiorna .claude/deploy-files.txt.
@@ -24,8 +24,8 @@ ASSETS = "assets/sfumature"
 WORKER = os.path.join(ROOT, "server", "worker-index.js")
 DEPLOY = os.path.join(ROOT, ".claude", "deploy-files.txt")
 START, END = "// shades-data:start", "// shades-data:end"
-ROUNDS, SIDE, OUTLINE = 6, 640, (28, 26, 34)
-# Margine trasparente attorno al disegno: il contorno scuro della zona non viene mai tagliato dal bordo
+ROUNDS, SIDE = 6, 640
+# Margine trasparente attorno al disegno: il bordo morbido non viene mai tagliato
 PAD = 10
 
 
@@ -86,16 +86,19 @@ def build(file, item):
     # Filtro mediano: toglie i puntini sparsi e rende netto il confine della zona
     zone = np.asarray(Image.fromarray(((m > 0.5) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 127
     painted = m > 0
-    m = m * dilate(zone, 1)
-    # Bianco pieno ovunque il colore sia anche solo vicino: niente bordi sfumati da cui ricostruirlo
+    # Niente contorno scuro (sembrava una cornice): la zona si allarga di 1 px e copre da sola
+    # i pixel di bordo misti che tradirebbero il colore. Fuori dal disegno resta trasparente.
+    inside = px[..., 3] > 0
+    fill = (painted | dilate(zone, 1)) & inside
+    # Bianco pieno ovunque si colora: niente bordi sfumati da cui ricostruirlo
     base = px.copy()
-    base[painted, :3] = 255
-    # Contorno scuro attorno alla zona: copre anche i pixel di bordo che tradirebbero il colore
-    ring = dilate(zone, 3) & ~zone
-    base[ring] = [*OUTLINE, 255]
+    base[fill, :3] = 255
+    # Sul bordo esterno sfumato il bordo lo disegna solo il colore: niente alone bianco attorno al disegno
+    base[fill & (px[..., 3] < 255), 3] = 0
     mask = np.zeros(px.shape[:2] + (2,), np.uint8)
-    mask[..., 1] = np.where(painted & ~ring, 255, 0)
-    code = hashlib.sha256(open(os.path.join(SOURCE, file), "rb").read() + item["colore"].encode() + f"pad{PAD}".encode()).hexdigest()[:20]
+    # Sul bordo esterno la maschera segue la trasparenza originale: contorno morbido, non seghettato
+    mask[..., 1] = np.where(fill, px[..., 3], 0).round().astype(np.uint8)
+    code = hashlib.sha256(open(os.path.join(SOURCE, file), "rb").read() + item["colore"].encode() + f"pad{PAD}-v4".encode()).hexdigest()[:20]
     paths = (f"{ASSETS}/{code}.png", f"{ASSETS}/{code}-m.png")
     Image.fromarray(base.round().astype(np.uint8), "RGBA").save(os.path.join(ROOT, paths[0]), optimize=True)
     Image.fromarray(mask, "LA").save(os.path.join(ROOT, paths[1]), optimize=True)
