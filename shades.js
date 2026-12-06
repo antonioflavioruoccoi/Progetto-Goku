@@ -8,6 +8,16 @@ const bars = { h: el("shades-h"), s: el("shades-s"), v: el("shades-v") };
 const mixer = el("shades-mixer");
 const tracks = [...mixer.querySelectorAll(".shades-track")];
 const NAMES = { h: "Tinta", s: "Intensità", v: "Luce" };
+// Accanto a ogni etichetta il valore scelto, in parole semplici: nome della tinta, percentuali per le altre
+const values = {};
+for (const row of mixer.querySelectorAll(".shades-slider")) {
+  values[row.dataset.bar] = document.createElement("span");
+  values[row.dataset.bar].className = "shades-value";
+  values[row.dataset.bar].setAttribute("aria-hidden", "true");
+  row.querySelector("label").after(values[row.dataset.bar]);
+}
+const HUES = [[15, "Rosso"], [40, "Arancio"], [65, "Giallo"], [160, "Verde"], [200, "Azzurro"], [250, "Blu"], [290, "Viola"], [335, "Fucsia"], [360, "Rosso"]];
+const hueName = (h) => HUES.find(([end]) => h < end)[1];
 const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
 // Colori dei tubetti: titolo multicolore e "macchie" della tavolozza
@@ -56,7 +66,10 @@ function paintBars() {
   stage.style.setProperty("--pick-s", c.s / 100);
   stage.style.setProperty("--pick-v", c.v / 100);
   stage.style.setProperty("--pick-h", c.h / 360);
-  bars.h.setAttribute("aria-valuetext", `${NAMES.h} ${c.h}°`);
+  setText(values.h, hueName(c.h));
+  setText(values.s, `${c.s}%`);
+  setText(values.v, `${c.v}%`);
+  bars.h.setAttribute("aria-valuetext", `${NAMES.h} ${c.h}°, ${hueName(c.h)}`);
   bars.s.setAttribute("aria-valuetext", `${NAMES.s} ${c.s}%`);
   bars.v.setAttribute("aria-valuetext", `${NAMES.v} ${c.v}%`);
 }
