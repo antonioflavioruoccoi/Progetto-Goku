@@ -34,16 +34,17 @@ function countUp(el, from, to) {
   requestAnimationFrame(step);
 }
 
-function row(p, i, me) {
+function row(p, i, me, n) {
+  const d = n - 1 - i; // dal fondo verso il primo: il leader arriva per ultimo
   const li = h("li", "st-row" + (p.user_id === me ? " is-me" : ""));
   li.dataset.rank = String(p.rank);
-  li.style.setProperty("--i", i);
+  li.style.setProperty("--i", d);
   const move = p.move > 0 ? h("span", "st-move is-up", `▲${p.move}`) : p.move < 0 ? h("span", "st-move is-down", `▼${-p.move}`) : h("span", "st-move", "");
   const name = h("span", "st-name");
   name.append(h("span", "st-nick", p.nickname), move);
   const pts = h("strong", "st-pts", String(p.score - p.gain));
   li.append(h("span", "st-pos", `${p.rank}°`), avatarImg(p, "av-img st-av"), name, h("span", "st-gain" + (p.gain ? "" : " is-zero"), p.gain > 0 ? `+${p.gain}` : p.gain < 0 ? `−${-p.gain}` : "+0"), pts);
-  setTimeout(() => countUp(pts, p.score - p.gain, p.score), reduce.matches ? 0 : 350 + i * 45);
+  setTimeout(() => countUp(pts, p.score - p.gain, p.score), reduce.matches ? 0 : 450 + d * 110);
   return li;
 }
 
@@ -52,7 +53,8 @@ function renderPage(n) {
   const me = snap?.me?.user_id;
   const list = v.players.slice(n * v.per_page, (n + 1) * v.per_page);
   dom.list.classList.toggle("is-two", list.length > 8);
-  dom.list.replaceChildren(...list.map((p, i) => row(p, i, me)));
+  dom.list.style.setProperty("--n", Math.max(6, list.length));
+  dom.list.replaceChildren(...list.map((p, i) => row(p, i, me, list.length)));
   dom.dots.replaceChildren(...Array.from({ length: pages() }, (_, k) => h("i", k === n ? "is-on" : "")));
   dom.dots.hidden = pages() < 2;
   dom.pageLabel.textContent = pages() > 1 ? `Pagina ${n + 1} di ${pages()}` : "";
@@ -83,7 +85,7 @@ function build() {
     pause.addEventListener("click", () => command(v.paused ? "resume" : "pause"));
     const skip = h("button", "st-btn");
     skip.type = "button";
-    skip.innerHTML = 'Avanti <kbd>⇧N</kbd>';
+    skip.textContent = "Avanti"; // Shift+N resta una scorciatoia nascosta (app.js)
     skip.addEventListener("click", () => command("skip_round"));
     const ctr = h("div", "st-ctrl");
     ctr.append(pause, skip);
@@ -98,7 +100,7 @@ function build() {
       vibrate(me.rank <= 3 ? [40, 50, 40, 50, 120] : 30);
     }
   }
-  root.append(h("div", "st-glow"), top, paused, list, foot);
+  root.append(h("div", "st-glow"), h("div", "st-sparks"), top, paused, list, foot);
   page = -1;
 }
 
