@@ -80,6 +80,7 @@ function cookieDetails(g, t) {
   }
   for (const [x, y] of [[27, 21], [11, 30], [36, 33], [30, 44], [20, 23], [37, 26]]) if (inside(t, x, y)) g.set(x, y, crumb);
   if (t.explorer) return explorerHelmet(g);
+  if (t.scientist) return scientistWig(g, t);
   // tocco da laureato: cappello disegnato sopra la testa e contornato insieme al corpo
   const rows = [[12, 21, 27, '#4a62b3'], [13, 17, 31, '#4a62b3'], [14, 13, 35, '#34488f'], [15, 11, 37, '#34488f'], [16, 14, 34, '#2a3a78'], [17, 18, 30, '#1f2b5c']];
   for (const [y, a, b, c] of rows) for (let x = a; x <= b; x++) g.set(x, y, c);
@@ -95,6 +96,34 @@ function explorerHelmet(g) {
   for (let x = 13; x <= 35; x++) g.set(x, 21, '#c0392f');
   for (let x = 8; x <= 40; x++) { g.set(x, 22, '#c9ab6a'); g.set(x, 23, x > 10 && x < 38 ? '#a88a4e' : '#c9ab6a'); }
   g.set(24, 14, '#c9ab6a');
+}
+
+// Scienziato pazzo (Cronologia): parrucca bianca sparata e occhialini da laboratorio sulla fronte.
+function scientistWig(g, t) {
+  const hair = (x, y) => g.set(x, y, (x - 24) * .55 + (y - 16) * .83 > 9 ? '#c9c4cf' : '#f4f1ea'); // ombra lontano dalla luce
+  // calotta sulla testa e alone attorno alle tempie
+  for (let y = 12; y <= 28; y++) for (let x = 4; x < 44; x++) {
+    const d = Math.hypot(x + .5 - 24, y + .5 - 33);
+    if ((inside(t, x, y) && y <= 20) || (d > 14.3 && d <= 15.8 && y <= 27)) hair(x, y);
+  }
+  // ciuffi a punta: base, punta, mezza larghezza alla base
+  const tufts = [[14, 20, 8, 12, 2.5], [9, 26, 5, 21, 2.5], [9, 28, 5, 31, 2],
+    [34, 20, 40, 12, 2.5], [39, 26, 43, 21, 2.5], [39, 28, 43, 31, 2],
+    [19, 18, 17, 9, 2.5], [24, 17, 25, 8, 2.5], [29, 18, 32, 9, 2.5]];
+  for (const [x0, y0, x1, y1, w] of tufts) {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    for (let s = 0; s <= len; s += .5) {
+      const k = s / len, r = Math.round(w * (1 - k));
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) hair(x0 + (x1 - x0) * k + dx, y0 + (y1 - y0) * k + dy);
+    }
+  }
+  // occhialini: elastico scuro, due lenti con montatura petrolio
+  for (let x = 11; x <= 37; x++) { g.set(x, 23, INK); g.set(x, 24, INK); }
+  for (const lx of [15, 27]) for (let y = 21; y <= 26; y++) for (let x = lx; x <= lx + 6; x++) {
+    const edge = y === 21 || y === 26 || x === lx || x === lx + 6;
+    if (!((y === 21 || y === 26) && (x === lx || x === lx + 6))) g.set(x, y, edge ? '#2f6f73' : '#bfe3e6');
+  }
+  for (const lx of [16, 28]) { g.set(lx, 22, WHITE); g.set(lx + 1, 22, WHITE); }
 }
 
 function brainDetails(g, t) {
@@ -161,8 +190,9 @@ function pose(t, p) {
 }
 
 // opts.explorer: Biscotto con casco coloniale e lente (manche dell'Atlante).
+// opts.scientist: Biscotto scienziato pazzo, senza casco (Cronologia).
 export function createSprite(kind, opts = {}) {
-  const t = opts.explorer ? { ...TYPES[kind], explorer: true } : TYPES[kind];
+  const t = opts.explorer || opts.scientist ? { ...TYPES[kind], explorer: !!opts.explorer, scientist: !!opts.scientist } : TYPES[kind];
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -218,7 +248,7 @@ export function createSprite(kind, opts = {}) {
     eyes(q.face, t.face + q.bob);
     mouth(q.mouth, t.face + 6 + q.bob);
     rect(14, t.face + 5 + q.bob, 2, 1, t.blush); rect(33, t.face + 5 + q.bob, 2, 1, t.blush);
-    if (t.details === cookieDetails && !t.explorer) {
+    if (t.details === cookieDetails && !t.explorer && !t.scientist) {
       const tx = 36 + q.tassel;
       line([24, 13 + q.bob], [tx, 15 + q.bob], put(YELLOW));
       line([tx, 15 + q.bob], [tx, 19 + q.bob], put(YELLOW));

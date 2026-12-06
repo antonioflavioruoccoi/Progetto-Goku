@@ -3,6 +3,8 @@ Pokemon FireRedLeafGreen- Pallet Town.mp3
 admin/index.html
 app.css
 app.js
+assets/vendor/Draggable.min.js
+assets/vendor/gsap.min.js
 asc.229.heliolisk.png
 assets/flags/ae.svg
 assets/flags/af.svg
@@ -736,6 +738,8 @@ assets/avatars/frollo.webp
 assets/avatars/pepito.webp
 assets/avatars/vaniglio.webp
 atlante.css
+cronologia.css
+cronologia.js
 atlante.js
 assets/fonts/fraunces-latin.woff2
 assets/fonts/space-mono-700-latin.woff2
