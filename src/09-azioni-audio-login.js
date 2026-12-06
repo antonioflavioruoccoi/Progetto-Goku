@@ -449,11 +449,7 @@ function wi() {
   We(
     w("population-feedback"),
     s
-      ? t
-        ? g
-          ? ""
-          : "Nessuna risposta"
-        : ""
+      ? ""
       : g
         ? `Hai scelto ${g.name}. In attesa della rivelazione.`
         : "",

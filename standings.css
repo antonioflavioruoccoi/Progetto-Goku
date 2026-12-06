@@ -86,6 +86,12 @@ body.standings-on { overflow: hidden; }
 .st-mine .st-av { width: 40px; height: 40px; }
 .st-mine strong { color: var(--gold); font-size: 1.3rem; }
 
+/* Telefono: il nome deve avere spazio, il +punti sta già nella scheda "Tu" */
+@media (max-width: 600px) {
+  .st-row { --h: clamp(40px, 9vh, 54px); grid-template-columns: 2.2em var(--h) minmax(0, 1fr) 3.6em; font-size: 1rem; }
+  .st-row .st-gain { display: none; }
+}
+
 /* Maxischermo orizzontale: due colonne quando la pagina è lunga */
 @media (min-width: 900px) and (orientation: landscape) {
   .st-list.is-two { display: grid; align-content: start; grid-template-rows: repeat(8, auto); grid-auto-flow: column; grid-template-columns: 1fr 1fr; column-gap: clamp(16px, 2vw, 32px); }

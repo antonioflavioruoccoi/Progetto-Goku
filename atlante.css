@@ -104,7 +104,7 @@ body.atlas.population-quiz #population-compare { display: none; }
 /* il Biscotto della ricompensa resterebbe doppio: qui parla già il presentatore */
 body.atlas.population-quiz .atlas-reward canvas { display: none; }
 body.atlas .pop-worldmap { position: absolute; inset: 8% 0 auto; z-index: -1; width: 100%; fill: var(--atlas-ink); opacity: .06; pointer-events: none; }
-body.atlas .pop-globe { position: absolute; left: 2%; top: 22%; z-index: -1; width: min(12vw, 19svh); aspect-ratio: 1; pointer-events: none; }
+body.atlas .pop-globe { position: absolute; left: 2%; top: 10%; z-index: -1; width: min(10vw, 15svh); aspect-ratio: 1; pointer-events: none; }
 body.atlas .pop-host { display: flex; align-items: center; gap: 10px; pointer-events: none; }
 body.atlas .pop-host canvas { flex: none; width: 72px; height: auto; image-rendering: pixelated; }
 body.atlas .pop-bubble {
@@ -129,7 +129,7 @@ body.atlas.population-quiz.host #question { border: 2px solid var(--atlas-ink); 
 body.atlas.population-quiz:not(.player) #population-match { align-self: flex-end; width: min(100% - min(17vw, 27svh), 68svh); }
 body.atlas.population-quiz:not(.player) .pop-host { position: absolute; left: 1%; bottom: 2%; z-index: 3; flex-direction: column-reverse; align-items: flex-start; width: min(16vw, 25svh); }
 body.atlas.population-quiz:not(.player) .pop-host canvas { width: min(7vw, 11svh); }
-body.atlas.population-quiz:not(.player) .pop-bubble { font-size: clamp(16px, 1.4vw, 26px); }
+body.atlas.population-quiz:not(.player) .pop-bubble { font-size: clamp(14px, 1.2vw, 24px); }
 body.atlas.population-quiz:not(.player) .pop-bubble::after { content: ''; position: absolute; left: 22px; bottom: -9px; width: 14px; height: 14px; rotate: 45deg; border: 2px solid var(--atlas-ink); border-width: 0 2px 2px 0; background: var(--atlas-sheet); }
 @media (prefers-reduced-motion: reduce) { body.atlas .pop-revealed .pop-bubble { animation: none; } }
 body.atlas .population-country {
