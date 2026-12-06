@@ -69,46 +69,79 @@ body.atlas .chronology-ranking-row { background: var(--atlas-sheet); border-colo
 /* ---------- Popolazione: timbri del passaporto e bilancia ---------- */
 body.atlas.population-quiz #timer { border: 2px solid var(--atlas-ink); background: var(--atlas-sheet); }
 body.atlas.population-quiz #population-year { font-family: var(--atlas-hand); font-size: clamp(1.1rem, 2.8svh, 1.6rem); color: var(--atlas-red); }
-body.atlas.population-quiz #population-match { position: relative; padding-top: 10px; }
-/* il giogo della bilancia: pende verso la nazione più popolosa */
-body.atlas.population-quiz #population-match::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 18%;
-  right: 18%;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--atlas-ink);
-  animation: atlas-sway 2.6s ease-in-out infinite alternate;
+/* bilancia incisa (popolazione.js): i due pulsanti diventano i timbri appoggiati sui piatti */
+body.atlas.population-quiz #culture-stage { position: relative; isolation: isolate; }
+body.atlas.population-quiz #population-match {
+  position: relative;
+  display: block;
+  flex: none;
+  width: min(100%, 68svh);
+  aspect-ratio: var(--scale-ratio, 1.5);
+  container-type: inline-size;
+  --card: 30cqw;
 }
-body.atlas.population-quiz #population-match::after {
-  content: '';
+body.atlas.population-quiz.player #population-match { width: min(100%, 38svh); --card: 36cqw; }
+body.atlas .pop-scale, body.atlas .pop-scale-front { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+body.atlas .pop-scale-front { z-index: 2; }
+body.atlas :is(.pop-scale, .pop-scale-front) .l { fill: var(--atlas-sheet); stroke: var(--atlas-ink); stroke-width: 3; stroke-linejoin: round; }
+body.atlas :is(.pop-scale, .pop-scale-front) .t { fill: none; stroke: var(--atlas-ink); stroke-width: 2; stroke-linecap: round; }
+body.atlas.population-quiz #population-match .population-country {
   position: absolute;
-  top: -6px;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: var(--atlas-red);
-  box-shadow: 0 0 0 3px var(--atlas-paper);
+  z-index: 1;
+  width: var(--card);
+  translate: -50% -100%;
+  padding: 1.6cqw 1.6cqw 1.2cqw;
+  gap: .6cqw;
 }
-body.atlas.population-quiz #population-match:has(.population-winner)::before { animation: none; transition: transform .9s cubic-bezier(.3, 1.6, .5, 1); }
-body.atlas.population-quiz #population-match:has(#population-a.population-winner)::before { transform: rotate(-5deg); }
-body.atlas.population-quiz #population-match:has(#population-b.population-winner)::before { transform: rotate(5deg); }
+body.atlas.population-quiz #population-match .population-label { gap: .8cqw; }
+body.atlas.population-quiz #population-match .population-flag { width: 100%; height: auto; max-height: none; }
+body.atlas.population-quiz #population-match .population-name { font-size: max(13px, 3.4cqw); line-height: 1.05; }
+body.atlas.population-quiz #population-match .population-value { font-size: max(11px, 2.4cqw); }
+body.atlas.population-quiz #population-compare { display: none; }
+/* il Biscotto della ricompensa resterebbe doppio: qui parla già il presentatore */
+body.atlas.population-quiz .atlas-reward canvas { display: none; }
+body.atlas .pop-worldmap { position: absolute; inset: 8% 0 auto; z-index: -1; width: 100%; fill: var(--atlas-ink); opacity: .06; pointer-events: none; }
+body.atlas .pop-globe { position: absolute; left: 2%; top: 22%; z-index: -1; width: min(12vw, 19svh); aspect-ratio: 1; pointer-events: none; }
+body.atlas .pop-host { display: flex; align-items: center; gap: 10px; pointer-events: none; }
+body.atlas .pop-host canvas { flex: none; width: 88px; height: auto; }
+body.atlas .pop-bubble {
+  position: relative;
+  margin: 0;
+  padding: 8px 14px;
+  border: 2px solid var(--atlas-ink);
+  border-radius: 14px;
+  background: var(--atlas-sheet);
+  box-shadow: 3px 3px 0 var(--atlas-ink);
+  color: var(--atlas-ink);
+  font: 600 19px/1.1 var(--atlas-hand);
+  text-wrap: pretty;
+}
+body.atlas .pop-bubble b { display: block; font: 700 11px/1.4 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--atlas-red); }
+body.atlas .pop-revealed .pop-bubble { animation: atlas-pop .35s cubic-bezier(.2, 1.4, .5, 1); }
+@keyframes atlas-pop { from { scale: .85; opacity: 0; } }
+body.atlas.population-quiz.player .pop-host { margin-block: auto; align-self: stretch; }
+body.atlas.population-quiz.player .pop-bubble::before { content: ''; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; translate: 0 -50%; rotate: 45deg; border: 2px solid var(--atlas-ink); border-width: 0 0 2px 2px; background: var(--atlas-sheet); }
+/* schermo grande: mappamondo e Biscotto in colonna a sinistra, bilancia a destra */
+body.atlas.population-quiz.host #question { border: 2px solid var(--atlas-ink); background: var(--atlas-sheet); }
+body.atlas.population-quiz:not(.player) #population-match { align-self: flex-end; width: min(100% - min(17vw, 27svh), 68svh); }
+body.atlas.population-quiz:not(.player) .pop-host { position: absolute; left: 1%; bottom: 2%; z-index: 3; flex-direction: column-reverse; align-items: flex-start; width: min(16vw, 25svh); }
+body.atlas.population-quiz:not(.player) .pop-host canvas { width: min(7vw, 11svh); }
+body.atlas.population-quiz:not(.player) .pop-bubble { font-size: clamp(16px, 1.4vw, 26px); }
+body.atlas.population-quiz:not(.player) .pop-bubble::after { content: ''; position: absolute; left: 22px; bottom: -9px; width: 14px; height: 14px; rotate: 45deg; border: 2px solid var(--atlas-ink); border-width: 0 2px 2px 0; background: var(--atlas-sheet); }
+@media (prefers-reduced-motion: reduce) { body.atlas .pop-revealed .pop-bubble { animation: none; } }
 body.atlas .population-country {
   border: 3px dashed var(--atlas-red);
   border-radius: 14px;
   background: var(--atlas-sheet);
   rotate: -2deg;
-  transition: translate .9s cubic-bezier(.3, 1.6, .5, 1), rotate .3s ease, background-color .3s ease;
+  transition: rotate .3s ease, background-color .3s ease;
 }
 body.atlas #population-b.population-country { rotate: 2deg; border-color: var(--atlas-teal); }
-body.atlas .population-country:hover:enabled { background: #fff3dc; rotate: 0deg; }
+/* solo con mouse: sul telefono :hover resta attaccato al pulsante toccato e sembra ancora scelto al round dopo */
+@media (hover: hover) { body.atlas .population-country:hover:enabled { background: #fff3dc; rotate: 0deg; } }
 body.atlas .population-selected { background: #fff3dc; box-shadow: 4px 4px 0 var(--atlas-ink); rotate: 0deg; }
-body.atlas .population-winner { background: #eef5ee; translate: 0 8px; box-shadow: none; }
-body.atlas .population-loser { background: var(--atlas-sheet); translate: 0 -6px; opacity: .78; }
+body.atlas .population-winner { background: #eef5ee; box-shadow: none; }
+body.atlas .population-loser { background: var(--atlas-sheet); opacity: .78; }
 /* bandiera vera "ridisegnata" come timbro: inchiostro seppia dentro una cornice tratteggiata */
 body.atlas .population-flag {
   padding: 5px;
@@ -124,8 +157,6 @@ body.atlas .population-flag {
 body.atlas #population-b .population-flag { color: var(--atlas-teal); }
 body.atlas .population-name { font-family: var(--cg-title); font-weight: 800; color: var(--atlas-ink); }
 body.atlas .population-value:not(:empty) { display: inline-block; overflow: hidden; animation: atlas-odometer .9s steps(9, end) backwards; }
-body.atlas .population-bar span { background: var(--atlas-red); }
-body.atlas .population-bar span.population-bar-winner { background: var(--atlas-teal); }
 
 /* ---------- Cronologia: binario, biglietti e stazioni ---------- */
 body.atlas.chronology-quiz .chronology-items { position: relative; }
@@ -245,10 +276,11 @@ body.atlas .meadow-bud:has([data-boom])::before { border-color: var(--atlas-red)
 /* ---------- Premi: timbro, serie di risposte giuste, Biscotto esploratore ---------- */
 .atlas-reward {
   position: fixed;
-  inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+  /* in alto: in basso c'è la classifica del round */
+  inset: max(8px, env(safe-area-inset-top)) 0 auto 0;
   z-index: 60;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   gap: 10px;
   pointer-events: none;
@@ -256,7 +288,7 @@ body.atlas .meadow-bud:has([data-boom])::before { border-color: var(--atlas-red)
 }
 .atlas-reward canvas { width: 72px; height: 93px; image-rendering: pixelated; flex: none; }
 .atlas-stamp {
-  margin-bottom: 18px;
+  margin: 0;
   padding: 6px 14px;
   border: 4px double currentColor;
   border-radius: 10px;
@@ -271,7 +303,6 @@ body.atlas .meadow-bud:has([data-boom])::before { border-color: var(--atlas-red)
 .atlas-stamp small { display: block; margin-top: 4px; font: 700 1.3rem/1 'Caveat', cursive; letter-spacing: 0; text-transform: none; text-align: center; }
 .atlas-reward[data-bad] .atlas-stamp { color: #c0392f; rotate: 6deg; }
 
-@keyframes atlas-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 @keyframes atlas-odometer { from { clip-path: inset(0 100% 0 0); } }
 @keyframes atlas-stamp { from { opacity: 0; transform: scale(2.4); } 70% { opacity: 1; transform: scale(.94); } }
 @keyframes atlas-train { from { left: 0; } 85% { opacity: 1; } to { left: calc(100% - clamp(56px, 6vw, 90px)); opacity: 0; } }

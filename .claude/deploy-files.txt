@@ -727,6 +727,7 @@ identikit.css
 identikit.js
 index.html
 invite/index.html
+land.js
 mascot.js
 museo.css
 music.css
@@ -737,6 +738,7 @@ pokeball.webp
 pokemon-firered-leafgreen-font-recreation-web.otf
 pokemon_pokedex_nazionale.txt
 poliwhirlcard.webp
+popolazione.js
 punti-di-vista/pdv-lib.js
 punti-di-vista/sagome/a380.svg
 punti-di-vista/sagome/bicicletta.svg
