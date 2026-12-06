@@ -89,11 +89,12 @@ function cookieDetails(g, t) {
 
 // Casco coloniale dell'esploratore (Atlante di Biscotto): cupola, fascia rossa, tesa larga.
 function explorerHelmet(g) {
-  const dome = [[10, 20, 28], [11, 17, 31], [12, 15, 33], [13, 14, 34], [14, 13, 35], [15, 13, 35]];
+  // calzato sulla testa: la tesa (righe 22-23) copre la cima del biscotto
+  const dome = [[15, 20, 28], [16, 17, 31], [17, 15, 33], [18, 14, 34], [19, 13, 35], [20, 13, 35]];
   for (const [y, a, b] of dome) for (let x = a; x <= b; x++) g.set(x, y, x < a + 3 ? '#f3e2b3' : '#e3c98a');
-  for (let x = 13; x <= 35; x++) g.set(x, 16, '#c0392f');
-  for (let x = 8; x <= 40; x++) { g.set(x, 17, '#c9ab6a'); g.set(x, 18, x > 10 && x < 38 ? '#a88a4e' : '#c9ab6a'); }
-  g.set(24, 9, '#c9ab6a');
+  for (let x = 13; x <= 35; x++) g.set(x, 21, '#c0392f');
+  for (let x = 8; x <= 40; x++) { g.set(x, 22, '#c9ab6a'); g.set(x, 23, x > 10 && x < 38 ? '#a88a4e' : '#c9ab6a'); }
+  g.set(24, 14, '#c9ab6a');
 }
 
 function brainDetails(g, t) {
@@ -233,8 +234,9 @@ export function createSprite(kind, opts = {}) {
       // lente d'ingrandimento nella mano destra
       const [sx, sy] = t.shoulders[1], rad = q.arms[1].a * Math.PI / 180;
       const hx = Math.round(sx + Math.sin(rad) * 8 + q.arms[1].swing), hy = Math.round(sy + q.bob + Math.cos(rad) * 8);
-      line([hx, hy], [hx + 3, hy - 4], thick(INK));
-      disk(hx + 5, hy - 7, 3.4, INK); disk(hx + 5, hy - 7, 2.4, '#bfe3e6'); put(WHITE)(hx + 4, hy - 8);
+      const lx = Math.min(hx + 3, W - 5), ly = hy - 7; // dentro la tela: a destra la lente veniva tagliata
+      line([hx, hy], [lx, ly + 3], thick(INK));
+      disk(lx, ly, 3.4, INK); disk(lx, ly, 2.4, '#bfe3e6'); put(WHITE)(lx - 1, ly - 1);
     }
     if (q.bulb && t === TYPES.cervello) bulb(p.time || 0);
   }

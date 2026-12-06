@@ -10,7 +10,7 @@ Uso:  python3 server/build-sfumature.py      (serve Pillow e numpy: lancialo sul
    - <codice>.png   immagine con la zona dipinta di bianco (senza contorno: niente cornice)
    - <codice>-m.png maschera della zona (serve al telefono per colorarla)
    Il colore esatto lo misura sull'immagine e resta solo nel server: il sito non lo vede prima della soluzione.
-3. Scrive i dati nel server (server/worker-index.js) e aggiorna .claude/deploy-files.txt.
+3. Scrive i dati nel server (server/modules/shades.js) e aggiorna .claude/deploy-files.txt.
 """
 import hashlib, json, os, re, sys
 
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "50sfumature")
 DATA = os.path.join(SOURCE, "elementi.json")
 ASSETS = "assets/sfumature"
-WORKER = os.path.join(ROOT, "server", "worker-index.js")
+WORKER = os.path.join(ROOT, "server", "modules", "shades.js")
 DEPLOY = os.path.join(ROOT, ".claude", "deploy-files.txt")
 START, END = "// shades-data:start", "// shades-data:end"
 ROUNDS, SIDE = 6, 640
@@ -117,7 +117,7 @@ def main():
 
     code = open(WORKER, encoding="utf-8").read()
     if code.count(START) != 1 or code.count(END) != 1:
-        fail([f"in server/worker-index.js mancano i segnaposto {START} / {END}"])
+        fail([f"in server/modules/shades.js mancano i segnaposto {START} / {END}"])
     block = f"{START}\nvar SHADES_ITEMS = {json.dumps(items, ensure_ascii=False)};\n{END}"
     code = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: block, code, flags=re.S)
     open(WORKER, "w", encoding="utf-8").write(code)

@@ -80,7 +80,10 @@ body.atlas.population-quiz #population-match {
   container-type: inline-size;
   --card: 30cqw;
 }
-body.atlas.population-quiz.player #population-match { width: min(100%, 38svh); --card: 36cqw; }
+/* telefono: la bilancia si restringe allo spazio rimasto (domanda + Biscotto + punti ≈ 14rem),
+   così alla rivelazione titolo, timer e classifica non si sovrappongono; "safe" non fa mai uscire il titolo verso l'alto */
+body.atlas.population-quiz.player #culture-stage { container-type: size; justify-content: safe center; }
+body.atlas.population-quiz.player #population-match { width: min(100%, 38svh, max(15rem, (100cqh - 14rem) * var(--scale-ratio, 1.5))); --card: 36cqw; }
 body.atlas .pop-scale, body.atlas .pop-scale-front { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 body.atlas .pop-scale-front { z-index: 2; }
 body.atlas :is(.pop-scale, .pop-scale-front) .l { fill: var(--atlas-sheet); stroke: var(--atlas-ink); stroke-width: 3; stroke-linejoin: round; }
@@ -103,7 +106,7 @@ body.atlas.population-quiz .atlas-reward canvas { display: none; }
 body.atlas .pop-worldmap { position: absolute; inset: 8% 0 auto; z-index: -1; width: 100%; fill: var(--atlas-ink); opacity: .06; pointer-events: none; }
 body.atlas .pop-globe { position: absolute; left: 2%; top: 22%; z-index: -1; width: min(12vw, 19svh); aspect-ratio: 1; pointer-events: none; }
 body.atlas .pop-host { display: flex; align-items: center; gap: 10px; pointer-events: none; }
-body.atlas .pop-host canvas { flex: none; width: 88px; height: auto; }
+body.atlas .pop-host canvas { flex: none; width: 72px; height: auto; image-rendering: pixelated; }
 body.atlas .pop-bubble {
   position: relative;
   margin: 0;
@@ -142,14 +145,12 @@ body.atlas #population-b.population-country { rotate: 2deg; border-color: var(--
 body.atlas .population-selected { background: #fff3dc; box-shadow: 4px 4px 0 var(--atlas-ink); rotate: 0deg; }
 body.atlas .population-winner { background: #eef5ee; box-shadow: none; }
 body.atlas .population-loser { background: var(--atlas-sheet); opacity: .78; }
-/* bandiera vera "ridisegnata" come timbro: inchiostro seppia dentro una cornice tratteggiata */
+/* bandiera vera "ridisegnata" come timbro: inchiostro seppia, la cornice è solo quella del timbro */
 body.atlas .population-flag {
-  padding: 5px;
-  border: 2px solid currentColor;
-  border-radius: 4px;
-  outline: 2px dashed currentColor;
-  outline-offset: 3px;
-  background: var(--atlas-sheet);
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
   color: var(--atlas-red);
   filter: sepia(.55) saturate(1.25) contrast(1.05);
   mix-blend-mode: multiply;
