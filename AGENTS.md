@@ -6,7 +6,7 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - Spiega in italiano semplice: l'utente non sa programmare.
 - Stile: catchy (animazioni, immagini, giochi), **mobile first** (touch, verticale, vibrazione), tono da quizzer professionista.
 - Codice: minimo indispensabile, nello stile esistente; dichiara le ipotesi; verifica prima di dire "fatto". Segnala il codice morto altrui, non cancellarlo.
-- File enormi (`app.js`, `app.css`, `server/worker-index.js`): cerca prima, apri solo le righe giuste. `app.js` è un bundle compresso senza sorgente aggiornato: modificalo con sostituzioni mirate.
+- File enormi (`app.js`, `app.css`, `server/worker-index.js`): cerca prima, apri solo le righe giuste. `app.js` si genera da `src/` (11 file leggibili, in ordine di numero): modifica `src/`, poi `node build.mjs` rigenera `app.js` (da pubblicare come prima; `src/` e `build.mjs` NON vanno online). Nomi di variabili ancora corti (`e`, `t`, `Ro`…): rinominali man mano che tocchi una parte.
 - Browser: `read_page`/`javascript_tool`; al massimo uno screenshot finale (telefono in verticale).
 - Un compito per sessione; finito e pubblicato, suggerisci una sessione nuova. Subagent `haiku` o sonnet solo se fanno risparmiare token.
 - Prima di toccare una parte, leggi il suo file in `docs/`.
