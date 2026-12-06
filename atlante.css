@@ -104,7 +104,7 @@ body.atlas.population-quiz #population-compare { display: none; }
 /* il Biscotto della ricompensa resterebbe doppio: qui parla già il presentatore */
 body.atlas.population-quiz .atlas-reward canvas { display: none; }
 body.atlas .pop-worldmap { position: absolute; inset: 8% 0 auto; z-index: -1; width: 100%; fill: var(--atlas-ink); opacity: .06; pointer-events: none; }
-body.atlas .pop-globe { position: absolute; left: 2%; top: 22%; z-index: -1; width: min(12vw, 19svh); aspect-ratio: 1; pointer-events: none; }
+body.atlas .pop-globe { position: absolute; left: 2%; top: 10%; z-index: -1; width: min(10vw, 15svh); aspect-ratio: 1; pointer-events: none; }
 body.atlas .pop-host { display: flex; align-items: center; gap: 10px; pointer-events: none; }
 body.atlas .pop-host canvas { flex: none; width: 72px; height: auto; image-rendering: pixelated; }
 body.atlas .pop-bubble {
@@ -129,7 +129,7 @@ body.atlas.population-quiz.host #question { border: 2px solid var(--atlas-ink); 
 body.atlas.population-quiz:not(.player) #population-match { align-self: flex-end; width: min(100% - min(17vw, 27svh), 68svh); }
 body.atlas.population-quiz:not(.player) .pop-host { position: absolute; left: 1%; bottom: 2%; z-index: 3; flex-direction: column-reverse; align-items: flex-start; width: min(16vw, 25svh); }
 body.atlas.population-quiz:not(.player) .pop-host canvas { width: min(7vw, 11svh); }
-body.atlas.population-quiz:not(.player) .pop-bubble { font-size: clamp(16px, 1.4vw, 26px); }
+body.atlas.population-quiz:not(.player) .pop-bubble { font-size: clamp(14px, 1.2vw, 24px); }
 body.atlas.population-quiz:not(.player) .pop-bubble::after { content: ''; position: absolute; left: 22px; bottom: -9px; width: 14px; height: 14px; rotate: 45deg; border: 2px solid var(--atlas-ink); border-width: 0 2px 2px 0; background: var(--atlas-sheet); }
 @media (prefers-reduced-motion: reduce) { body.atlas .pop-revealed .pop-bubble { animation: none; } }
 body.atlas .population-country {
@@ -158,78 +158,6 @@ body.atlas .population-flag {
 body.atlas #population-b .population-flag { color: var(--atlas-teal); }
 body.atlas .population-name { font-family: var(--cg-title); font-weight: 800; color: var(--atlas-ink); }
 body.atlas .population-value:not(:empty) { display: inline-block; overflow: hidden; animation: atlas-odometer .9s steps(9, end) backwards; }
-
-/* ---------- Cronologia: binario, biglietti e stazioni ---------- */
-body.atlas.chronology-quiz .chronology-items { position: relative; }
-body.atlas.player .chronology-items { padding-left: 26px; }
-body.atlas.player .chronology-items::before {
-  content: '';
-  position: absolute;
-  left: 9px;
-  top: 6px;
-  bottom: 6px;
-  width: 4px;
-  background: repeating-linear-gradient(var(--atlas-ink) 0 8px, transparent 8px 14px);
-}
-body.atlas .chronology-card {
-  position: relative;
-  border: 2px solid var(--atlas-ink);
-  border-radius: 6px;
-  background: var(--atlas-sheet);
-  box-shadow: 3px 3px 0 var(--atlas-ink);
-}
-body.atlas.player .chronology-card::before {
-  content: '';
-  position: absolute;
-  left: -23px;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  translate: 0 -50%;
-  border-radius: 50%;
-  background: var(--atlas-sheet);
-  box-shadow: 0 0 0 3px var(--atlas-ink);
-  transition: background-color .2s ease;
-}
-body.atlas.player .chronology-card[aria-pressed="true"]::before,
-body.atlas.player .chronology-card[data-result]::before { background: var(--atlas-red); }
-body.atlas.player .chronology-card[data-result="correct"]::before { background: var(--atlas-teal); }
-body.atlas.player .chronology-card[aria-pressed="true"] { translate: 2px 2px; box-shadow: 1px 1px 0 var(--atlas-ink); }
-body.atlas .chronology-position { border: 2px solid var(--atlas-ink); background: var(--atlas-paper); color: var(--atlas-ink); }
-body.atlas :is(.chronology-card[aria-pressed="true"], [data-phase="reveal"]) .chronology-position { background: var(--atlas-red); border-color: var(--atlas-red); color: var(--atlas-sheet); }
-/* l'anno viene "timbrato" sul biglietto */
-body.atlas .chronology-year:not(:empty) {
-  justify-self: start;
-  padding: 0 .35em;
-  border: 2px solid var(--atlas-red);
-  border-radius: 4px;
-  color: var(--atlas-red);
-  rotate: -3deg;
-  animation: atlas-stamp .45s cubic-bezier(.2, 1.4, .4, 1) backwards;
-  animation-delay: calc(var(--reveal, 0) * 260ms + .3s);
-}
-/* schermo grande: un trenino percorre il binario e timbra le stazioni */
-body.atlas.host .chronology-items { padding-bottom: clamp(26px, 4svh, 40px); }
-body.atlas.host .chronology-items::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(8px, 1.4svh, 14px);
-  height: 6px;
-  border-block: 2px solid var(--atlas-ink);
-  background: repeating-linear-gradient(90deg, var(--atlas-ink) 0 3px, transparent 3px 16px);
-}
-body.atlas.host [data-phase="reveal"] .chronology-items::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: clamp(12px, 2svh, 20px);
-  width: clamp(56px, 6vw, 90px);
-  aspect-ratio: 2 / 1;
-  background: url('/assets/interface/treno.svg') center / contain no-repeat;
-  animation: atlas-train 2.6s cubic-bezier(.4, 0, .3, 1) .2s both;
-}
 
 /* ---------- Prato fiorito: erbario con fiori pressati, la bomba è un'ortica ---------- */
 body.atlas .meadow-option {
@@ -306,7 +234,6 @@ body.atlas .meadow-bud:has([data-boom])::before { border-color: var(--atlas-red)
 
 @keyframes atlas-odometer { from { clip-path: inset(0 100% 0 0); } }
 @keyframes atlas-stamp { from { opacity: 0; transform: scale(2.4); } 70% { opacity: 1; transform: scale(.94); } }
-@keyframes atlas-train { from { left: 0; } 85% { opacity: 1; } to { left: calc(100% - clamp(56px, 6vw, 90px)); opacity: 0; } }
 @keyframes atlas-shake { 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
 @keyframes atlas-fade { 0% { opacity: 0; transform: translateY(16px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 var z = (e) => document.getElementById("chronology-" + e),
   Ce = z("stage"),
   _t = z("board"),
-  je = z("items"),
+  chronologyList = z("items"),
   Jo = z("seconds"),
   Rt = z("leaderboard"),
   Ua = Rt.querySelector("ol"),
@@ -18,10 +18,10 @@ var z = (e) => document.getElementById("chronology-" + e),
   },
   qt,
   Wo,
-  Ie = [],
-  J = [],
-  Ne = !1;
-function Xo(e, t) {
+  chronologyCards = [],
+  chronologyOrder = [],
+  canSortChronology = !1;
+function setChronologyPosition(e, t) {
   let n = e.querySelector(".chronology-position"),
     o = t ? String(t) : "";
   n.textContent !== o && n.replaceChildren(...(o ? [U("span", "", o)] : []));
@@ -107,46 +107,113 @@ function hn(e, t) {
   return { prepare: s, tick: i };
 }
 var er = hn(Ua, z("ranking-empty"));
-function gn() {
-  for (let e of Ie) {
-    let t = J.indexOf(Number(e.dataset.item)) + 1;
-    (e.setAttribute("aria-pressed", String(t > 0)),
-      e.setAttribute(
-        "aria-label",
-        `${e.querySelector(".chronology-name").textContent}${t ? `, posizione ${t}` : ""}`,
-      ),
-      Xo(e, t));
+var chronologyDrags = [],
+  chronologyNote = "",
+  chronologySnapTimer,
+  reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  chronologyName = (card) => card.querySelector(".chronology-name").textContent,
+  domCards = () => [...chronologyList.querySelectorAll(".chronology-card")];
+function renderChronologyOrder() {
+  for (let card of chronologyCards) {
+    let position = chronologyOrder.indexOf(Number(card.dataset.item)) + 1;
+    (card.setAttribute("aria-label", `${chronologyName(card)}, posizione ${position}`),
+      setChronologyPosition(card, position));
   }
-  (he(
-    z("status"),
-    J.length === 4
-      ? "Ordine completo \xB7 premi Invia"
-      : `Tocca il ${J.length + 1}\xB0 evento in ordine di tempo \xB7 ${J.length}/4`,
-  ),
-    (z("reset").disabled = !Ne || !J.length),
-    (z("send").disabled = !Ne || J.length !== 4));
+  (he(z("status"), chronologyNote || "Quando sei pronto, premi Invia"),
+    (z("send").disabled = !canSortChronology || chronologyOrder.length !== 4));
 }
-je.addEventListener("click", (e) => {
-  let t = e.target.closest("button[data-item]");
-  if (!Ne || !t) return;
-  let n = Number(t.dataset.item);
-  ((J = J.includes(n) ? J.filter((o) => o !== n) : [...J, n]), gn());
+// Sposta `card` all'indice `target`: riordina il DOM e fa scivolare le capsule (FLIP con GSAP).
+function moveChronologyCard(card, target) {
+  let before = domCards(),
+    tops = new Map(before.map((c) => [c, c.getBoundingClientRect().top])),
+    after = before.filter((c) => c !== card);
+  (after.splice(target, 0, card), chronologyList.append(...after));
+  if (window.gsap) {
+    (gsap.killTweensOf(after), gsap.set(after, { y: 0 }));
+    for (let c of after) {
+      let dy = tops.get(c) - c.getBoundingClientRect().top,
+        dragged = c === card;
+      reducedMotion() || !dy
+        ? gsap.set(c, { clearProps: "transform" })
+        : gsap.fromTo(
+            c,
+            { y: dy },
+            {
+              y: 0,
+              duration: dragged ? 0.4 : 0.22,
+              ease: dragged ? "back.out(1.6)" : "power2.out",
+              clearProps: "transform",
+            },
+          );
+    }
+  }
+  (clearTimeout(chronologySnapTimer),
+    chronologyCards.forEach((c) => c.classList.toggle("chrono-snap", c === card)),
+    (chronologySnapTimer = setTimeout(() => card.classList.remove("chrono-snap"), 400)),
+    navigator.vibrate?.(10),
+    (chronologyOrder = after.map((c) => Number(c.dataset.item))),
+    (chronologyNote = `${chronologyName(card)}: posizione ${target + 1}`),
+    renderChronologyOrder());
+}
+function makeChronologyDraggable(card) {
+  let order, centers, from, target;
+  return Draggable.create(card, {
+    type: "y",
+    bounds: chronologyList,
+    edgeResistance: 0.75,
+    dragClickables: true,
+    allowNativeTouchScrolling: false,
+    onDragStart() {
+      ((order = domCards()), gsap.killTweensOf(order));
+      gsap.set(
+        order.filter((c) => c !== card),
+        { y: 0 },
+      );
+      centers = order.map((c) => {
+        let box = c.getBoundingClientRect();
+        return box.top + box.height / 2 - (c === card ? this.y : 0);
+      });
+      ((from = target = order.indexOf(card)),
+        chronologyList.setAttribute("data-sorting", ""),
+        card.setAttribute("data-dragging", ""));
+    },
+    onDrag() {
+      let y = centers[from] + this.y,
+        next = centers.reduce(
+          (best, c, i) => (Math.abs(c - y) < Math.abs(centers[best] - y) ? i : best),
+          0,
+        );
+      if (next === target) return;
+      target = next;
+      order.forEach((c, i) => {
+        if (c === card) return;
+        let shift = from < i && i <= target ? -1 : target <= i && i < from ? 1 : 0;
+        gsap.to(c, {
+          y: shift && centers[i + shift] - centers[i],
+          duration: 0.2,
+          ease: "power2.out",
+          overwrite: true,
+        });
+      });
+    },
+    onDragEnd() {
+      (chronologyList.removeAttribute("data-sorting"),
+        card.removeAttribute("data-dragging"),
+        moveChronologyCard(card, target));
+    },
+  })[0];
+}
+chronologyList.addEventListener("keydown", (event) => {
+  let card = event.target.closest(".chronology-card"),
+    step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+  if (!canSortChronology || !card || !step || Ce.dataset.phase !== "question") return;
+  event.preventDefault();
+  let target = domCards().indexOf(card) + step;
+  target >= 0 &&
+    target < chronologyCards.length &&
+    (moveChronologyCard(card, target), card.focus());
 });
-z("reset").addEventListener("click", () => {
-  Ne &&
-    ((J = []),
-    gn(),
-    je.animate &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      je.animate(
-        [
-          { opacity: 0.65, transform: "translateY(3px)" },
-          { opacity: 1, transform: "none" },
-        ],
-        170,
-      ));
-});
-var tr = () => [...J];
+var tr = () => [...chronologyOrder];
 function nr(e, t) {
   let { room: n, chronology: o, me: r } = e,
     a = `${n.id}/${n.round}/${t}`,
@@ -154,13 +221,13 @@ function nr(e, t) {
     i = a !== qt,
     c = !!r?.done;
   if (i) {
-    (qt && za(), (qt = a), (J = []));
+    (qt && za(), (qt = a), (chronologyNote = ""));
     let l = o.category.split(" ").map((p, g, u) => {
       let f = U("span", "", p + (g < u.length - 1 ? " " : ""));
       return (f.style.setProperty("--i", g), f);
     });
     (z("category").replaceChildren(...l),
-      (Ie = o.items.map(({ id: p, name: g }) => {
+      (chronologyCards = o.items.map(({ id: p, name: g }) => {
         let u = U(t ? "div" : "button", "chronology-card");
         (t || (u.type = "button"), (u.dataset.item = p));
         let f = U("span", "chronology-text");
@@ -170,32 +237,44 @@ function nr(e, t) {
           u
         );
       })),
-      je.replaceChildren(...Ie));
+      (chronologyOrder = c ? r.choice : o.items.map((p) => p.id)),
+      chronologyList.replaceChildren(
+        ...chronologyOrder.map((p) => chronologyCards.find((u) => Number(u.dataset.item) === p)),
+      ),
+      chronologyDrags.forEach((d) => d.kill()),
+      (chronologyDrags =
+        !t && window.Draggable ? chronologyCards.map(makeChronologyDraggable) : []),
+      t ||
+        (chronologyCards.forEach((u) => u.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown")),
+        renderChronologyOrder()));
   }
   if (
-    (c && (J = r.choice),
+    (c && (chronologyOrder = r.choice),
     (Ce.dataset.phase = s ? "reveal" : c ? "waiting" : "question"),
     Ce.toggleAttribute("data-paused", n.phase === "paused"),
     he(
       z("instruction"),
-      t
-        ? "Dal pi\xF9 antico al pi\xF9 recente"
-        : "Tocca gli eventi dal pi\xF9 antico al pi\xF9 recente",
+      t ? "Dal pi\xF9 antico al pi\xF9 recente" : "Trascina: in alto il pi\xF9 antico",
     ),
     (z("instruction").hidden = s),
-    (z("reset").hidden = z("send").hidden = t || s || c),
+    (z("reset").hidden = !0),
+    (z("send").hidden = t || s || c),
     s && er.prepare(e.players, r, qt),
     s && (i || Wo !== "reveal"))
   ) {
+    (chronologyDrags.forEach((d) => d.disable()),
+      window.gsap && gsap.set(chronologyCards, { clearProps: "transform" }),
+      chronologyList.removeAttribute("data-sorting"),
+      chronologyCards.forEach((u) => u.removeAttribute("data-dragging")));
     let l = new Map(o.items.map((u) => [u.id, u])),
       p = o.correct;
-    for (let u of Ie) {
+    for (let u of chronologyCards) {
       let f = Number(u.dataset.item),
-        d = J.indexOf(f),
+        d = chronologyOrder.indexOf(f),
         m = p.indexOf(f),
         y = c && d === m;
       (u.style.setProperty("--reveal", m),
-        Xo(u, m + 1),
+        setChronologyPosition(u, m + 1),
         he(
           u.querySelector(".chronology-year"),
           String(l.get(f).year) + (!t && c && !y ? ` \xB7 tu: ${d + 1}\xB0` : ""),
@@ -206,17 +285,16 @@ function nr(e, t) {
         ),
         !t && c && (u.dataset.result = y ? "correct" : "wrong"),
         t ||
-          (u.setAttribute("aria-pressed", String(d >= 0)),
           u.setAttribute(
             "aria-label",
             `${m + 1}. ${u.querySelector(".chronology-name").textContent}, ${l.get(f).year}` +
               (c ? (y ? ", posizione giusta" : `, tu: ${d + 1}\xB0`) : ""),
-          )));
+          ));
     }
-    let g = p.map((u) => Ie.find((f) => Number(f.dataset.item) === u));
-    if (je.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let g = p.map((u) => chronologyCards.find((f) => Number(f.dataset.item) === u));
+    if (chronologyList.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       let u = new Map(g.map((f) => [f, f.getBoundingClientRect()]));
-      je.replaceChildren(...g);
+      chronologyList.replaceChildren(...g);
       for (let f of g) {
         let d = u.get(f),
           m = f.getBoundingClientRect(),
@@ -228,7 +306,7 @@ function nr(e, t) {
             easing: "cubic-bezier(.2, .72, .3, 1)",
           });
       }
-    } else je.replaceChildren(...g);
+    } else chronologyList.replaceChildren(...g);
   }
   (t ||
     (s
@@ -240,7 +318,7 @@ function nr(e, t) {
         )
       : c
         ? he(z("status"), "In attesa delle altre risposte")
-        : gn()),
+        : renderChronologyOrder()),
     (Wo = Ce.dataset.phase));
 }
 function or(e, t, n, o) {
@@ -252,7 +330,7 @@ function or(e, t, n, o) {
     u = l && !g,
     f = g ? a.ranking_ms - t : 0,
     d = p && !l ? Math.max(0, t - s) : o,
-    m = Math.max(0, Ie.length - Math.ceil(d / a.card_interval_ms)),
+    m = Math.max(0, chronologyCards.length - Math.ceil(d / a.card_interval_ms)),
     y = d > 0;
   (Ce.toggleAttribute("data-intro", y),
     Ce.toggleAttribute("data-category-only", m <= 0),
@@ -286,7 +364,7 @@ function or(e, t, n, o) {
                 ? "Risposta inviata"
                 : "",
     ),
-    (Ne = n && !!e.me && !e.can_control));
+    (canSortChronology = n && !!e.me && !e.can_control));
   let b = Math.ceil(Math.min(t, s) / 1e3),
     x = String(b).padStart(2, "0");
   if (
@@ -294,10 +372,12 @@ function or(e, t, n, o) {
     Ce.toggleAttribute("data-urgent", !y && !l && b <= 5 && r.phase === "question"),
     (z("progress").firstElementChild.style.transform =
       `scaleX(${u ? 0 : Math.min(1, t / (g ? a.ranking_ms : s))})`),
-    Ie.forEach((v, A) => v.toggleAttribute("data-present", A < m)),
+    chronologyCards.forEach((v, A) => v.toggleAttribute("data-present", A < m)),
     !e.can_control)
   ) {
-    for (let v of Ie) v.disabled = !Ne;
-    ((z("reset").disabled = !Ne || !J.length), (z("send").disabled = !Ne || J.length !== 4));
+    for (let v of chronologyCards) v.disabled = !canSortChronology;
+    for (let d of chronologyDrags)
+      d.enabled() !== canSortChronology && d.enabled(canSortChronology);
+    z("send").disabled = !canSortChronology || chronologyOrder.length !== 4;
   }
 }

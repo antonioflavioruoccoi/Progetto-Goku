@@ -10,7 +10,7 @@ Decisa il 2026-12-06. Anteprima: `proposte/identita-m1-m2-m4.html` (proposta A; 
 
 ## Scene
 - **Popolazione** (`popolazione.js`, dati costa in `land.js`): bilancia incisa a china (SVG) con i due pulsanti veri come timbri sui piatti; pende sulla risposta scelta, poi sulla nazione giusta. Sull'host mappamondo che gira (disegnato pixel per pixel da una cartina piatta: niente poligoni che diventano neri) e Biscotto a sinistra; sul telefono Biscotto sotto la bilancia, alla rivelazione a metà tra bilancia e classifica. Biscotto dice una curiosità (testi in `FACTS`, altrimenti calcolata dai numeri). Le barre sono nascoste.
-- **Cronologia**: binario con 4 stazioni; le carte sono biglietti che si agganciano; sullo schermo grande un trenino “timbra” l'anno.
+- **Cronologia** (stile “CHRONO CORE”, scuro notte, in `cronologia.css`/`cronologia.js`): asse PRIMA/DOPO con 4 slot, le carte sono “reperti” con angoli sottili e scansione quando si trascinano; nucleo temporale SVG (anelli lenti, accensione all'inizio, contatore anni, portale alla rivelazione). Biscotto scienziato è l'operatore: sullo schermo grande sta sopra il nucleo col fumetto. Sul telefono il nucleo può stare in alto (predefinito) o sullo sfondo: `?nucleo=sfondo` / `?nucleo=alto` (scorciatoia di prova, resta salvata nel telefono).
 - **Prato fiorito**: erbario, fiori pressati con etichetta in numeri romani; la bomba è un'**ortica**.
 
 ## Premi (solo grafica, i punti del server non cambiano)
