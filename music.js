@@ -121,6 +121,15 @@ function showFire(w) {
   setTimeout(() => fire.classList.remove("show"), RESULT_MS);
 }
 
+// L'audio si scarica per intero (blob): il sito non serve i file a pezzi e, senza, dopo una pausa non si può riprendere dal punto giusto
+function track(file) {
+  const url = new URL(file, AUDIO), a = Object.assign(new Audio(), { preload: "auto" });
+  fetch(url).then((r) => { if (!r.ok) throw new Error(`Audio ${r.status}`); return r.blob(); })
+    .then((blob) => (a.src = URL.createObjectURL(blob)))
+    .catch((e) => { console.warn(e); a.src = url; });
+  return a;
+}
+
 function stopAudio() {
   audio.forEach((a) => a.pause());
 }
@@ -131,7 +140,7 @@ function syncAudio(w, paused) {
   if (w.kind === "reveal") {
     stopAudio();
     wanted = paused ? null : full;
-    if (full && full.dataset.started !== roundKey) {
+    if (full?.src && full.dataset.started !== roundKey) {
       full.dataset.started = roundKey;
       full.currentTime = 0;
       play(full);
@@ -143,7 +152,7 @@ function syncAudio(w, paused) {
   const want = !paused && w.kind === "play" ? audio[w.step - 1] : null;
   wanted = want;
   for (const a of audio) if (a !== want && !a.paused) a.pause();
-  if (!want) return;
+  if (!want?.src) return;
   const at = (x().play_ms - w.left) / 1000;
   if (want.paused || Math.abs(want.currentTime - at) > 0.35) {
     want.currentTime = at;
@@ -281,6 +290,7 @@ function setupRound(s) {
   moment = "";
   stopAudio();
   full?.pause();
+  for (const a of [...audio, full]) if (a?.src.startsWith("blob:")) URL.revokeObjectURL(a.src);
   audio = [];
   full = null;
   tt.classList.remove("cover", "on");
@@ -293,8 +303,8 @@ function setupRound(s) {
   clearPick();
   if (host && s.music.audio) {
     const id = s.music.audio;
-    audio = s.music.layers.map((_, i) => Object.assign(new Audio(new URL(`${id}-${i + 1}.mp3`, AUDIO)), { preload: "auto" }));
-    full = Object.assign(new Audio(new URL(`${id}-full.mp3`, AUDIO)), { preload: "auto" });
+    audio = s.music.layers.map((_, i) => track(`${id}-${i + 1}.mp3`));
+    full = track(`${id}-full.mp3`);
   }
 }
 

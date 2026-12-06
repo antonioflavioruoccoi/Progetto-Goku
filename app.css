@@ -787,7 +787,7 @@ body.pokeprice {
   transition: background-color .28s var(--motion), border-color .28s var(--motion), transform .18s var(--motion);
 }
 .population-quiz .population-country:disabled { opacity: 1; }
-.population-quiz .population-country:hover:enabled { border-color: #72b4d9; background: #edf7fb; }
+@media (hover: hover) { .population-quiz .population-country:hover:enabled { border-color: #72b4d9; background: #edf7fb; } }
 .population-quiz .population-selected { border-color: #72b4d9; background: #e4f1f7; }
 .population-quiz .population-winner { border-color: #58ad80; background: #d7f6e3; }
 .population-quiz .population-winner::before {
@@ -2188,7 +2188,7 @@ body.culture-quiz .population-country {
   color: var(--cg-ink);
   cursor: pointer;
 }
-body.culture-quiz .population-country:hover:enabled { border-color: var(--cg-accent); background: var(--cg-panel-2); }
+@media (hover: hover) { body.culture-quiz .population-country:hover:enabled { border-color: var(--cg-accent); background: var(--cg-panel-2); } }
 body.culture-quiz .population-country:disabled { cursor: default; }
 body.culture-quiz .population-selected { border-color: var(--cg-accent); background: var(--cg-panel-2); box-shadow: 0 0 0 3px var(--cg-accent-soft); }
 body.culture-quiz .population-winner { border-color: var(--cg-good); background: var(--cg-good-bg); box-shadow: none; }

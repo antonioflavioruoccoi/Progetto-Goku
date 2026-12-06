@@ -1,0 +1,17 @@
+{
+  "nota": "Manche 7 All you can quiz. Ogni tavolo: 5 parole (ne escono 4 a ondata) e 1 esca, una parola trabocchetto che non va su nessun tavolo. Se cambi qualcosa, copia la lista in SUSHI_TABLES dentro server/worker-index.js (il test sushi-score lo controlla).",
+  "tavoli": [
+    { "nome": "Faro", "parole": ["lanterna", "guardiano", "scogliera", "sirena", "naufragio"], "esca": "pattino" },
+    { "nome": "Sartoria", "parole": ["orlo", "ditale", "asola", "cartamodello", "imbastitura"], "esca": "fodero" },
+    { "nome": "Banca", "parole": ["mutuo", "caveau", "sportello", "bonifico", "interessi"], "esca": "bancarella" },
+    { "nome": "Teatro", "parole": ["sipario", "quinte", "suggeritore", "loggione", "copione"], "esca": "proiettore" },
+    { "nome": "Tribunale", "parole": ["arringa", "toga", "udienza", "sentenza", "cancelliere"], "esca": "aringa" },
+    { "nome": "Ospedale", "parole": ["corsia", "prognosi", "reparto", "barella", "primario"], "esca": "scontrino" },
+    { "nome": "Vulcano", "parole": ["cratere", "magma", "lapilli", "eruzione", "fumarola"], "esca": "valanga" },
+    { "nome": "Orchestra", "parole": ["leggio", "ottoni", "bacchetta", "spartito", "timpani"], "esca": "karaoke" },
+    { "nome": "Alveare", "parole": ["celletta", "fuco", "pappa reale", "favo", "apicoltore"], "esca": "vespaio" },
+    { "nome": "Scacchi", "parole": ["arrocco", "alfiere", "scacco", "pedone", "gambetto"], "esca": "dama" },
+    { "nome": "Calcio", "parole": ["fuorigioco", "rigore", "traversa", "dribbling", "ammonizione"], "esca": "canestro" },
+    { "nome": "Museo", "parole": ["restauro", "curatore", "teca", "audioguida", "vernissage"], "esca": "prestito" }
+  ]
+}

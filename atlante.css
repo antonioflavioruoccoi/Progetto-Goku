@@ -1,0 +1,314 @@
+/* ==========================================================================
+   "L'Atlante di Biscotto": identità di Popolazione, Cronologia e Prato fiorito.
+   Carta avorio, inchiostro, timbri rossi e verde petrolio. Tutto sotto body.atlas
+   (classe messa da app.js solo in quelle tre manche). Decisioni: docs/identita-atlante.md
+   ========================================================================== */
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 500 800; font-display: swap; src: url('/assets/fonts/fraunces-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Space Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('/assets/fonts/space-mono-700-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/assets/fonts/caveat-latin.woff2') format('woff2'); }
+
+body.culture-quiz.atlas {
+  --atlas-paper: #f4ead5;
+  --atlas-sheet: #fffaf0;
+  --atlas-ink: #2b1d16;
+  --atlas-red: #c0392f;
+  --atlas-teal: #2f6f73;
+  --atlas-mono: 'Space Mono', ui-monospace, monospace;
+  --atlas-hand: 'Caveat', 'Segoe Print', cursive;
+  --cg-bg: var(--atlas-paper);
+  --cg-panel: var(--atlas-sheet);
+  --cg-panel-2: #efe2c4;
+  --cg-line: var(--atlas-ink);
+  --cg-line-soft: #d9c7a2;
+  --cg-ink: var(--atlas-ink);
+  --cg-muted: #6b5643;
+  --cg-accent: var(--atlas-red);
+  --cg-accent-soft: #c0392f26;
+  --cg-accent-ink: var(--atlas-sheet);
+  --cg-good: var(--atlas-teal);
+  --cg-good-bg: #dcebe6;
+  --cg-bad: var(--atlas-red);
+  --cg-bad-bg: #f6dcd2;
+  --cg-off-bg: #e3d6b8;
+  --cg-off-ink: #8a7760;
+  --cg-title: 'Fraunces', Georgia, serif;
+  /* carta con meridiani appena accennati */
+  background:
+    radial-gradient(120% 80% at 50% 0%, #fbf3e1 0%, transparent 60%),
+    repeating-linear-gradient(90deg, #2b1d1609 0 1px, transparent 1px 72px),
+    repeating-linear-gradient(0deg, #2b1d1609 0 1px, transparent 1px 72px),
+    var(--atlas-paper);
+  color: var(--atlas-ink);
+}
+body.atlas #app :is(h1, h2, h3, #culture-prompt) { font-family: var(--cg-title); font-weight: 800; letter-spacing: -.01em; }
+body.atlas :is(.scoreboard strong, #seconds, #chronology-clock, #meadow-clock, #meadow-round, .population-value,
+  .chronology-year, .chronology-detail, .meadow-detail, .meadow-number, .chronology-position, #population-countdown strong) {
+  font-family: var(--atlas-mono);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+body.atlas .scoreboard, body.atlas #received, body.atlas :is(#chronology-meta, #meadow-meta) { color: var(--cg-muted); }
+body.atlas :is(.scoreboard strong, #round, #chronology-phase, #meadow-phase) { color: var(--atlas-ink); }
+body.atlas :is(#meadow-category, #chronology-category) { color: var(--atlas-ink); text-shadow: none; }
+body.atlas #app :is(#controls button, #fullscreen, #chronology-reset, #meadow-clear, #vault-prev):hover:enabled { background: #e8d8b4; }
+body.atlas #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send) {
+  box-shadow: 3px 3px 0 var(--atlas-ink);
+  font-family: var(--cg-title);
+  letter-spacing: .02em;
+}
+body.atlas #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send):hover:enabled {
+  border-color: #a52f26;
+  background: #a52f26;
+}
+body.atlas #app :is(#chronology-send, #meadow-send):active:enabled { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--atlas-ink); }
+body.atlas :is(#chronology-progress, #meadow-progress, #population-progress) { background: var(--cg-line-soft); }
+body.atlas :is(#chronology-progress, #meadow-progress, #population-progress) span { background: var(--atlas-red); }
+body.atlas .culture-opening :is(h2, p) { color: var(--atlas-ink); }
+body.atlas .chronology-ranking-row { background: var(--atlas-sheet); border-color: var(--atlas-ink); color: var(--atlas-ink); }
+
+/* ---------- Popolazione: timbri del passaporto e bilancia ---------- */
+body.atlas.population-quiz #timer { border: 2px solid var(--atlas-ink); background: var(--atlas-sheet); }
+body.atlas.population-quiz #population-year { font-family: var(--atlas-hand); font-size: clamp(1.1rem, 2.8svh, 1.6rem); color: var(--atlas-red); }
+/* bilancia incisa (popolazione.js): i due pulsanti diventano i timbri appoggiati sui piatti */
+body.atlas.population-quiz #culture-stage { position: relative; isolation: isolate; }
+body.atlas.population-quiz #population-match {
+  position: relative;
+  display: block;
+  flex: none;
+  width: min(100%, 68svh);
+  aspect-ratio: var(--scale-ratio, 1.5);
+  container-type: inline-size;
+  --card: 30cqw;
+}
+/* telefono: la bilancia si restringe allo spazio rimasto (domanda + Biscotto + punti ≈ 14rem),
+   così alla rivelazione titolo, timer e classifica non si sovrappongono; "safe" non fa mai uscire il titolo verso l'alto */
+body.atlas.population-quiz.player #culture-stage { container-type: size; justify-content: safe center; }
+body.atlas.population-quiz.player #population-match { width: min(100%, 38svh, max(15rem, (100cqh - 14rem) * var(--scale-ratio, 1.5))); --card: 36cqw; }
+body.atlas .pop-scale, body.atlas .pop-scale-front { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+body.atlas .pop-scale-front { z-index: 2; }
+body.atlas :is(.pop-scale, .pop-scale-front) .l { fill: var(--atlas-sheet); stroke: var(--atlas-ink); stroke-width: 3; stroke-linejoin: round; }
+body.atlas :is(.pop-scale, .pop-scale-front) .t { fill: none; stroke: var(--atlas-ink); stroke-width: 2; stroke-linecap: round; }
+body.atlas.population-quiz #population-match .population-country {
+  position: absolute;
+  z-index: 1;
+  width: var(--card);
+  translate: -50% -100%;
+  padding: 1.6cqw 1.6cqw 1.2cqw;
+  gap: .6cqw;
+}
+body.atlas.population-quiz #population-match .population-label { gap: .8cqw; }
+body.atlas.population-quiz #population-match .population-flag { width: 100%; height: auto; max-height: none; }
+body.atlas.population-quiz #population-match .population-name { font-size: max(13px, 3.4cqw); line-height: 1.05; }
+body.atlas.population-quiz #population-match .population-value { font-size: max(11px, 2.4cqw); }
+body.atlas.population-quiz #population-compare { display: none; }
+/* il Biscotto della ricompensa resterebbe doppio: qui parla già il presentatore */
+body.atlas.population-quiz .atlas-reward canvas { display: none; }
+body.atlas .pop-worldmap { position: absolute; inset: 8% 0 auto; z-index: -1; width: 100%; fill: var(--atlas-ink); opacity: .06; pointer-events: none; }
+body.atlas .pop-globe { position: absolute; left: 2%; top: 22%; z-index: -1; width: min(12vw, 19svh); aspect-ratio: 1; pointer-events: none; }
+body.atlas .pop-host { display: flex; align-items: center; gap: 10px; pointer-events: none; }
+body.atlas .pop-host canvas { flex: none; width: 72px; height: auto; image-rendering: pixelated; }
+body.atlas .pop-bubble {
+  position: relative;
+  margin: 0;
+  padding: 8px 14px;
+  border: 2px solid var(--atlas-ink);
+  border-radius: 14px;
+  background: var(--atlas-sheet);
+  box-shadow: 3px 3px 0 var(--atlas-ink);
+  color: var(--atlas-ink);
+  font: 600 19px/1.1 var(--atlas-hand);
+  text-wrap: pretty;
+}
+body.atlas .pop-bubble b { display: block; font: 700 11px/1.4 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--atlas-red); }
+body.atlas .pop-revealed .pop-bubble { animation: atlas-pop .35s cubic-bezier(.2, 1.4, .5, 1); }
+@keyframes atlas-pop { from { scale: .85; opacity: 0; } }
+body.atlas.population-quiz.player .pop-host { margin-block: auto; align-self: stretch; }
+body.atlas.population-quiz.player .pop-bubble::before { content: ''; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; translate: 0 -50%; rotate: 45deg; border: 2px solid var(--atlas-ink); border-width: 0 0 2px 2px; background: var(--atlas-sheet); }
+/* schermo grande: mappamondo e Biscotto in colonna a sinistra, bilancia a destra */
+body.atlas.population-quiz.host #question { border: 2px solid var(--atlas-ink); background: var(--atlas-sheet); }
+body.atlas.population-quiz:not(.player) #population-match { align-self: flex-end; width: min(100% - min(17vw, 27svh), 68svh); }
+body.atlas.population-quiz:not(.player) .pop-host { position: absolute; left: 1%; bottom: 2%; z-index: 3; flex-direction: column-reverse; align-items: flex-start; width: min(16vw, 25svh); }
+body.atlas.population-quiz:not(.player) .pop-host canvas { width: min(7vw, 11svh); }
+body.atlas.population-quiz:not(.player) .pop-bubble { font-size: clamp(16px, 1.4vw, 26px); }
+body.atlas.population-quiz:not(.player) .pop-bubble::after { content: ''; position: absolute; left: 22px; bottom: -9px; width: 14px; height: 14px; rotate: 45deg; border: 2px solid var(--atlas-ink); border-width: 0 2px 2px 0; background: var(--atlas-sheet); }
+@media (prefers-reduced-motion: reduce) { body.atlas .pop-revealed .pop-bubble { animation: none; } }
+body.atlas .population-country {
+  border: 3px dashed var(--atlas-red);
+  border-radius: 14px;
+  background: var(--atlas-sheet);
+  rotate: -2deg;
+  transition: rotate .3s ease, background-color .3s ease;
+}
+body.atlas #population-b.population-country { rotate: 2deg; border-color: var(--atlas-teal); }
+/* solo con mouse: sul telefono :hover resta attaccato al pulsante toccato e sembra ancora scelto al round dopo */
+@media (hover: hover) { body.atlas .population-country:hover:enabled { background: #fff3dc; rotate: 0deg; } }
+body.atlas .population-selected { background: #fff3dc; box-shadow: 4px 4px 0 var(--atlas-ink); rotate: 0deg; }
+body.atlas .population-winner { background: #eef5ee; box-shadow: none; }
+body.atlas .population-loser { background: var(--atlas-sheet); opacity: .78; }
+/* bandiera vera "ridisegnata" come timbro: inchiostro seppia, la cornice è solo quella del timbro */
+body.atlas .population-flag {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--atlas-red);
+  filter: sepia(.55) saturate(1.25) contrast(1.05);
+  mix-blend-mode: multiply;
+}
+body.atlas #population-b .population-flag { color: var(--atlas-teal); }
+body.atlas .population-name { font-family: var(--cg-title); font-weight: 800; color: var(--atlas-ink); }
+body.atlas .population-value:not(:empty) { display: inline-block; overflow: hidden; animation: atlas-odometer .9s steps(9, end) backwards; }
+
+/* ---------- Cronologia: binario, biglietti e stazioni ---------- */
+body.atlas.chronology-quiz .chronology-items { position: relative; }
+body.atlas.player .chronology-items { padding-left: 26px; }
+body.atlas.player .chronology-items::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  bottom: 6px;
+  width: 4px;
+  background: repeating-linear-gradient(var(--atlas-ink) 0 8px, transparent 8px 14px);
+}
+body.atlas .chronology-card {
+  position: relative;
+  border: 2px solid var(--atlas-ink);
+  border-radius: 6px;
+  background: var(--atlas-sheet);
+  box-shadow: 3px 3px 0 var(--atlas-ink);
+}
+body.atlas.player .chronology-card::before {
+  content: '';
+  position: absolute;
+  left: -23px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--atlas-sheet);
+  box-shadow: 0 0 0 3px var(--atlas-ink);
+  transition: background-color .2s ease;
+}
+body.atlas.player .chronology-card[aria-pressed="true"]::before,
+body.atlas.player .chronology-card[data-result]::before { background: var(--atlas-red); }
+body.atlas.player .chronology-card[data-result="correct"]::before { background: var(--atlas-teal); }
+body.atlas.player .chronology-card[aria-pressed="true"] { translate: 2px 2px; box-shadow: 1px 1px 0 var(--atlas-ink); }
+body.atlas .chronology-position { border: 2px solid var(--atlas-ink); background: var(--atlas-paper); color: var(--atlas-ink); }
+body.atlas :is(.chronology-card[aria-pressed="true"], [data-phase="reveal"]) .chronology-position { background: var(--atlas-red); border-color: var(--atlas-red); color: var(--atlas-sheet); }
+/* l'anno viene "timbrato" sul biglietto */
+body.atlas .chronology-year:not(:empty) {
+  justify-self: start;
+  padding: 0 .35em;
+  border: 2px solid var(--atlas-red);
+  border-radius: 4px;
+  color: var(--atlas-red);
+  rotate: -3deg;
+  animation: atlas-stamp .45s cubic-bezier(.2, 1.4, .4, 1) backwards;
+  animation-delay: calc(var(--reveal, 0) * 260ms + .3s);
+}
+/* schermo grande: un trenino percorre il binario e timbra le stazioni */
+body.atlas.host .chronology-items { padding-bottom: clamp(26px, 4svh, 40px); }
+body.atlas.host .chronology-items::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(8px, 1.4svh, 14px);
+  height: 6px;
+  border-block: 2px solid var(--atlas-ink);
+  background: repeating-linear-gradient(90deg, var(--atlas-ink) 0 3px, transparent 3px 16px);
+}
+body.atlas.host [data-phase="reveal"] .chronology-items::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: clamp(12px, 2svh, 20px);
+  width: clamp(56px, 6vw, 90px);
+  aspect-ratio: 2 / 1;
+  background: url('/assets/interface/treno.svg') center / contain no-repeat;
+  animation: atlas-train 2.6s cubic-bezier(.4, 0, .3, 1) .2s both;
+}
+
+/* ---------- Prato fiorito: erbario con fiori pressati, la bomba è un'ortica ---------- */
+body.atlas .meadow-option {
+  position: relative;
+  border: 1.5px solid var(--atlas-ink);
+  border-radius: 4px;
+  background: var(--atlas-sheet);
+  color: var(--atlas-ink);
+  box-shadow: 2px 2px 0 #2b1d1633;
+}
+/* nastrino adesivo dell'erbario */
+body.atlas .meadow-option::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 18px;
+  width: 30px;
+  height: 10px;
+  background: #e9d9a8cc;
+  rotate: -4deg;
+  pointer-events: none;
+}
+body.atlas.player .meadow-option[aria-pressed="true"]:is(*, :hover) { border-color: var(--atlas-teal); background: #e6efd8; color: var(--atlas-ink); rotate: -1deg; }
+body.atlas #meadow-options .meadow-option[data-result="safe"]:is(.host *, [data-picked]) { border-color: var(--atlas-teal); background: #e6efd8; }
+body.atlas #meadow-options .meadow-option[data-result="bomb"] { border-color: var(--atlas-red); background: #f6dcd2; animation: atlas-shake .5s ease 2; }
+body.atlas .meadow-number { border: 1.5px solid var(--atlas-ink); border-radius: 4px; background: var(--atlas-paper); color: var(--atlas-ink); width: auto; min-width: 1.6em; padding-inline: .2em; aspect-ratio: auto; }
+body.atlas .meadow-petal { fill: #fff3dc; stroke: #8a5a2b; }
+body.atlas .meadow-heart { fill: #e0a43a; stroke: #8a5a2b; }
+body.atlas .meadow-bud-core { fill: #8fae6b; stroke: #44603a; }
+/* l'ortica: stessa sagoma a punte, ma foglia verde scuro con nervature */
+body.atlas .meadow-burst { fill: #4f7a3a; stroke: #1f3a18; stroke-width: 1.6; }
+body.atlas #meadow-scene { border: 2px solid var(--atlas-ink); background: var(--atlas-sheet); }
+body.atlas #meadow-ground {
+  background:
+    linear-gradient(#2b1d160d 1px, transparent 1px) 0 0 / 100% 22px,
+    #fbf1dc;
+  box-shadow: 0 0 0 2px var(--atlas-ink), 0 30px 34px -18px #2b1d1666;
+}
+body.atlas .meadow-stem { background: #5b7d45; }
+body.atlas .meadow-bud-label { background: var(--atlas-ink); color: var(--atlas-sheet); font-family: var(--atlas-mono); }
+body.atlas #meadow-scene figcaption { border-top: 2px solid var(--atlas-ink); background: var(--atlas-paper); color: var(--atlas-ink); }
+body.atlas #meadow-round { color: var(--atlas-red); }
+body.atlas .meadow-bud:has([data-boom])::before { border-color: var(--atlas-red); }
+
+/* ---------- Premi: timbro, serie di risposte giuste, Biscotto esploratore ---------- */
+.atlas-reward {
+  position: fixed;
+  /* in alto: in basso c'è la classifica del round */
+  inset: max(8px, env(safe-area-inset-top)) 0 auto 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  animation: atlas-fade 2.6s ease forwards;
+}
+.atlas-reward canvas { width: 72px; height: 93px; image-rendering: pixelated; flex: none; }
+.atlas-stamp {
+  margin: 0;
+  padding: 6px 14px;
+  border: 4px double currentColor;
+  border-radius: 10px;
+  background: #fffaf0e6;
+  color: #2f6f73;
+  font: 800 clamp(1.6rem, 8vw, 2.4rem)/1 'Fraunces', Georgia, serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  rotate: -8deg;
+  animation: atlas-stamp .5s cubic-bezier(.2, 1.4, .4, 1) backwards;
+}
+.atlas-stamp small { display: block; margin-top: 4px; font: 700 1.3rem/1 'Caveat', cursive; letter-spacing: 0; text-transform: none; text-align: center; }
+.atlas-reward[data-bad] .atlas-stamp { color: #c0392f; rotate: 6deg; }
+
+@keyframes atlas-odometer { from { clip-path: inset(0 100% 0 0); } }
+@keyframes atlas-stamp { from { opacity: 0; transform: scale(2.4); } 70% { opacity: 1; transform: scale(.94); } }
+@keyframes atlas-train { from { left: 0; } 85% { opacity: 1; } to { left: calc(100% - clamp(56px, 6vw, 90px)); opacity: 0; } }
+@keyframes atlas-shake { 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
+@keyframes atlas-fade { 0% { opacity: 0; transform: translateY(16px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  body.atlas *, .atlas-reward, .atlas-reward * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
