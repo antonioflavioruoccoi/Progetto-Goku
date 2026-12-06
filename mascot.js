@@ -79,11 +79,21 @@ function cookieDetails(g, t) {
     g.set(x, y, chipLight);
   }
   for (const [x, y] of [[27, 21], [11, 30], [36, 33], [30, 44], [20, 23], [37, 26]]) if (inside(t, x, y)) g.set(x, y, crumb);
+  if (t.explorer) return explorerHelmet(g);
   // tocco da laureato: cappello disegnato sopra la testa e contornato insieme al corpo
   const rows = [[12, 21, 27, '#4a62b3'], [13, 17, 31, '#4a62b3'], [14, 13, 35, '#34488f'], [15, 11, 37, '#34488f'], [16, 14, 34, '#2a3a78'], [17, 18, 30, '#1f2b5c']];
   for (const [y, a, b, c] of rows) for (let x = a; x <= b; x++) g.set(x, y, c);
   for (let y = 18; y <= 20; y++) for (let x = 16; x <= 32; x++) g.set(x, y, y === 18 ? '#2c3d7c' : '#22305f');
   g.set(24, 13, YELLOW);
+}
+
+// Casco coloniale dell'esploratore (Atlante di Biscotto): cupola, fascia rossa, tesa larga.
+function explorerHelmet(g) {
+  const dome = [[10, 20, 28], [11, 17, 31], [12, 15, 33], [13, 14, 34], [14, 13, 35], [15, 13, 35]];
+  for (const [y, a, b] of dome) for (let x = a; x <= b; x++) g.set(x, y, x < a + 3 ? '#f3e2b3' : '#e3c98a');
+  for (let x = 13; x <= 35; x++) g.set(x, 16, '#c0392f');
+  for (let x = 8; x <= 40; x++) { g.set(x, 17, '#c9ab6a'); g.set(x, 18, x > 10 && x < 38 ? '#a88a4e' : '#c9ab6a'); }
+  g.set(24, 9, '#c9ab6a');
 }
 
 function brainDetails(g, t) {
@@ -149,8 +159,9 @@ function pose(t, p) {
   return { bob, feet, arms, face, mouth, shadow, bulb, tassel };
 }
 
-export function createSprite(kind) {
-  const t = TYPES[kind];
+// opts.explorer: Biscotto con casco coloniale e lente (manche dell'Atlante).
+export function createSprite(kind, opts = {}) {
+  const t = opts.explorer ? { ...TYPES[kind], explorer: true } : TYPES[kind];
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -206,7 +217,7 @@ export function createSprite(kind) {
     eyes(q.face, t.face + q.bob);
     mouth(q.mouth, t.face + 6 + q.bob);
     rect(14, t.face + 5 + q.bob, 2, 1, t.blush); rect(33, t.face + 5 + q.bob, 2, 1, t.blush);
-    if (t === TYPES.biscotto) {
+    if (t.details === cookieDetails && !t.explorer) {
       const tx = 36 + q.tassel;
       line([24, 13 + q.bob], [tx, 15 + q.bob], put(YELLOW));
       line([tx, 15 + q.bob], [tx, 19 + q.bob], put(YELLOW));
@@ -218,6 +229,13 @@ export function createSprite(kind) {
       limb([sx, sy + q.bob], hand);
       glove(Math.round(hand[0]), Math.round(hand[1]));
     });
+    if (t.explorer) {
+      // lente d'ingrandimento nella mano destra
+      const [sx, sy] = t.shoulders[1], rad = q.arms[1].a * Math.PI / 180;
+      const hx = Math.round(sx + Math.sin(rad) * 8 + q.arms[1].swing), hy = Math.round(sy + q.bob + Math.cos(rad) * 8);
+      line([hx, hy], [hx + 3, hy - 4], thick(INK));
+      disk(hx + 5, hy - 7, 3.4, INK); disk(hx + 5, hy - 7, 2.4, '#bfe3e6'); put(WHITE)(hx + 4, hy - 8);
+    }
     if (q.bulb && t === TYPES.cervello) bulb(p.time || 0);
   }
   return { canvas, draw };

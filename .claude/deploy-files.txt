@@ -97,8 +97,10 @@ assets/flags/ve.svg
 assets/flags/vn.svg
 assets/flags/za.svg
 assets/fonts/caveat-latin.woff2
+assets/fonts/fraunces-latin.woff2
 assets/fonts/pixelify-sans.woff2
 assets/fonts/press-start-2p.woff2
+assets/fonts/space-mono-700-latin.woff2
 assets/identikit/01b75b293031530d5b59.png
 assets/identikit/01da4f7ce2309f6f0fe3.png
 assets/identikit/03031bfcf095d7e060c3.png
@@ -164,6 +166,7 @@ assets/interface/ruler.svg
 assets/interface/sushi.svg
 assets/interface/target.svg
 assets/interface/timer.svg
+assets/interface/treno.svg
 assets/interface/trophy.svg
 assets/interface/x.svg
 assets/moooseca/s01-1.mp3
@@ -670,6 +673,8 @@ assets/sushi/tavolo-blu.png
 assets/sushi/tavolo-crema.png
 assets/sushi/tavolo-rosso.png
 assets/sushi/telefono.png
+atlante.css
+atlante.js
 avatar.css
 avatar.js
 bonus.css

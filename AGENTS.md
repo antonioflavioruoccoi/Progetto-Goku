@@ -22,6 +22,7 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - Cultura generale, 11 manche: Popolazione, Cronologia, Il Museo, Prato fiorito, Per un pelo, Identikit, All you can quiz, Flashback, Punti di vista, Cartolina, Moooseca!
   - [Il Museo](docs/manche-puzzle.md) · [Identikit](docs/manche-identikit.md) · [All you can quiz](docs/manche-all-you-can-quiz.md) · [Flashback](docs/manche-flashback.md) · [Punti di vista](docs/manche-punti-di-vista.md) · [Cartolina](docs/manche-cartolina.md) · [Moooseca!](docs/manche-moooseca.md)
   - [Round bonus Imprevisto](docs/bonus-imprevisto.md) (dopo le manche 3, 6, 9)
+  - [Stile “Atlante di Biscotto”](docs/identita-atlante.md) per Popolazione, Cronologia, Prato fiorito: `atlante.css`, `atlante.js`
 - Test: `node --test server/` (punteggi e coerenza dei dati copiati nel server).
 
 ## Backup e pubblicazione
