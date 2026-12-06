@@ -735,3 +735,8 @@ assets/avatars/fondente.webp
 assets/avatars/frollo.webp
 assets/avatars/pepito.webp
 assets/avatars/vaniglio.webp
+atlante.css
+atlante.js
+assets/fonts/fraunces-latin.woff2
+assets/fonts/space-mono-700-latin.woff2
+assets/interface/treno.svg
