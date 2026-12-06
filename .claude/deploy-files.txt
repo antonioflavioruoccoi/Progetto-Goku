@@ -673,6 +673,8 @@ assets/sushi/tavolo-blu.png
 assets/sushi/tavolo-crema.png
 assets/sushi/tavolo-rosso.png
 assets/sushi/telefono.png
+assets/vendor/Draggable.min.js
+assets/vendor/gsap.min.js
 atlante.css
 atlante.js
 avatar.css
@@ -714,6 +716,8 @@ cartolina/foto/c28.jpg
 cartolina/foto/c29.jpg
 cartolina/vendor/maplibre-gl.css
 cartolina/vendor/maplibre-gl.js
+cronologia.css
+cronologia.js
 da modificare.webp
 dashboard.css
 dashboard.js

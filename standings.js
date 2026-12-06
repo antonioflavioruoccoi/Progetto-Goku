@@ -51,13 +51,17 @@ function row(p, i, me, n) {
 function renderPage(n) {
   page = n;
   const me = snap?.me?.user_id;
-  const list = v.players.slice(n * v.per_page, (n + 1) * v.per_page);
+  // telefono: solo tu e 2 sopra e 2 sotto (la riga intera non ci sta); tutti gli altri solo sul maxischermo
+  const at = v.players.findIndex((p) => p.user_id === me);
+  const list = host || at < 0
+    ? v.players.slice(n * v.per_page, (n + 1) * v.per_page)
+    : v.players.slice(Math.max(0, Math.min(at - 2, v.players.length - 5)), Math.max(0, Math.min(at - 2, v.players.length - 5)) + 5);
   dom.list.classList.toggle("is-two", list.length > 8);
   dom.list.style.setProperty("--n", Math.max(6, list.length));
   dom.list.replaceChildren(...list.map((p, i) => row(p, i, me, list.length)));
   dom.dots.replaceChildren(...Array.from({ length: pages() }, (_, k) => h("i", k === n ? "is-on" : "")));
-  dom.dots.hidden = pages() < 2;
-  dom.pageLabel.textContent = pages() > 1 ? `Pagina ${n + 1} di ${pages()}` : "";
+  dom.dots.hidden = pages() < 2 || !(host || at < 0);
+  dom.pageLabel.textContent = pages() > 1 && (host || at < 0) ? `Pagina ${n + 1} di ${pages()}` : "";
 }
 
 function build() {
