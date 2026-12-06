@@ -105,7 +105,8 @@ body.atlas .population-country {
   transition: translate .9s cubic-bezier(.3, 1.6, .5, 1), rotate .3s ease, background-color .3s ease;
 }
 body.atlas #population-b.population-country { rotate: 2deg; border-color: var(--atlas-teal); }
-body.atlas .population-country:hover:enabled { background: #fff3dc; rotate: 0deg; }
+/* solo con mouse: sul telefono :hover resta attaccato al pulsante toccato e sembra ancora scelto al round dopo */
+@media (hover: hover) { body.atlas .population-country:hover:enabled { background: #fff3dc; rotate: 0deg; } }
 body.atlas .population-selected { background: #fff3dc; box-shadow: 4px 4px 0 var(--atlas-ink); rotate: 0deg; }
 body.atlas .population-winner { background: #eef5ee; translate: 0 8px; box-shadow: none; }
 body.atlas .population-loser { background: var(--atlas-sheet); translate: 0 -6px; opacity: .78; }
@@ -245,10 +246,11 @@ body.atlas .meadow-bud:has([data-boom])::before { border-color: var(--atlas-red)
 /* ---------- Premi: timbro, serie di risposte giuste, Biscotto esploratore ---------- */
 .atlas-reward {
   position: fixed;
-  inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+  /* in alto: in basso c'è la classifica del round */
+  inset: max(8px, env(safe-area-inset-top)) 0 auto 0;
   z-index: 60;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   gap: 10px;
   pointer-events: none;
@@ -256,7 +258,7 @@ body.atlas .meadow-bud:has([data-boom])::before { border-color: var(--atlas-red)
 }
 .atlas-reward canvas { width: 72px; height: 93px; image-rendering: pixelated; flex: none; }
 .atlas-stamp {
-  margin-bottom: 18px;
+  margin: 0;
   padding: 6px 14px;
   border: 4px double currentColor;
   border-radius: 10px;
