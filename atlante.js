@@ -1,4 +1,4 @@
-// "L'Atlante di Biscotto": premi solo grafici per Popolazione, Cronologia e Prato fiorito.
+// "L'Atlante di Biscotto": premi solo grafici per Popolazione e Cronologia (Prato fiorito: prato.js).
 // Guarda la pagina che app.js disegna: alla rivelazione capisce se la risposta del giocatore
 // era giusta e mostra timbro + Biscotto (esploratore, scienziato nella Cronologia) + vibrazione. I punti del server non cambiano.
 import { createSprite } from './mascot.js';
@@ -16,12 +16,6 @@ function verdict() {
     const mine = $('.population-selected');
     return mine ? mine.classList.contains('population-winner') : null;
   }
-  if (body.classList.contains('meadow-quiz')) {
-    if ($('#meadow-stage')?.dataset.phase !== 'reveal') return undefined;
-    const picked = document.querySelectorAll('#meadow-options [data-picked]');
-    if (!picked.length) return null;
-    return ![...picked].some(o => o.dataset.result === 'bomb');
-  }
   if ($('#chronology-stage:not([hidden])')?.dataset.phase === 'reveal') {
     const cards = [...document.querySelectorAll('#chronology-board .chronology-card[data-result]')];
     if (!cards.length) return null;
@@ -32,8 +26,8 @@ function verdict() {
 }
 
 function roundKey() {
-  const round = ['#round', '#chronology-round', '#meadow-round'].map(s => $(s)?.textContent || '').join('|');
-  return `${$('#room-code')?.textContent}|${body.className.match(/population|meadow|chronology/)?.[0]}|${round}`;
+  const round = ['#round', '#chronology-round'].map(s => $(s)?.textContent || '').join('|');
+  return `${$('#room-code')?.textContent}|${body.className.match(/population|chronology/)?.[0]}|${round}`;
 }
 
 const isChrono = () => !body.classList.contains('population-quiz') && !body.classList.contains('meadow-quiz');
@@ -51,7 +45,7 @@ function celebrate(v) {
   const stamp = document.createElement('p');
   stamp.className = 'atlas-stamp';
   stamp.textContent = chrono ? (good ? 'In orario!' : v === 'quasi' ? 'Quasi!' : 'Fuori tempo')
-    : good ? 'Esatto' : v === 'quasi' ? 'Quasi!' : body.classList.contains('meadow-quiz') ? 'Ortica!' : 'Mancato';
+    : good ? 'Esatto' : v === 'quasi' ? 'Quasi!' : 'Mancato';
   if (good && streak > 1) stamp.append(Object.assign(document.createElement('small'), { textContent: `${streak} di fila!` }));
   box.append(sprite.canvas, stamp);
   body.append(box);
@@ -163,7 +157,7 @@ function speak() {
 }
 
 function check() {
-  if (!body.classList.contains('atlas') || !body.classList.contains('player')) return;
+  if (!body.classList.contains('atlas') || !body.classList.contains('player') || body.classList.contains('meadow-quiz')) return;
   const v = verdict();
   if (v === undefined) return;
   // null non blocca il round: la scelta del giocatore può arrivare in un disegno successivo.

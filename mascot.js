@@ -80,6 +80,7 @@ function cookieDetails(g, t) {
   }
   for (const [x, y] of [[27, 21], [11, 30], [36, 33], [30, 44], [20, 23], [37, 26]]) if (inside(t, x, y)) g.set(x, y, crumb);
   if (t.explorer) return explorerHelmet(g);
+  if (t.gardener) return gardenerOutfit(g, t);
   if (t.scientist) return scientistWig(g, t);
   // tocco da laureato: cappello disegnato sopra la testa e contornato insieme al corpo
   const rows = [[12, 21, 27, '#4a62b3'], [13, 17, 31, '#4a62b3'], [14, 13, 35, '#34488f'], [15, 11, 37, '#34488f'], [16, 14, 34, '#2a3a78'], [17, 18, 30, '#1f2b5c']];
@@ -96,6 +97,20 @@ function explorerHelmet(g) {
   for (let x = 13; x <= 35; x++) g.set(x, 21, '#c0392f');
   for (let x = 8; x <= 40; x++) { g.set(x, 22, '#c9ab6a'); g.set(x, 23, x > 10 && x < 38 ? '#a88a4e' : '#c9ab6a'); }
   g.set(24, 14, '#c9ab6a');
+}
+
+// Giardiniere (Prato fiorito): grembiule verde con tasca e cappello di paglia con un fiore rosa.
+function gardenerOutfit(g, t) {
+  for (let y = 38; y <= 47; y++) for (let x = 16 - (y - 38) * .4; x <= 32 + (y - 38) * .4; x++)
+    if (inside(t, x, y)) g.set(x, y, y === 38 ? '#315c43' : x > 28 + (y - 38) * .4 ? '#4f8150' : '#5f9a5c');
+  for (let y = 41; y <= 44; y++) for (let x = 21; x <= 27; x++) g.set(x, y, y === 41 ? '#315c43' : '#4f8150');
+  g.set(25, 40, '#d77b58'); g.set(25, 39, '#d77b58'); // manico della paletta nella tasca
+  const crown = [[14, 19, 29], [15, 17, 31], [16, 16, 32], [17, 16, 32], [18, 15, 33], [19, 15, 33]];
+  for (const [y, a, b] of crown) for (let x = a; x <= b; x++) g.set(x, y, (x + y) % 3 ? '#efcf72' : '#d9b04e'); // trama di paglia
+  for (let x = 15; x <= 33; x++) g.set(x, 20, '#e99aa8');
+  for (let x = 6; x <= 42; x++) { g.set(x, 21, '#f2d27a'); g.set(x, 22, x > 8 && x < 40 ? '#c99a3e' : '#f2d27a'); }
+  for (const [x, y] of [[29, 19], [28, 20], [30, 20], [29, 21]]) g.set(x, y, WHITE);
+  g.set(29, 20, YELLOW);
 }
 
 // Scienziato pazzo (Cronologia): parrucca bianca sparata e occhialini da laboratorio sulla fronte.
@@ -191,8 +206,10 @@ function pose(t, p) {
 
 // opts.explorer: Biscotto con casco coloniale e lente (manche dell'Atlante).
 // opts.scientist: Biscotto scienziato pazzo, senza casco (Cronologia).
+// opts.gardener: Biscotto giardiniere con paglia, grembiule e annaffiatoio (Prato fiorito).
 export function createSprite(kind, opts = {}) {
-  const t = opts.explorer || opts.scientist ? { ...TYPES[kind], explorer: !!opts.explorer, scientist: !!opts.scientist } : TYPES[kind];
+  const t = opts.explorer || opts.scientist || opts.gardener
+    ? { ...TYPES[kind], explorer: !!opts.explorer, scientist: !!opts.scientist, gardener: !!opts.gardener } : TYPES[kind];
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -248,7 +265,7 @@ export function createSprite(kind, opts = {}) {
     eyes(q.face, t.face + q.bob);
     mouth(q.mouth, t.face + 6 + q.bob);
     rect(14, t.face + 5 + q.bob, 2, 1, t.blush); rect(33, t.face + 5 + q.bob, 2, 1, t.blush);
-    if (t.details === cookieDetails && !t.explorer && !t.scientist) {
+    if (t.details === cookieDetails && !t.explorer && !t.scientist && !t.gardener) {
       const tx = 36 + q.tassel;
       line([24, 13 + q.bob], [tx, 15 + q.bob], put(YELLOW));
       line([tx, 15 + q.bob], [tx, 19 + q.bob], put(YELLOW));
@@ -267,6 +284,14 @@ export function createSprite(kind, opts = {}) {
       const lx = Math.min(hx + 3, W - 5), ly = hy - 7; // dentro la tela: a destra la lente veniva tagliata
       line([hx, hy], [lx, ly + 3], thick(INK));
       disk(lx, ly, 3.4, INK); disk(lx, ly, 2.4, '#bfe3e6'); put(WHITE)(lx - 1, ly - 1);
+    }
+    if (t.gardener) {
+      // annaffiatoio appeso alla mano destra, beccuccio verso l'esterno
+      const [sx, sy] = t.shoulders[1], rad = q.arms[1].a * Math.PI / 180;
+      const hx = Math.min(Math.round(sx + Math.sin(rad) * 8 + q.arms[1].swing), W - 7), hy = Math.round(sy + q.bob + Math.cos(rad) * 8);
+      rect(hx - 4, hy + 1, 8, 7, INK); rect(hx - 3, hy + 2, 6, 5, '#6fa9c4'); rect(hx - 3, hy + 2, 6, 1, '#a9d7e8');
+      line([hx + 3, hy + 4], [hx + 6, hy + 1], thick(INK)); put('#a9d7e8')(hx + 5, hy + 1);
+      glove(hx, hy);
     }
     if (q.bulb && t === TYPES.cervello) bulb(p.time || 0);
   }

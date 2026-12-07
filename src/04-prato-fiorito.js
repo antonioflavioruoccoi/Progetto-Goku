@@ -38,8 +38,21 @@ function bn(e) {
         d: "M0-18 4-7 15-12 8-2 18 4 6 6 7 17 0 9-8 16-6 5-18 3-8-3-14-13-4-7z",
       }),
     ),
+    t.append(mineIcon(n)),
     t
   );
+}
+// la mina mezza sepolta: si vede solo con data-boom
+function mineIcon(n) {
+  let g = n("g", { class: "meadow-mine" });
+  for (let k = 0; k < 8; k++)
+    g.append(n("rect", { class: "meadow-mine-spike", x: -1.6, y: -12, width: 3.2, height: 5, rx: 1, transform: `rotate(${k * 45})` }));
+  g.append(
+    n("circle", { class: "meadow-mine-body", r: 8.5 }),
+    n("circle", { class: "meadow-mine-shine", cx: -3, cy: -3, r: 2.2 }),
+    n("circle", { class: "meadow-mine-light", cy: -1, r: 2.4 }),
+  );
+  return g;
 }
 function wn() {
   for (let t of $t) {
@@ -51,7 +64,7 @@ function wn() {
   (oe(
     N("status"),
     e
-      ? `${e} ${e === 1 ? "fiore" : "fiori"} \xB7 ${e * 40} punti se eviti l'ortica${e === 5 ? ", +40 se sei il primo" : ""}`
+      ? `${e} ${e === 1 ? "fiore" : "fiori"} \xB7 ${e * 40} punti se eviti la mina${e === 5 ? ", +40 se sei il primo" : ""}`
       : "Tocca le risposte giuste, poi invia",
   ),
     (N("clear").disabled = !Te || !e),
@@ -82,14 +95,7 @@ function Va(e, t) {
         (a.dataset.option = n),
         a.style.setProperty("--i", r),
         a.toggleAttribute("data-long", o.length > 36),
-        a.append(
-          t
-            ? U("span", "meadow-number", ["I", "II", "III", "IV", "V", "VI"][r] || String(r + 1))
-            : bn("meadow-option-flower"),
-          U("span", "meadow-name", o),
-          U("span", "meadow-detail"),
-        ),
-        t && a.prepend(bn("meadow-option-flower")),
+        a.append(bn("meadow-option-flower"), U("span", "meadow-name", o), U("span", "meadow-detail")),
         a
       );
     })),
@@ -101,7 +107,6 @@ function Va(e, t) {
         r.append(
           U("span", "meadow-stem"),
           bn("meadow-bud-flower"),
-          U("span", "meadow-bud-label", ["I", "II", "III", "IV", "V", "VI"][o] || String(o + 1)),
         ),
         r
       );
@@ -121,8 +126,8 @@ function ur(e, t) {
     oe(
       N("instruction"),
       t
-        ? `Quali sono giuste? Una sola \xE8 l'ortica. Tutte e 5 per primo: +${o.fastest_bonus} bonus.`
-        : `Una \xE8 un'ortica: se la prendi, il round vale 0. Tutte e 5 giuste per primo: +${o.fastest_bonus}.`,
+        ? `Quali sono giuste? Una sola \xE8 una mina. Tutte e 5 per primo: +${o.fastest_bonus} bonus.`
+        : `Una \xE8 una mina: se la prendi, il round vale 0. Tutte e 5 giuste per primo: +${o.fastest_bonus}.`,
     ),
     (N("instruction").hidden = s));
   let c = s ? o.fastest : null,
@@ -146,14 +151,14 @@ function ur(e, t) {
       g.querySelector(".meadow-flower").toggleAttribute("data-boom", d),
       oe(
         g.querySelector(".meadow-detail"),
-        s ? (d ? "Ortica" : t || !m || p ? "" : `+${o.points_per_safe}`) : "",
+        s ? (d ? "Mina" : t || !m || p ? "" : `+${o.points_per_safe}`) : "",
       ),
       t || g.setAttribute("aria-pressed", String(m)),
       !t &&
         s &&
         g.setAttribute(
           "aria-label",
-          `${g.querySelector(".meadow-name").textContent}${d ? ", ortica" : ", risposta giusta"}${m ? ", scelta da te" : ""}`,
+          `${g.querySelector(".meadow-name").textContent}${d ? ", mina" : ", risposta giusta"}${m ? ", scelta da te" : ""}`,
         ));
     let y = $n[u].querySelector(".meadow-flower");
     (y.toggleAttribute("data-open", s && !d), y.toggleAttribute("data-boom", d));
@@ -165,7 +170,7 @@ function ur(e, t) {
             N("status"),
             i
               ? p
-                ? "Hai preso l'ortica \xB7 0 punti"
+                ? "Hai pestato la mina \xB7 0 punti"
                 : X.length
                   ? `Prato salvo \xB7 +${r.points} punti${r.fastest ? ", bonus compreso" : ""}`
                   : "Nessun fiore piantato \xB7 0 punti"
@@ -225,7 +230,7 @@ function dr(e, t, n, o) {
       `scaleX(${Math.min(1, t / (l ? a.reveal_ms : s))})`),
     N("scene").setAttribute(
       "aria-label",
-      `Prato del round ${r.round} di ${a.total}: ${l ? "cinque fiori sbocciati e un'ortica" : `sei boccioli chiusi, ${m}`}`,
+      `Prato del round ${r.round} di ${a.total}: ${l ? "cinque fiori sbocciati e una mina" : `sei boccioli chiusi, ${m}`}`,
     ),
     !c)
   ) {
