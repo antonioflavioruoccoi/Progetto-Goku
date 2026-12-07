@@ -75,6 +75,15 @@ var banned = [
   ["inculat"],
   ["culo", ["iculo", "rculo", "oculo", "nculo"]],
   ["tette", [], true],
+  ["tetton"],
+  ["tettin"],
+  ["zinne", [], true],
+  ["chiapp"],
+  ["fregn"],
+  ["patonz"],
+  ["scrot"],
+  ["madonn"],
+  ["iddio", [], true],
   ["vagin"],
   ["pene", ["penelop", "serpene", "spene"]],
   ["figa", ["figat", "figaro"]],
@@ -200,10 +209,11 @@ var toRule = ([root, allow = [], raw = false]) => ({
 });
 var rules = banned.map(toRule);
 var reversedRules = blasphemy.map(toRule);
-var digitRules = [/14\W*88/, /k\W*k\W*k/i];
+// "Dio" come parola a sé (Dio, Dio_88, SuperDio), non dentro Claudio, Diodato, Dioniso
+var patternRules = [/14\W*88/, /k\W*k\W*k/i, /(?:^|[^a-z])d\W*[i1!|]\W*o(?![dgnrmcst])/i, /(?<=[a-z])Dio(?![dgnrmcst])/];
 function inappropriateName(nickname) {
   const name = String(nickname ?? "");
-  if (digitRules.some((rule) => rule.test(name))) return true;
+  if (patternRules.some((rule) => rule.test(name))) return true;
   return matches(name, rules) || matches([...name].reverse().join(""), reversedRules);
 }
 __name(inappropriateName, "inappropriateName");

@@ -31,6 +31,8 @@
 #chronology-stage[data-category-only] #chronology-board .chronology-heading {
   transform: translateY(clamp(50px, 16svh, 180px));
 }
+/* il titolo scende sopra il pannello delle carte: deve restare davanti */
+#chronology-board .chronology-heading { position: relative; z-index: 2; }
 #chronology-stage[data-intro] :is(#chronology-clock, #chronology-progress, #chronology-actions),
 #chronology-stage[data-category-only] #chronology-instruction { visibility: hidden; }
 .host .chronology-heading h2 { font-size: clamp(3rem, 8.8svh, 7rem); }
