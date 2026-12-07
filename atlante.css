@@ -50,7 +50,7 @@ body.atlas :is(.scoreboard strong, #seconds, #chronology-clock, #meadow-clock, #
 body.atlas .scoreboard, body.atlas #received, body.atlas :is(#chronology-meta, #meadow-meta) { color: var(--cg-muted); }
 body.atlas :is(.scoreboard strong, #round, #chronology-phase, #meadow-phase) { color: var(--atlas-ink); }
 body.atlas :is(#meadow-category, #chronology-category) { color: var(--atlas-ink); text-shadow: none; }
-body.atlas #app :is(#controls button, #fullscreen, #chronology-reset, #meadow-clear, #vault-prev):hover:enabled { background: #e8d8b4; }
+body.atlas #app :is(#controls button, #fullscreen, #meadow-clear, #vault-prev):hover:enabled { background: #e8d8b4; }
 body.atlas #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send) {
   box-shadow: 3px 3px 0 var(--atlas-ink);
   font-family: var(--cg-title);

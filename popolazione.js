@@ -174,7 +174,7 @@ function makePresenter() {
   const bubble = document.createElement('p');
   bubble.className = 'pop-bubble';
   bubble.setAttribute('aria-live', 'polite');
-  const sprite = createSprite('biscotto', { explorer: true });
+  const sprite = createSprite('biscotto', { outfit: 'explorer' });
   box.append(sprite.canvas, bubble);
   match.after(box);
   const score = document.getElementById('population-score');

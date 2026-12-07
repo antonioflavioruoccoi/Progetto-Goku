@@ -658,6 +658,7 @@ identikit.js
 index.html
 invite/index.html
 mascot.js
+presenter.js
 museo.css
 music.css
 music.js
