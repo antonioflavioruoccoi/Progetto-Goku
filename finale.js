@@ -159,6 +159,8 @@ const SFX = {
   crash: () => noise(1.4, { vol: .12, hp: 3000 }),
   pop: () => noise(.25, { vol: .05, hp: 1500 }),
   fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? .7 : .16, { type: "triangle", vol: .07, at: i * .13 })),
+  clack: () => { noise(.06, { vol: .08, hp: 1800 }); tone(140, .08, { vol: .05 }); },
+  kaching: () => { [1568, 2093, 2637].forEach((f, i) => tone(f, .35, { type: "triangle", vol: .05, at: i * .06 })); noise(.3, { vol: .04, hp: 5000, at: .05 }); },
 };
 
 /* ---------- Effetti: coriandoli (#confetti di app.css), fuochi d'artificio in pixel ---------- */
@@ -174,7 +176,7 @@ function confetti() {
     return s;
   }));
 }
-function fireworks(dur = 3600) {
+function fireworks(dur = 3600, coins = false) {
   if (reduce.matches || !st) return;
   const cv = st.dom.fw, x = cv.getContext("2d"), end = performance.now() + dur, parts = [];
   const colors = ["#e8cb77", "#ef7474", "#52cc8d", "#7fb8ff", "#fff4dc"];
@@ -188,9 +190,11 @@ function fireworks(dur = 3600) {
   };
   const frame = (t) => {
     if (t < end && t > next) { burst(); next = t + 420; }
+    if (coins && t < end) for (let i = 0; i < 2; i++) parts.push({ x: Math.random() * cv.width, y: -20, vx: 0, vy: 3 + Math.random() * 3, life: 3, coin: Math.random() * 6 });
     x.clearRect(0, 0, cv.width, cv.height);
     for (const p of parts) {
       p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .985; p.life -= .013;
+      if (p.coin !== undefined) { coin(x, p); if (p.y > cv.height) p.life = 0; continue; }
       x.globalAlpha = Math.max(0, p.life);
       x.fillStyle = p.col;
       x.fillRect(Math.round(p.x), Math.round(p.y), 4, 4);
@@ -200,6 +204,99 @@ function fireworks(dur = 3600) {
     else x.clearRect(0, 0, cv.width, cv.height);
   };
   requestAnimationFrame(frame);
+}
+
+// moneta che gira su se stessa mentre cade (larghezza = coseno della rotazione)
+function coin(x, p) {
+  p.coin += .15;
+  const w = Math.max(1.5, Math.abs(Math.cos(p.coin)) * 11);
+  x.globalAlpha = 1;
+  x.fillStyle = "#b8862f";
+  x.beginPath(); x.ellipse(p.x, p.y + 2, w, 11, 0, 0, 6.283); x.fill();
+  x.fillStyle = "#ffd75e";
+  x.beginPath(); x.ellipse(p.x, p.y, w, 11, 0, 0, 6.283); x.fill();
+}
+
+/* ---------- Slot machine: 3 rulli e il display delle vincite al neon ---------- */
+const TIER = { 1: "Jackpot", 2: "Mega Win", 3: "Big Win" };
+const SUITS = ["♠", "♥", "♦", "♣"];
+function neon(text, cls = "") {
+  const el = h("strong", `fn-neon ${cls}`);
+  el.setAttribute("aria-label", text);
+  [...text].forEach((ch, i) => {
+    const s = h("span", "", ch === " " ? "\u00a0" : ch);
+    s.style.setProperty("--i", i);
+    s.setAttribute("aria-hidden", "true");
+    el.append(s);
+  });
+  return el;
+}
+const cell = (make) => { const c = h("div", "fn-cell"); const v = make(); typeof v === "string" ? c.textContent = v : c.append(v); return c; };
+const avatarFace = (p) => () => avatarImg(p, "av-img fn-cell-av");
+function buildSlot(cls) {
+  const cab = h("div", `fn-slot ${cls}`), box = h("div", "fn-reels"), win = h("div", "fn-win");
+  const reels = [0, 1, 2].map(() => { const r = h("div", "fn-reel"), strip = h("div", "fn-strip"); strip.append(cell(() => "?")); r.append(strip); box.append(r); return r; });
+  cab.append(box, win);
+  return { cab, reels, win };
+}
+function land(reel, goal) {
+  const strip = reel.firstChild;
+  window.gsap?.killTweensOf(strip);
+  strip.replaceChildren(cell(goal));
+  strip.style.transform = "";
+}
+// Il rullo gira da `from` a `to` (ms della timeline) e si ferma su `goal`: un ricaricamento riprende a metà giro
+function spinReel(reel, pool, goal, from, to, t, onStop) {
+  const g = window.gsap;
+  if (t >= to) return land(reel, goal);
+  if (!g || reduce.matches) return;
+  const strip = reel.firstChild, n = Math.max(6, Math.round((to - from) / 80));
+  strip.replaceChildren(strip.firstChild ?? cell(() => "?"), ...Array.from({ length: n }, (_, i) => cell(pool[(i * 7 + n) % pool.length])), cell(goal));
+  g.killTweensOf(strip);
+  g.fromTo(strip, { yPercent: 0 }, { yPercent: -100 * (n + 1) / (n + 2), duration: (to - from) / 1000, ease: "back.out(1.1)", onComplete: () => { land(reel, goal); onStop(); } })
+    .seek(Math.max(0, t - from) / 1000);
+}
+// Maxischermo: ogni posto del podio fa girare la slot; i rulli si fermano uno dopo l'altro sul vincitore
+function hostSlot(t, step) {
+  const sl = st.slot, pod = st.steps.filter((s) => s.kind === "podium");
+  const won = pod.filter((s) => t >= s.at + s.revealAt).at(-1);
+  if (won && sl.won !== won) {
+    sl.won = won;
+    const g = won.groups[0];
+    sl.reels.forEach((r, i) => land(r, avatarFace(g.players[i % g.players.length])));
+    sl.cab.dataset.rank = String(g.rank);
+    sl.cab.dataset.won = "1";
+    sl.win.replaceChildren(neon(TIER[g.rank], g.rank === 1 ? "is-red" : ""), h("span", "fn-win-who", `${list(g.players.map((p) => p.nickname))} · ${g.score ?? g.players[0].score} punti`));
+  }
+  if (step?.kind !== "podium" || sl.spun === step || t >= step.at + step.revealAt) return;
+  sl.spun = step;
+  const g = step.groups[0], reveal = step.at + step.revealAt, pool = st.players.map(avatarFace);
+  delete sl.cab.dataset.won;
+  sl.cab.dataset.rank = String(g.rank);
+  sl.win.replaceChildren(h("span", "fn-win-wait", `In palio il ${g.rank}° posto`));
+  sl.reels.forEach((r, i) => spinReel(r, pool, avatarFace(g.players[i % g.players.length]), step.at + 500, reveal - (2 - i) * 450, t, SFX.clack));
+}
+// Telefono: la tua slot parte poco prima che Biscotto ti annunci, vibra a ogni rullo e mostra la tua vincita
+function mySlot(t) {
+  const sl = st.mine, p = sl && st.players.find((q) => q.user_id === st.me?.user_id);
+  if (!p) return;
+  const reveal = st.reveal.get(p.user_id), suit = () => p.rank <= 3 ? "★" : SUITS[p.rank % 4];
+  const goals = [avatarFace(p), () => `${p.rank}°`, suit];
+  if (t >= reveal) {
+    if (sl.won) return;
+    sl.won = true;
+    sl.reels.forEach((r, i) => land(r, goals[i]));
+    sl.cab.dataset.rank = String(Math.min(p.rank, 4));
+    sl.cab.dataset.won = "1";
+    const tt = st.titles.get(p.user_id);
+    sl.win.replaceChildren(neon(TIER[p.rank] ?? "Vincita", p.rank === 1 ? "is-red" : ""), h("span", "fn-win-title", tt.name), h("span", "fn-win-why", tt.why), h("span", "fn-win-pts", `${p.rank}° posto · ${p.score} punti`));
+    sl.cab.setAttribute("aria-label", `La tua slot: ${p.rank}° posto, ${tt.name}, ${p.score} punti`);
+    return;
+  }
+  if (sl.spun || t < reveal - 2600) return;
+  sl.spun = true;
+  const pools = [st.players.map(avatarFace), st.players.map((q) => () => `${q.rank}°`), SUITS.map((x) => () => x)];
+  sl.reels.forEach((r, i) => spinReel(r, pools[i], goals[i], reveal - 2600, reveal - (2 - i) * 400, t, () => vibrate(35)));
 }
 
 /* ---------- Costruzione della scena ---------- */
@@ -237,14 +334,11 @@ function buildPodium() {
   pod.append(...st.dom.steps);
   return pod;
 }
-function buildEnvelope() {
-  const env = h("div", "fn-env");
-  env.setAttribute("aria-label", "La tua busta: si apre quando Biscotto ti annuncia");
-  const card = h("div", "fn-env-card");
-  card.append(h("strong", "fn-env-pos"), h("span", "fn-env-title"), h("span", "fn-env-why"), h("span", "fn-env-pts"));
-  env.append(h("div", "fn-env-back"), card, h("div", "fn-env-front"), h("div", "fn-env-flap"), h("span", "fn-env-q", "?"));
-  st.dom.env = env;
-  return env;
+function buildMySlot() {
+  st.mine = buildSlot("is-mine");
+  st.mine.cab.setAttribute("aria-label", "La tua slot: gira quando Biscotto ti annuncia");
+  st.mine.win.append(h("span", "fn-win-wait", "Aspetta il tuo turno…"));
+  return st.mine.cab;
 }
 // #confetti appartiene a #results (app.js lo usa): lo riporto a casa prima di svuotare il livello
 function homeConfetti() {
@@ -256,7 +350,7 @@ function build() {
   root.replaceChildren();
   root.dataset.view = st.host ? "host" : "phone";
   const top = h("header", "fn-top");
-  // insegna da casinò: ogni lettera cade come il rullo di una slot machine
+  // insegna al neon in cornice dorata: le lettere si accendono una alla volta
   const marquee = h("h2", "fn-marquee");
   marquee.setAttribute("aria-label", "Gran Finale");
   [..."Gran Finale"].forEach((ch, i) => {
@@ -281,9 +375,14 @@ function build() {
   ol.setAttribute("aria-label", "Classifica");
   const boardPlayers = st.host ? st.players.filter((p) => p.rank > 3) : st.players;
   for (const p of boardPlayers) { const li = row(p); st.dom.rows.set(p.user_id, li); ol.append(li); }
-  if (st.host) stage.append(buildHostArea(), buildPodium(), ol);
+  if (st.host) {
+    st.slot = buildSlot("is-host");
+    const wrap = h("div", "fn-podwrap");
+    wrap.append(st.slot.cab, buildPodium());
+    stage.append(buildHostArea(), wrap, ol);
+  }
   else {
-    if (st.me) stage.append(buildEnvelope());
+    if (st.me && st.players.some((p) => p.user_id === st.me.user_id)) stage.append(buildMySlot());
     stage.append(buildHostArea(), ol);
   }
   if (st.host && !boardPlayers.length) ol.hidden = true;
@@ -326,24 +425,11 @@ function paintStep(slot, g) {
   if (g.players.length > 1) who.prepend(h("span", "fn-tie", "Ex aequo!"));
   s.lastChild.textContent = `${g.rank}°`;
 }
-function paintEnvelope(p) {
-  const env = st.dom.env;
-  if (!env || env.dataset.on) return;
-  env.dataset.on = "1";
-  env.classList.add("is-open");
-  const t = st.titles.get(p.user_id), card = env.querySelector(".fn-env-card");
-  card.children[0].textContent = `${p.rank}°`;
-  card.children[1].textContent = t.name;
-  card.children[2].textContent = t.why;
-  card.children[3].textContent = `${p.score} punti`;
-  env.setAttribute("aria-label", `La tua busta: ${p.rank}° posto, ${t.name}, ${p.score} punti`);
-}
 function paint(t) {
   for (const p of st.players) {
     if (t < st.reveal.get(p.user_id)) continue;
     const li = st.dom.rows.get(p.user_id);
     if (li) paintRow(li, p);
-    if (p.user_id === st.me?.user_id) paintEnvelope(p);
   }
   if (!st.host) return;
   const pg = st.groups.filter((g) => g.rank <= 3);
@@ -364,9 +450,9 @@ function effects(from, t) {
     if (st.host) {
       if (s.kind === "quick") SFX.whoosh();
       if (s.kind === "close") SFX.ding();
-      if (s.kind === "podium") { SFX.crash(); SFX.fanfare(); }
+      if (s.kind === "podium") { SFX.kaching(); SFX.crash(); SFX.fanfare(); }
     }
-    if (s.kind === "podium" && rank === 1) { fireworks(); confetti(); }
+    if (s.kind === "podium" && rank === 1) { fireworks(4200, true); confetti(); }
     else if (s.kind === "podium" && st.host) confetti();
     if (mine) {
       vibrate(rank <= 3 ? [60, 40, 60, 40, 200] : [40, 30, 90]);
@@ -404,6 +490,8 @@ function tick() {
   const t = now() - st.start, first = st.lastT === null;
   const idx = stepAt(t), step = st.steps[idx];
   paint(t);
+  if (st.slot) hostSlot(t, step);
+  if (st.mine) mySlot(t);
   if (!first && t > st.lastT) effects(st.lastT, t);
   const after = step && t >= step.at + step.revealAt && step.groups.length;
   const text = step ? lineFor(step, idx, after) : pick("end", L.end);

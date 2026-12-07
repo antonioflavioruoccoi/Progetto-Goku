@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:search" content="Scritte casinò: sei font per Gran Finale, Big Win e Jackpot">
+<title>Scritte casinò · scegli il font</title>
+<style>
+@font-face{font-family:Bungee;src:url(fonts/bungee.woff2) format("woff2");font-display:block}
+@font-face{font-family:Monoton;src:url(fonts/monoton.woff2) format("woff2");font-display:block}
+@font-face{font-family:Limelight;src:url(fonts/limelight.woff2) format("woff2");font-display:block}
+@font-face{font-family:Rye;src:url(fonts/rye.woff2) format("woff2");font-display:block}
+@font-face{font-family:Luckiest;src:url(fonts/luckiestguy.woff2) format("woff2");font-display:block}
+@font-face{font-family:Bricolage;src:url(assets/interface/bricolage-latin.woff2) format("woff2");font-weight:200 800;font-display:block}
+:root{--night:#0f1629;--plum:#2a1d3a;--ink:#fff6e6;--muted:#cdbfa8;--gold:#e8cb77;--cookie:#e9a94f;--choc:#3a1d10;--cream:#fff4dc;--red:#d8233d;--wine:#5a0614}
+*{box-sizing:border-box;margin:0}
+body{min-height:100svh;color:var(--ink);font:500 15px/1.4 Bricolage,system-ui,sans-serif;
+  background:radial-gradient(120% 70% at 50% -10%,#4a1630,transparent 60%),radial-gradient(120% 60% at 50% 115%,#138a4a,#0b5a31 45%,transparent 75%),var(--night);
+  padding:max(20px,env(safe-area-inset-top)) 16px 40px}
+header{max-width:1100px;margin:0 auto 18px;display:flex;gap:14px;align-items:center}
+header img{width:64px;height:64px;flex:none;filter:drop-shadow(0 6px 10px #0008)}
+.bubble{background:var(--cream);color:var(--choc);border-radius:16px 16px 16px 4px;padding:10px 14px;font-weight:600;max-width:560px}
+.bubble b{color:#8d0b1f}
+.grid{max-width:1100px;margin:0 auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.card{container-type:inline-size;position:relative;border-radius:20px;padding:20px 14px 16px;overflow:hidden;
+  background:radial-gradient(90% 70% at 50% 0%,#2b0b17,#120a14 70%);
+  box-shadow:inset 0 0 0 2px #e8cb7755,0 14px 30px #0007}
+.tag{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.tag b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(#f6dd8e,#b8862f);color:var(--choc);font-weight:800}
+.tag span{font-weight:700}.tag small{color:var(--muted);margin-left:auto;font-size:12px}
+.w{display:block;text-align:center;line-height:1;white-space:nowrap;text-transform:uppercase}
+.w+.w{margin-top:14px}
+.note{margin-top:14px;color:var(--muted);font-size:13px}
+
+/* A · Insegna a lampadine (come la foto) */
+.bulb svg{display:block;width:100%;height:auto;overflow:visible}
+.bulb text{font-family:Bungee;text-anchor:middle;dominant-baseline:central}
+.bulb .body{fill:#fff1cf;filter:url(#glow)}
+.bulb .dots{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:0 15}
+.bulb .d1{stroke:#ffcf6a}.bulb .d2{stroke:#fffbe8;stroke-dashoffset:7.5;animation:chase .5s steps(1) infinite}
+.bulb .jack .body{fill:#ffd6dc}.bulb .jack .d1{stroke:#ff5a72}
+@keyframes chase{50%{opacity:.15}}
+
+/* B · Neon Vegas */
+.neon .w{font-family:Monoton;font-weight:400;color:#fff4cf;
+  text-shadow:0 0 4px #fff,0 0 12px var(--cookie),0 0 26px var(--cookie),0 0 48px #e9a94f99}
+.neon .g{font-size:12.5cqi}.neon .b{font-size:11cqi}.neon .j{font-size:14cqi;color:#ffe3e8;
+  text-shadow:0 0 4px #fff,0 0 12px #ff3355,0 0 28px #ff3355,0 0 52px #d8233d}
+.neon .j{animation:flicker 4s infinite}
+@keyframes flicker{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.35}}
+
+/* C · Monte Carlo déco */
+.deco .w{font-family:Limelight;letter-spacing:.04em;
+  background:linear-gradient(100deg,#b8862f 0%,#f7e3a1 22%,#fff8dc 30%,#d9a944 42%,#8a5a1c 60%,#f3d68a 80%,#b8862f 100%) 0 0/250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.5s linear infinite;
+  filter:drop-shadow(0 3px 0 #3a1d10) drop-shadow(0 8px 14px #0009)}
+.deco .g{font-size:14cqi}.deco .b{font-size:12cqi}.deco .j{font-size:16cqi}
+.deco .rule{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--gold);font-size:13px;letter-spacing:.3em;margin-top:6px}
+.deco .rule::before,.deco .rule::after{content:"";height:1px;width:22%;background:linear-gradient(90deg,transparent,var(--gold))}
+.deco .rule::after{transform:scaleX(-1)}
+@keyframes shine{to{background-position:-250% 0}}
+
+/* D · Saloon del poker */
+.saloon .w{font-family:Rye;color:var(--cream);-webkit-text-stroke:1.5px var(--wine);
+  text-shadow:1px 1px 0 #8d0b1f,2px 2px 0 #8d0b1f,3px 3px 0 #8d0b1f,4px 4px 0 #5a0614,5px 5px 0 #5a0614,6px 8px 10px #000a}
+.saloon .g{font-size:12cqi}.saloon .b{font-size:11cqi}.saloon .j{font-size:14.5cqi;color:#ffe08a}
+
+/* E · Slot 3D */
+.slot .w{font-family:Luckiest;letter-spacing:.02em;paint-order:stroke fill;-webkit-text-stroke:.05em #5a0614;
+  background:linear-gradient(#fff7d1 8%,#ffd75e 40%,#e9a23a 62%,#b9641e 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 .05em 0 #8d0b1f) drop-shadow(0 .1em 0 #3a0410) drop-shadow(0 .18em .2em #000b)}
+.slot .g{font-size:15cqi;transform:rotate(-3deg)}.slot .b{font-size:14cqi;animation:pop 1.6s cubic-bezier(.3,1.6,.5,1) infinite}
+.slot .j{font-size:18cqi;background:linear-gradient(#fff0f0 8%,#ff8a8a 38%,#e0243c 62%,#7d0718 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke-color:#2a0008}
+@keyframes pop{0%,60%,100%{transform:scale(1)}70%{transform:scale(1.12) rotate(2deg)}}
+
+/* F · Com'è ora */
+.now .w{font-family:Bricolage;font-weight:800;color:#ffe08a;text-shadow:0 3px 0 #5a0614}
+.now .g{font-size:12cqi}.now .b{font-size:11cqi}.now .j{font-size:14cqi}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4" result="b"/><feFlood flood-color="#e9a94f"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
+
+<header>
+  <img src="assets/avatars/ciocco.webp" alt="Biscotto">
+  <p class="bubble">Scegli la tua scritta, campione! Dimmi <b>la lettera</b> che preferisci: la uso per <b>Gran Finale</b>, <b>Big Win</b> e <b>Jackpot</b>.</p>
+</header>
+
+<main class="grid">
+  <section class="card bulb">
+    <div class="tag"><b>A</b><span>Insegna a lampadine</span><small>Bungee · come la foto</small></div>
+    <svg viewBox="0 0 600 120" class="w" role="img" aria-label="Gran Finale"><text x="300" y="60" font-size="80" class="body">GRAN FINALE</text><text x="300" y="60" font-size="80" class="dots d1">GRAN FINALE</text><text x="300" y="60" font-size="80" class="dots d2">GRAN FINALE</text></svg>
+    <svg viewBox="0 0 600 120" class="w" role="img" aria-label="Big Win"><text x="300" y="60" font-size="100" class="body">BIG WIN</text><text x="300" y="60" font-size="100" class="dots d1">BIG WIN</text><text x="300" y="60" font-size="100" class="dots d2">BIG WIN</text></svg>
+    <svg viewBox="0 0 600 136" class="w jack" role="img" aria-label="Jackpot"><text x="300" y="68" font-size="112" class="body">JACKPOT</text><text x="300" y="68" font-size="112" class="dots d1">JACKPOT</text><text x="300" y="68" font-size="112" class="dots d2">JACKPOT</text></svg>
+    <p class="note">Lettere che si accendono come le insegne di Las Vegas, con le lampadine che lampeggiano a turno.</p>
+  </section>
+
+  <section class="card neon">
+    <div class="tag"><b>B</b><span>Neon Vegas</span><small>Monoton</small></div>
+    <span class="w g">Gran Finale</span><span class="w b">Big Win</span><span class="w j">Jackpot</span>
+    <p class="note">Tubi al neon dorati; il Jackpot rosso sfarfalla come un'insegna vera.</p>
+  </section>
+
+  <section class="card deco">
+    <div class="tag"><b>C</b><span>Monte Carlo déco</span><small>Limelight</small></div>
+    <span class="w g">Gran Finale</span><span class="w b">Big Win</span><span class="w j">Jackpot</span>
+    <div class="rule">CASINÒ</div>
+    <p class="note">Elegante, oro lucido con un riflesso che scorre: casinò di lusso anni '20.</p>
+  </section>
+
+  <section class="card saloon">
+    <div class="tag"><b>D</b><span>Saloon del poker</span><small>Rye</small></div>
+    <span class="w g">Gran Finale</span><span class="w b">Big Win</span><span class="w j">Jackpot</span>
+    <p class="note">Stile far west e tavolo da poker, lettere in rilievo rosso.</p>
+  </section>
+
+  <section class="card slot">
+    <div class="tag"><b>E</b><span>Slot 3D</span><small>Luckiest Guy</small></div>
+    <span class="w g">Gran Finale</span><span class="w b">Big Win</span><span class="w j">Jackpot</span>
+    <p class="note">Come i giochi slot da telefono: lettere grosse, oro bombato, contorno spesso.</p>
+  </section>
+
+  <section class="card now">
+    <div class="tag"><b>F</b><span>Com'è ora</span><small>Bricolage</small></div>
+    <span class="w g">Gran Finale</span><span class="w b">Big Win</span><span class="w j">Jackpot</span>
+    <p class="note">Il font attuale del gioco, per confronto.</p>
+  </section>
+</main>
+</body>
+</html>

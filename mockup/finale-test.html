@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/finale.css">
+<script src="/assets/vendor/gsap.min.js"></script></head><body>
+<script type="module">
+import "/finale.js";
+const q = new URLSearchParams(location.search), back = Number(q.get("t") || 0), me = q.get("me");
+const names = ["Anna","Bruno","Carla","Dario","Elena","Fabio"];
+const players = names.map((n, i) => ({ user_id: "u" + i, nickname: n, score: 900 - i * 120, rank: i + 1, avatar: ["ciocco","ciocco","ciocco"][0], manche_scores: {} }));
+window.goFinale({ server_now: new Date().toISOString(), can_control: true,
+  room: { id: "r1", phase: "finished", finished_at: new Date(Date.now() - back).toISOString(), manche_total: 3, revision: 1 }, players },
+  !me, { me: me ? { user_id: me } : null });
+</script></body></html>
