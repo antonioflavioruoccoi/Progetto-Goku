@@ -1222,7 +1222,7 @@ body.pokeprice {
   overflow:clip;
 }
 :is(.vault-quiz, .vault-finished) #app {
-  width:min(100%, 2000px);
+  width:min(100%, max(2000px, calc(100dvh * 16 / 9)));
   height:100vh;
   height:var(--vault-visible-height,100dvh);
   display:grid;
@@ -2011,6 +2011,9 @@ body.culture-quiz.player.lobby #lobby { text-align: center; }
 body.culture-quiz.player.lobby :is(#qr, #join-link) { display: none; }
 
 /* ---------- Apertura di manche (icona, titolo grande centrato, una riga di regola) ---------- */
+/* sopra il Full HD l'apertura cresce con lo schermo; sotto i 920px di altezza l'icona lascia posto alle regole */
+body.culture-quiz.host.intro #app { width: min(100% - 28px, max(1000px, 93svh)); }
+@media (max-height: 920px) { body.culture-quiz.host #culture-opening .culture-opening-icon { display: none; } }
 body.culture-quiz #culture-opening {
   grid-area: stage;
   grid-column: 1 / -1;
@@ -2026,16 +2029,16 @@ body.culture-quiz #culture-opening {
 body.culture-quiz #culture-opening h2 {
   margin: 0;
   color: var(--cg-ink);
-  font-size: clamp(2.2rem, min(8vw, 8.5dvh), 6rem);
+  font-size: max(2.2rem, min(8vw, 8.5dvh));
   line-height: 1;
   text-wrap: balance;
 }
-body.culture-quiz #culture-opening p { max-width: 40ch; margin: 0; color: var(--cg-muted); font-size: clamp(1rem, 2.4vw, 1.5rem); text-wrap: balance; }
-body.culture-quiz #culture-opening #culture-opening-step { color: var(--cg-accent); font-size: clamp(.9rem, 1.8vw, 1.15rem); font-weight: 600; }
+body.culture-quiz #culture-opening p { max-width: 40ch; margin: 0; color: var(--cg-muted); font-size: clamp(1rem, 2.4vw, max(1.5rem, 2.2dvh)); text-wrap: balance; }
+body.culture-quiz #culture-opening #culture-opening-step { color: var(--cg-accent); font-size: clamp(.9rem, 1.8vw, max(1.15rem, 1.7dvh)); font-weight: 600; }
 body.culture-quiz #culture-opening-rules {
   display: grid;
   gap: clamp(8px, 1.6dvh, 16px);
-  width: min(100%, 44rem);
+  width: min(100%, max(44rem, 65dvh));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2047,15 +2050,15 @@ body.culture-quiz #culture-opening-rules li {
   border-radius: 12px;
   background: var(--cg-panel);
   color: var(--cg-ink);
-  font-size: clamp(.95rem, min(2.4vw, 2.6dvh), 1.5rem);
+  font-size: clamp(.95rem, min(2.4vw, 2.6dvh), max(1.5rem, 2.2dvh));
   line-height: 1.3;
   text-wrap: pretty;
 }
-body.culture-quiz #culture-opening #culture-opening-wait { color: var(--cg-accent); font-size: clamp(.95rem, 2vw, 1.25rem); font-weight: 700; }
+body.culture-quiz #culture-opening #culture-opening-wait { color: var(--cg-accent); font-size: clamp(.95rem, 2vw, max(1.25rem, 1.85dvh)); font-weight: 700; }
 body.culture-quiz .culture-opening-icon {
   display: grid;
   place-items: center;
-  width: clamp(52px, 9.5dvh, 108px);
+  width: max(52px, 9.5dvh);
   aspect-ratio: 1;
   border: 2px solid var(--cg-accent);
   border-radius: 50%;
