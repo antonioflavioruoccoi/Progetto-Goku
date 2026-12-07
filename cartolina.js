@@ -1,13 +1,9 @@
 // Manche 11 di Cultura generale: "Cartolina dal passato". Da dove e da quando arriva la foto? Pin sulla cartina e anno con la rotella.
 // app.js chiama window.goCartolina (a ogni aggiornamento dello stato) e window.goCartolinaTick (10 volte al secondo).
 // Punti, foto e soluzione arrivano dal server; cartina (MapLibre) e testi d'epoca sono i file della prova locale in cartolina/, caricati solo qui.
+import { calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
 const BASE = "/cartolina/", Z0 = 14, START_YEAR = 1950;
-const el = (id) => document.getElementById(id);
 const stage = el("cartolina-stage"), board = el("ct-board"), card = el("ct-card"), range = el("ct-range"), sendBtn = el("ct-send");
-const make = (tag, cls = "", text = "") => Object.assign(document.createElement(tag), { className: cls, textContent: text });
-const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
-const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
-const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const color = (id) => `hsl(${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 85% 64%)`;
 const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
@@ -382,7 +378,7 @@ async function send() {
   else { flyEnvelope(); sfx.fwip(); vibrate([18, 40, 30]); }
   try {
     const answer = { year, lat: pin?.lat ?? null, lon: pin ? ((pin.lon + 540) % 360) - 180 : null };
-    await api.rpc("answer", { room_id: room.id, manche: room.manche, round: room.round, ...undo ? { undo: true } : { answer }, request_id: crypto.randomUUID() });
+    await sendAnswer(api, room, undo ? { undo: true } : { answer });
     await api.refresh();
   } catch (error) {
     api.error(error.message);
@@ -454,7 +450,7 @@ window.goCartolinaTick = (s, remaining, untilStart) => {
   stage.toggleAttribute("data-intro", intro);
   setText(el("ct-count3"), intro ? String(Math.ceil(untilStart / 1000)) : "");
   const sec = Math.ceil((revealed ? 0 : intro ? untilStart : remaining) / 1000);
-  setText(el("ct-seconds"), String(sec).padStart(2, "0"));
+  setText(el("ct-seconds"), pad2(sec));
   const urgent = !intro && !revealed && sec <= 10 && s.room.phase === "question";
   stage.toggleAttribute("data-urgent", urgent);
   el("ct-progress").firstElementChild.style.transform = `scaleX(${revealed ? 0 : Math.min(1, remaining / s.duration_ms)})`;

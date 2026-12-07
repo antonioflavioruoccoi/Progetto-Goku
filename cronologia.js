@@ -1,12 +1,13 @@
 // Cronologia "CHRONO CORE": nucleo temporale di Biscotto, guidato da #chronology-stage[data-phase].
 import { createPresenter } from './presenter.js';
+import { calm, reduce as still } from './round-kit.js';
 
 const stage = document.getElementById("chronology-stage");
 const machine = stage?.querySelector(".chrono-machine");
 const gsap = window.gsap;
 
 if (stage && machine && gsap) {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = calm();
   const STEP = 26; // altezza di una cifra nel rullo
   const O = "100 96"; // centro del nucleo
   const q = (s) => machine.querySelector(s);
@@ -88,7 +89,6 @@ if (stage && machine && gsap) {
 /* ---------- Biscotto scienziato: accanto a Invia sul telefono, accanto all'asse sull'host ---------- */
 const $ = (s) => document.querySelector(s);
 const body = document.body;
-const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 // true = giusta, 'quasi' = in parte, false = sbagliata, null = niente risposta, undefined = non ancora rivelata
 export function chronoVerdict() {

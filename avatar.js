@@ -3,6 +3,7 @@
 // Scelta nel modulo "Entra nella partita" (app.js manda window.avatarChoice() con il join);
 // si vedono solo nella classifica di fine manche (standings.js) e nel podio (finale.js).
 // I selfie stanno sul server finché dura la partita (rpc "avatars"), poi il server li cancella.
+import { h, vibrate } from "./round-kit.js";
 export const AVATARS = [
   ["frollo", "Professor Frollo"], ["doppio", "Doppio"], ["crumb", "Detective Crumb"], ["beat", "Beat"], ["pepito", "Pepito"],
   ["fondente", "Mago Fondente"], ["bruto", "Bruto ma buono"], ["ciocco", "Re Ciocco"], ["bianca", "Bianca"], ["vaniglio", "Vaniglio"]
@@ -48,13 +49,6 @@ let choice = { avatar: localStorage.getItem(KEY) || AVATARS[Math.floor(Math.rand
 if (choice.avatar === "selfie" || !AVATARS.some((a) => a[0] === choice.avatar)) choice = { avatar: AVATARS[0][0] };
 window.avatarChoice = () => ({ ...choice });
 
-function h(tag, cls = "", text = "") {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text) n.textContent = text;
-  return n;
-}
-const vibrate = (p) => { try { navigator.vibrate?.(p); } catch {} };
 
 const form = document.getElementById("join-form");
 if (form) {

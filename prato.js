@@ -1,11 +1,11 @@
 // Prato fiorito "Il giardino pericoloso": fondale animato, Biscotto giardiniere che parla
 // e premi (scavo, petali, esplosione, vibrazione). Guarda #meadow-stage: i punti del server non cambiano.
 import { createPresenter } from './presenter.js';
+import { reduce } from './round-kit.js';
 
 const body = document.body;
 const stage = document.getElementById('meadow-stage');
 const gsap = window.gsap;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const big = matchMedia('(min-width: 850px)');
 const $ = s => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);

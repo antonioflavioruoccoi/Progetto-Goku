@@ -2,8 +2,8 @@
 // app.js chiama window.goStandings a ogni aggiornamento; il server decide tempi e pagine (standingsView in
 // server/worker-index.js): 15 giocatori per pagina, 10 secondi a pagina. Pausa e Shift+N (skip_round) dell'Host.
 import { avatarImg, loadSelfies } from "./avatar.js";
+import { h, reduce, vibrateIfActive as vibrate } from "./round-kit.js";
 
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const root = document.createElement("section");
 root.id = "standings";
 root.hidden = true;
@@ -12,13 +12,6 @@ document.body.append(root);
 
 let v = null, snap = null, api = null, host = false, end = 0, page = -1, tick = 0, sending = false, dom = null;
 
-function h(tag, cls = "", text = "") {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== "") n.textContent = text;
-  return n;
-}
-const vibrate = (p) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(p); } catch {} };
 const left = () => v.paused ? v.remaining_ms : Math.max(0, end - Date.now());
 const pages = () => Math.max(1, Math.ceil(v.players.length / v.per_page));
 const pageNow = () => Math.min(pages() - 1, Math.floor((v.ms - left()) / v.page_ms));

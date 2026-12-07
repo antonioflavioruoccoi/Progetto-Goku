@@ -1,8 +1,8 @@
 // Biscotto presentatore: fumetto, scenetta d'ingresso e animazione, uguale per Cronologia e Prato fiorito.
 // Ogni manche passa costume e classi, decide dove metterlo e cosa fargli dire.
 import { createSprite } from './mascot.js';
+import { reduce } from './round-kit.js';
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function createPresenter({ outfit, boxClass, sayClass, layout }) {
   let burst = '', until = 0, running = false, talk = '', timer = 0, last = '';

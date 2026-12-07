@@ -3,11 +3,11 @@
 // Solo grafica: i pulsanti, le classi e i punti restano quelli di app.js e del server.
 import { createSprite } from './mascot.js';
 import { LAND, LAKES } from './land.js';
+import { reduce } from './round-kit.js';
 
 const body = document.body;
 const match = document.getElementById('population-match');
 const stage = document.getElementById('culture-stage');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const INK = '#2b1d16';
 
 // ---------- mappamondo: ogni pixel della sfera legge una cartina piatta (niente poligoni che si rovesciano) ----------

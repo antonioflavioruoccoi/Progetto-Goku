@@ -4,10 +4,10 @@
 // Il Biscotto che resta in scena nella Cronologia sta in cronologia.js. I punti del server non cambiano.
 import { createSprite } from './mascot.js';
 import { chronoVerdict } from './cronologia.js';
+import { reduce } from './round-kit.js';
 
 const body = document.body;
 const $ = s => document.querySelector(s);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let lastKey = sessionStorage.getItem('atlas-round'); // un ricarico della pagina non ripremia lo stesso round
 let streak = Number(sessionStorage.getItem('atlas-streak')) || 0;
 
