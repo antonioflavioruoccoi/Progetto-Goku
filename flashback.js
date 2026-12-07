@@ -1,19 +1,10 @@
 // Manche 8 di Cultura generale: "Flashback: Edizione Straordinaria". Si legge una notizia e si indovina l'anno.
 // app.js chiama window.goFlashback (a ogni aggiornamento dello stato) e window.goFlashbackTick (10 volte al secondo).
-const el = (id) => document.getElementById(id);
+import { calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
 const stage = el("flashback-stage");
 const range = el("fb-range");
 const OPENING_MS = 7000; // durata dell'intro della prima notizia (FLASHBACK_INTRO_FIRST nel server)
 const INKS = ["#b3261e", "#1f4e79", "#2e6b3a", "#8a4b0f", "#5b3a8c", "#0f6b6b", "#9c2f6b", "#4a4a4a"];
-const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
-const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
-const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const make = (tag, className, text) => {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-};
 
 let state = null, api = null, roundKey = "", touched = false, sending = false, pending = null, autoSent = "", revealedKey = "";
 
@@ -191,7 +182,7 @@ window.goFlashbackTick = (s, remaining, untilStart) => {
   stage.toggleAttribute("data-opening", opening);
   stage.toggleAttribute("data-intro", intro);
   const seconds = Math.ceil((revealed ? 0 : intro ? untilStart : remaining) / 1000);
-  setText(el("fb-seconds"), String(seconds).padStart(2, "0"));
+  setText(el("fb-seconds"), pad2(seconds));
   stage.toggleAttribute("data-urgent", !intro && !revealed && seconds <= 10 && s.room.phase === "question");
   el("fb-progress").firstElementChild.style.transform = `scaleX(${revealed ? 0 : Math.min(1, remaining / s.duration_ms)})`;
   const last = s.room.round === s.flashback.total;
@@ -248,7 +239,7 @@ async function send() {
   try {
     // Se la rete perde la risposta, il nuovo invio dello stesso anno riusa lo stesso id
     if (pending?.round !== room.round || pending.year !== answer) pending = { round: room.round, year: answer, id: crypto.randomUUID() };
-    await api.rpc("answer", { room_id: room.id, manche: room.manche, round: room.round, answer, request_id: pending.id });
+    await sendAnswer(api, room, { answer }, pending.id);
     await api.refresh();
   } catch (error) {
     api.error(error.message);

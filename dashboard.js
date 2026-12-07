@@ -1,9 +1,9 @@
 // Dashboard: evidenzia la pagina aperta nel menu e fa cadere una mascotte se tieni premuto il logo.
 import { createSprite, W } from './mascot.js';
+import { reduce } from './round-kit.js';
 
 const app = document.getElementById('app');
 const logo = document.querySelector('#app > header h1');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const vibrate = pattern => navigator.vibrate?.(pattern);
 
 for (const a of document.querySelectorAll('#app nav a'))

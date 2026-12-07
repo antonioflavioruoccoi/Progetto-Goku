@@ -19,3 +19,6 @@ Avvia `python3 -m http.server 8000` e apri http://localhost:8000 (non con doppio
 - Server: il giocatore ha `avatar`; il selfie sta a parte (record `selfie`, rpc `avatars`) e `dropSelfies` lo cancella 15 minuti dopo la fine della partita (al massimo 12 ore).
 - `standings.js` / `standings.css`: dopo ogni manche tranne l'ultima, fase `standings` decisa dal server (`advanceRound` → `beginStandings`): 15 giocatori per pagina, 10 s a pagina, Pausa e Shift+N dell'Host. Poi bonus (se c'è) e manche successiva.
 - Gli avatar si vedono solo qui e nel podio (`finale.js`).
+
+## Sigla
+- Prima della manche 1 parte la sigla di Biscotto "Bisquiz": vedi [sigla.md](sigla.md).

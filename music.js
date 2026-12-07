@@ -2,14 +2,12 @@
 // Ogni giro: 10 s di ascolto, 10 s per scrivere a musica ferma, 2 s di risultati e 3-2-1. Tempi e punti decisi dal server.
 // app.js chiama window.goMusic (a ogni aggiornamento dello stato) e window.goMusicTick (10 volte al secondo).
 // Solo il maxischermo suona: audio in assets/moooseca/<id>-<giro>.mp3 e <id>-full.mp3 per la rivelazione. Prova locale: moooseca/.
-const el = (id) => document.getElementById(id);
+import { el, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
 const stage = el("music-stage"), tt = stage.querySelector(".mu-tt"), input = el("mu-q"), sendBtn = el("mu-send");
 const AUDIO = new URL("../assets/moooseca/", document.baseURI);
 const RESULT_MS = 2000, GO_MS = 800;
 const MEDALS = ["Orecchio assoluto", "On fire", "Ci sei", "Di misura"];
 const NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.2a1 1 0 0 1 .76-.97l10-2.5A1 1 0 0 1 19 2.7v12.8a3 3 0 1 1-2-2.83V7.28l-8 2V18.5Z"/></svg>';
-const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
-const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const medalFor = (step, n) => (step === n ? "Salvato dalla voce" : MEDALS[step - 1]);
 
@@ -51,7 +49,7 @@ function renderTime(w) {
   bar.classList.toggle("live", left > 0);
   bar.classList.toggle("write", w.kind === "write");
   bar.style.setProperty("--p", left ? 1 - left / w.total : 0);
-  setText(bar.querySelector("span"), `0:${String(Math.ceil(left / 1000)).padStart(2, "0")}`);
+  setText(bar.querySelector("span"), `0:${pad2(Math.ceil(left / 1000))}`);
 }
 
 function countBig(text, go) {
@@ -275,7 +273,7 @@ async function submit(e) {
   say([["big", "Risposta inviata"]]);
   vibrate(25);
   try {
-    await api.rpc("answer", { room_id: room.id, manche: room.manche, round: room.round, answer: title, request_id: crypto.randomUUID() });
+    await sendAnswer(api, room, { answer: title });
     await api.refresh();
   } catch (error) {
     api.error(error.message);

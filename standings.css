@@ -30,11 +30,12 @@ body.standings-on { overflow: hidden; }
 .st-paused[hidden] { display: none; }
 
 .st-list {
-  list-style: none; margin: clamp(8px, 2vh, 20px) auto 0; padding: 0; width: min(100%, 980px); min-height: 0;
+  grid-row: 3; /* fisso: quando "In pausa" è nascosto la lista non scivola in alto */
+  list-style: none; margin: clamp(8px, 2vh, 20px) auto 0; padding: 0; width: min(100%, max(980px, 52vw)); min-height: 0;
   display: flex; flex-direction: column; justify-content: center; gap: clamp(4px, .8vh, 10px);
 }
 .st-row {
-  --h: clamp(30px, calc((100dvh - 250px) / var(--n, 15) - 8px), 78px);
+  --h: clamp(30px, calc((100dvh - 250px) / var(--n, 15) - 8px), max(78px, 7svh));
   height: var(--h); display: grid; grid-template-columns: 2.6em var(--h) minmax(0, 1fr) auto 4.2em; align-items: center; gap: clamp(6px, 1vw, 14px);
   padding: 0 clamp(8px, 1.2vw, 16px) 0 4px; border-radius: 12px; background: #ffffff0d; border: 1px solid #ffffff12;
   font-size: clamp(.85rem, calc(var(--h) * .36), 1.5rem);
@@ -68,7 +69,7 @@ body.standings-on { overflow: hidden; }
 .st-row[data-rank="3"] .st-pos { color: var(--bronze); }
 .st-row.is-me { outline: 2px solid var(--gold); outline-offset: -2px; box-shadow: 0 0 24px #e8cb7744; }
 
-.st-foot { display: grid; gap: 8px; margin-top: 10px; }
+.st-foot { grid-row: 4; display: grid; gap: 8px; margin-top: 10px; }
 .st-bar { height: 5px; border-radius: 999px; background: #ffffff1a; overflow: hidden; }
 .st-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #ffefb8); transform-origin: left; transform: scaleX(0); }
 #standings.is-paused .st-bar i { background: var(--muted); }

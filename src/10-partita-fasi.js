@@ -552,6 +552,7 @@ function Le() {
   let r = Math.ceil((o ? n : t) / 1e3);
   if (
     (e.quiz === "culture" && xi(e.phase === "intro" ? ki(e) : "", e, $.can_control),
+    window.goSigla?.($, $.can_control, { rpc: V, refresh: ne, error: Z, icon: (id) => vi[id]?.icon }),
     $.population && e.phase !== "finished")
   ) {
     We(w("seconds"), `${r}s`);

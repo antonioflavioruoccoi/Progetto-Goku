@@ -2,18 +2,14 @@
 // app.js chiama window.goPuzzle (a ogni aggiornamento dello stato) e window.goPuzzleTick (10 volte al secondo).
 // Schermo: sala con cornice dorata, faretto, targa e Biscotto guida. Telefono: biglietteria con timbri, medaglia, grado e collezione.
 import { createSprite } from "./mascot.js";
+import { calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
 
-const el = (id) => document.getElementById(id);
 const stage = el("puzzle-stage");
 const board = el("puzzle-board");
 const image = el("puzzle-image");
 const plaque = el("puzzle-plaque");
 const form = el("puzzle-form");
 const input = el("puzzle-input");
-const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
-const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
-const make = (tag, className, text) => Object.assign(document.createElement(tag), className ? { className } : {}, text !== undefined ? { textContent: text } : {});
 const RANKS = ["Visitatore", "Critico", "Curatore", "Direttore del museo"];
 
 let state = null, api = null, roundKey = "", opened = 0, sending = false, rewarded = "", lastFeedback = "", shownRank = -1, said = "";
@@ -285,7 +281,7 @@ window.goPuzzleTick = (s, remaining, untilStart) => {
   drawGuide();
   stage.toggleAttribute("data-intro", intro);
   const seconds = Math.ceil((revealed ? 0 : remaining) / 1000);
-  const value = String(seconds).padStart(2, "0");
+  const value = pad2(seconds);
   if (el("puzzle-seconds").textContent !== value) el("puzzle-seconds").replaceChildren(make("span", "", value));
   stage.toggleAttribute("data-urgent", !intro && !revealed && seconds <= 5 && s.room.phase === "question");
   el("puzzle-progress").firstElementChild.style.transform = `scaleX(${revealed ? 0 : Math.min(1, remaining / s.duration_ms)})`;
@@ -302,7 +298,7 @@ form.addEventListener("submit", async (event) => {
   input.disabled = el("puzzle-send").disabled = true;
   const { room } = state;
   try {
-    const result = await api.rpc("answer", { room_id: room.id, manche: room.manche, round: room.round, answer, request_id: crypto.randomUUID() });
+    const result = await sendAnswer(api, room, { answer });
     // Dopo "solo il pittore" il campo si svuota e resta attivo: si puo' ancora scrivere il titolo.
     if (result.result !== "correct") input.value = "";
     await api.refresh();

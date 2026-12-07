@@ -4,8 +4,8 @@
 // insieme e un ricaricamento riprende dal punto giusto. Nessuna posizione appare prima di essere annunciata.
 import { createSprite, W } from "./mascot.js";
 import { avatarImg, loadSelfies } from "./avatar.js";
+import { h, reduce, vibrateIfActive as vibrate } from "./round-kit.js";
 
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const IDS = ["population", "chronology", "puzzle", "meadow", "vault", "identikit", "sushi", "flashback", "punti", "cartolina", "music"];
 const NAMES = ["Popolazione", "Cronologia", "Il Museo", "Prato fiorito", "Per un pelo", "Identikit", "All you can quiz", "Flashback", "Punti di vista", "Cartolina dal passato", "Moooseca!"];
 const MANCHE_TITLE = ["Anagrafe vivente", "Macchina del tempo", "Incastro perfetto", "Artificiere del prato", "Precisione al millimetro", "Paparazzo d'oro", "Chef stellato", "Archivio ambulante", "Occhio panoramico", "GPS umano", "Orecchio d'oro"];
@@ -36,13 +36,6 @@ const L = {
 let root = null, st = null, timer = 0, raf = 0, confettiHome = null;
 const now = () => Date.now() + st.offset;
 // Il browser rifiuta (e segnala in console) la vibrazione prima di un tocco reale sulla pagina
-const vibrate = (p) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(p); } catch {} };
-function h(tag, cls = "", text = "") {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== "") n.textContent = text;
-  return n;
-}
 const ms = (v) => typeof v === "number" ? v : new Date(v).getTime();
 function hash(s) {
   let x = 2166136261;

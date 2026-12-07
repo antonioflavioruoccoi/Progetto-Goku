@@ -1,4 +1,4 @@
-import { __name, pick } from "./common.js";
+import { __name, pick, fail } from "./common.js";
 var FLASHBACK_NEWS = [
   { date: "1789-07-14", title: "Il popolo di Parigi espugna la Bastiglia", subtitle: "La folla in armi assalta la fortezza-prigione simbolo del re Luigi XVI: ucciso il governatore de Launay" },
   { date: "1861-03-17", title: "Proclamato il Regno d'Italia: Vittorio Emanuele II è re", subtitle: "A Torino il Parlamento approva la legge. Alla guida del governo il conte di Cavour" },
@@ -53,4 +53,34 @@ var flashbackFullDate = /* @__PURE__ */ __name((date) => `${FLASHBACK_WEEKDAYS[n
 
 // worker/punti.js (manche 9 "Punti di vista"): si ingrandisce la sagoma rosa finché, in scala, è grande quanto quella vera.
 // Dati copiati da punti-di-vista/paragoni.json (server/punti-score.test.mjs controlla che coincidano). Sagome in punti-di-vista/sagome/.
-export { FLASHBACK_NEWS, flashbackNews, FLASHBACK_ROUNDS, FLASHBACK_DURATION, FLASHBACK_INTRO_FIRST, FLASHBACK_INTRO, FLASHBACK_MIN_YEAR, FLASHBACK_MAX, flashbackYear, drawFlashback, flashbackScore, validYear, flashbackDay, flashbackFullDate };
+export { flashbackNews, FLASHBACK_ROUNDS, FLASHBACK_DURATION, drawFlashback, flashbackScore };
+
+var flashbackPicks = (r) => Object.entries(r.answers).filter(([id, a]) => a.choice && r.players[id]).map(([id, a]) => ({ user_id: id, nickname: r.players[id].nickname, year: a.choice, points: a.points })).sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname));
+
+export var flashbackRound = {
+  question: (r) => FLASHBACK_NEWS[r.flashbackOrder[r.round - 1]],
+  intro: (round) => round === 1 ? FLASHBACK_INTRO_FIRST : FLASHBACK_INTRO,
+  reveal: () => null,
+  presence: true,
+  secretPoints: true,
+  answer({ r, p, id, answer, q }) {
+    if (!validYear(p.answer)) fail(`Scegli un anno dal ${FLASHBACK_MIN_YEAR} a oggi`);
+    const points = flashbackScore(p.answer, flashbackYear(q));
+    const result = { done: true };
+    r.answers[id] = { ...answer, done: true, choice: p.answer, points, requests: { [p.request_id]: result } };
+    return result;
+  },
+  snapshot: (r, q, view) => ({
+    flashback: {
+      total: FLASHBACK_ROUNDS,
+      title: q.title,
+      subtitle: q.subtitle,
+      day: flashbackDay(q.date),
+      min_year: FLASHBACK_MIN_YEAR,
+      max_year: (/* @__PURE__ */ new Date()).getUTCFullYear(),
+      max: FLASHBACK_MAX,
+      ...view.revealed ? { year: flashbackYear(q), date: flashbackFullDate(q.date), picks: flashbackPicks(r) } : {}
+    }
+  }),
+  me: (a) => ({ choice: a?.choice || null })
+};

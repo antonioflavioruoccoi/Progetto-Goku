@@ -1,12 +1,9 @@
 // Manche 9 di Cultura generale: "Punti di vista". Si ingrandisce la sagoma rosa finché, in scala, è grande quanto quella vera.
 // app.js chiama window.goPunti (a ogni aggiornamento dello stato) e window.goPuntiTick (10 volte al secondo).
 // Calcoli e disegno del palco sono in punti-di-vista/pdv-lib.js (window.PDV), gli stessi della prova locale.
+import { calm, el, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
 const PDV = window.PDV;
-const el = (id) => document.getElementById(id);
 const stage = el("punti-stage"), view = el("pv-view"), range = el("pv-range"), sendBtn = el("pv-send");
-const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
-const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
-const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 let state = null, api = null, host = false, roundKey = "", ready = false, pos = 0.5, tickStep = -1;
 let sending = false, autoSent = "", revealedKey = "", wob = 0, relayout = null;
@@ -179,7 +176,7 @@ window.goPuntiTick = (s, remaining, untilStart) => {
   view.classList.toggle("paused", paused);
   setText(el("pv-count3"), intro ? String(Math.ceil(untilStart / 1000)) : "");
   const seconds = Math.ceil((revealed ? 0 : intro ? untilStart : remaining) / 1000);
-  setText(el("pv-seconds"), String(seconds).padStart(2, "0"));
+  setText(el("pv-seconds"), pad2(seconds));
   stage.toggleAttribute("data-urgent", !intro && !revealed && seconds <= 10 && s.room.phase === "question");
   el("pv-progress").firstElementChild.style.transform = `scaleX(${revealed ? 0 : Math.min(1, remaining / s.duration_ms)})`;
   const last = s.room.round === s.punti.total && s.room.manche === s.room.manche_total;
@@ -209,7 +206,7 @@ async function send() {
   if (undo) vibrate(12);
   else { PDV.confetti(el("pv-fx"), 26, "50%", "88%"); vibrate([18, 40, 30]); }
   try {
-    await api.rpc("answer", { room_id: room.id, manche: room.manche, round: room.round, ...undo ? { undo: true } : { answer: guessM() }, request_id: crypto.randomUUID() });
+    await sendAnswer(api, room, undo ? { undo: true } : { answer: guessM() });
     await api.refresh();
   } catch (error) {
     api.error(error.message);
