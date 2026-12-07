@@ -11,7 +11,7 @@ Decisa il 2026-12-06. Anteprima: `proposte/identita-m1-m2-m4.html` (proposta A; 
 ## Scene
 - **Popolazione** (`popolazione.js`, dati costa in `land.js`): bilancia incisa a china (SVG) con i due pulsanti veri come timbri sui piatti; pende sulla risposta scelta, poi sulla nazione giusta. Sull'host mappamondo che gira (disegnato pixel per pixel da una cartina piatta: niente poligoni che diventano neri) e Biscotto a sinistra; sul telefono Biscotto sotto la bilancia, alla rivelazione a metà tra bilancia e classifica. Biscotto dice una curiosità (testi in `FACTS`, altrimenti calcolata dai numeri). Le barre sono nascoste.
 - **Cronologia** (stile “CHRONO CORE”, scuro notte, in `cronologia.css`/`cronologia.js`): asse PRIMA/DOPO con 4 slot, le carte sono “reperti” con angoli sottili e scansione quando si trascinano; nucleo temporale SVG (anelli lenti, accensione all'inizio, contatore anni, portale alla rivelazione). Biscotto scienziato è l'operatore: sullo schermo grande sta sopra il nucleo col fumetto. Sul telefono il nucleo può stare in alto (predefinito) o sullo sfondo: `?nucleo=sfondo` / `?nucleo=alto` (scorciatoia di prova, resta salvata nel telefono).
-- **Prato fiorito**: erbario, fiori pressati con etichetta in numeri romani; la bomba è un'**ortica**.
+- **Prato fiorito**: ha uno stile tutto suo, vedi [manche-prato-fiorito.md](manche-prato-fiorito.md) (usa la classe `atlas` solo per i font).
 
 ## Premi (solo grafica, i punti del server non cambiano)
 - Vibrazione + timbro “ESATTO”.
@@ -19,8 +19,8 @@ Decisa il 2026-12-06. Anteprima: `proposte/identita-m1-m2-m4.html` (proposta A; 
 - Biscotto: `wave` se giusto, `fall` se sbagliato (pose già in `mascot.js`).
 
 ## Dove si tocca (fatto il 2026-12-06)
-- `atlante.css`: tutto lo stile, sotto `body.culture-quiz.atlas` (bilancia, timbri, binario, treno, erbario, ortica, premi). Font in `assets/fonts/` (Fraunces, Space Mono, Caveat), trenino in `assets/interface/treno.svg`.
-- `atlante.js`: premi sul telefono. Guarda la pagina alla rivelazione: timbro “Esatto” / “Quasi!” (Cronologia in parte giusta) / “Mancato” / “Ortica!”, vibrazione, serie “N di fila!” (in `sessionStorage`), Biscotto esploratore `wave`/`fall`.
+- `atlante.css`: tutto lo stile, sotto `body.culture-quiz.atlas` (bilancia, timbri, binario, treno, premi). Font in `assets/fonts/` (Fraunces, Space Mono, Caveat), trenino in `assets/interface/treno.svg`.
+- `atlante.js`: premi sul telefono. Guarda la pagina alla rivelazione: timbro “Esatto” / “Quasi!” (Cronologia in parte giusta) / “Mancato”, vibrazione, serie “N di fila!” (in `sessionStorage`), Biscotto esploratore `wave`/`fall`.
 - `mascot.js`: `createSprite(kind, { explorer: true })` mette casco e lente.
-- `app.js`: classe `atlas` sul body per le manche 1, 2, 4 (la classe `chronology-quiz` è condivisa da molte manche, quindi non basta); testi “bomba” → “ortica”; numeri romani nel Prato.
+- `app.js`: classe `atlas` sul body per le manche 1, 2, 4 (la classe `chronology-quiz` è condivisa da molte manche, quindi non basta).
 - Collegati in `play/ host/ admin/ invite/index.html` e in `.claude/deploy-files.txt`. Server non toccato.

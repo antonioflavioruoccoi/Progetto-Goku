@@ -1,0 +1,271 @@
+/* Prato fiorito "Il giardino pericoloso": giardino di primavera con una mina nascosta.
+   Si appoggia all'Atlante (body.atlas) e ne cambia la tavolozza; scenario e Biscotto li crea prato.js. */
+body.culture-quiz.meadow-quiz {
+  --g-grass: #79b86a;
+  --g-deep: #315c43;
+  --g-sage: #b6d4a1;
+  --g-primula: #f6d76b;
+  --g-rosa: #e99aa8;
+  --g-cielo: #a9d7e8;
+  --g-terra: #d77b58;
+  --g-crema: #fff3d9;
+  --g-soil: #7a4b32;
+  --atlas-paper: var(--g-crema);
+  --atlas-sheet: #fffaf0;
+  --atlas-ink: #1f3a2a;
+  --atlas-red: #b4553a;
+  --atlas-teal: var(--g-deep);
+  --cg-muted: #46604e;
+  --cg-line-soft: #c9dcb6;
+  --cg-panel-2: #e7efd6;
+  background: linear-gradient(#a9d7e8 0%, #cfe8ea 46%, #e6f1dc 100%) fixed;
+}
+body.meadow-quiz #app { position: relative; z-index: 1; }
+
+/* ---------- Fondale: cielo, sole, nuvole, colline, alberi (fisso, dietro a tutto) ---------- */
+.garden-sky { display: none; }
+body.meadow-quiz .garden-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+.garden-sun {
+  position: absolute;
+  top: 5svh;
+  right: 8vw;
+  width: clamp(60px, 12vmin, 130px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c9 0 38%, #f6d76b 40% 62%, #f6d76b00 64%);
+  box-shadow: 0 0 60px 20px #fff3c055;
+}
+.garden-cloud {
+  position: absolute;
+  left: 0;
+  width: clamp(110px, 22vmin, 240px);
+  aspect-ratio: 3 / 1;
+  background:
+    radial-gradient(circle at 30% 70%, #fff 0 28%, transparent 29%),
+    radial-gradient(circle at 55% 45%, #fff 0 32%, transparent 33%),
+    radial-gradient(circle at 76% 70%, #fff 0 24%, transparent 25%),
+    linear-gradient(#fff, #fff) 22% 100% / 62% 34% no-repeat;
+  opacity: .9;
+  animation: garden-drift 140s linear infinite;
+}
+.garden-cloud + .garden-cloud { top: 15svh; scale: .7; opacity: .75; animation-duration: 190s; animation-delay: -95s; }
+.garden-cloud:first-of-type { top: 7svh; animation-delay: -40s; }
+.garden-hills { position: absolute; inset: auto 0 0; width: 100%; height: 38svh; }
+.garden-butterfly {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 20px;
+}
+.garden-butterfly path { transform-box: fill-box; transform-origin: 100% 50%; animation: garden-flap .22s ease-in-out infinite alternate; }
+.garden-butterfly path + path { transform-origin: 0 50%; }
+
+/* ---------- Testi e tempo ---------- */
+body.meadow-quiz #meadow-category { color: var(--g-deep); }
+body.meadow-quiz .meadow-heading p { color: #3f5a47; }
+body.meadow-quiz #meadow-progress { height: 6px; background: #ffffff99; box-shadow: inset 0 0 0 1.5px var(--g-deep); }
+body.meadow-quiz #meadow-progress span { background: linear-gradient(90deg, var(--g-grass), var(--g-primula)); }
+body.meadow-quiz #meadow-stage[data-urgent] #meadow-progress span { background: var(--g-terra); }
+body.meadow-quiz #meadow-clock { color: var(--g-deep); text-shadow: 0 1px 0 #fff8; }
+body.meadow-quiz #meadow-stage[data-urgent] #meadow-clock { color: var(--atlas-red); }
+
+/* ---------- Le zolle: ogni risposta è un pezzo di prato ---------- */
+body.meadow-quiz .meadow-option {
+  --petal: var(--g-rosa);
+  position: relative;
+  isolation: isolate;
+  border: 2px solid var(--g-deep);
+  border-radius: 16px 13px 15px 12px;
+  background:
+    radial-gradient(#5f9a5c40 1px, transparent 1.6px) calc(var(--i) * 3px) 0 / 9px 7px,
+    linear-gradient(#d3e7c2, var(--g-sage));
+  color: #17301f;
+  box-shadow: 0 5px 0 var(--g-soil), 0 7px 10px -4px #315c4355;
+  margin-bottom: 5px;
+  transition: transform .16s cubic-bezier(.2, 0, 0, 1), background-color .2s, box-shadow .16s;
+}
+body.meadow-quiz .meadow-option:nth-child(6n + 2) { --petal: #fffaf0; border-radius: 12px 16px 13px 15px; }
+body.meadow-quiz .meadow-option:nth-child(6n + 3) { --petal: var(--g-primula); border-radius: 15px 12px 16px 13px; }
+body.meadow-quiz .meadow-option:nth-child(6n + 4) { --petal: var(--g-cielo); border-radius: 13px 15px 12px 16px; }
+body.meadow-quiz .meadow-option:nth-child(6n + 5) { --petal: #f0b48f; }
+body.meadow-quiz .meadow-option:nth-child(6n + 6) { --petal: #cdb6e6; border-radius: 12px 15px 16px 13px; }
+/* ciuffi d'erba sul bordo alto e un dettaglio diverso per zolla (trifoglio, fungo, sassi, foglia, coccinella, margherita) */
+body.meadow-quiz .meadow-option::before {
+  content: '';
+  position: absolute;
+  inset: -7px 10px auto;
+  z-index: -1;
+  height: 9px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 9'%3E%3Cpath d='M2 9 4 1 6 9M9 9l3-7 1 7M19 9l2-8 2 8M25 9l2-5 1 5' fill='%2379b86a' stroke='%23315c43' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") calc(var(--i) * 11px) 0 / 30px 9px repeat-x;
+  pointer-events: none;
+}
+body.meadow-quiz .meadow-option::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  right: 14px;
+  width: 20px;
+  height: 16px;
+  background: no-repeat center / contain;
+  pointer-events: none;
+}
+body.meadow-quiz .meadow-option:nth-child(6n + 1)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cg fill='%2379b86a' stroke='%23315c43' stroke-width='1.2'%3E%3Ccircle cx='7' cy='6' r='3.4'/%3E%3Ccircle cx='13' cy='6' r='3.4'/%3E%3Ccircle cx='10' cy='10' r='3.4'/%3E%3C/g%3E%3Cpath d='M10 12v4' stroke='%23315c43' stroke-width='1.4'/%3E%3C/svg%3E"); }
+body.meadow-quiz .meadow-option:nth-child(6n + 2)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M8 9h4v6H8z' fill='%23fff3d9' stroke='%23315c43' stroke-width='1.2'/%3E%3Cpath d='M2 9a8 7 0 0 1 16 0z' fill='%23d77b58' stroke='%23315c43' stroke-width='1.2'/%3E%3Ccircle cx='7' cy='5.5' r='1.2' fill='%23fff3d9'/%3E%3Ccircle cx='12.5' cy='4.5' r='1' fill='%23fff3d9'/%3E%3C/svg%3E"); }
+body.meadow-quiz .meadow-option:nth-child(6n + 3)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cg stroke='%23315c43' stroke-width='1.2'%3E%3Cellipse cx='7' cy='12' rx='5' ry='3.4' fill='%23c9c2b3'/%3E%3Cellipse cx='14.5' cy='13' rx='3.6' ry='2.6' fill='%23e3ddd0'/%3E%3C/g%3E%3C/svg%3E"); }
+body.meadow-quiz .meadow-option:nth-child(6n + 4)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M3 15C3 7 9 2 18 2c0 8-6 13-15 13z' fill='%2379b86a' stroke='%23315c43' stroke-width='1.2'/%3E%3Cpath d='M3 15 14 6' stroke='%23315c43' stroke-width='1'/%3E%3C/svg%3E"); }
+body.meadow-quiz .meadow-option:nth-child(6n + 5)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M3 15h14' stroke='%23315c43' stroke-width='1.4'/%3E%3Cpath d='M4 13a6 6 0 0 1 12 0z' fill='%23d6453a' stroke='%231f3a2a' stroke-width='1.2'/%3E%3Cpath d='M10 7v6' stroke='%231f3a2a'/%3E%3Ccircle cx='7.5' cy='10.5' r='1' fill='%231f3a2a'/%3E%3Ccircle cx='12.5' cy='10.5' r='1' fill='%231f3a2a'/%3E%3C/svg%3E"); }
+body.meadow-quiz .meadow-option:nth-child(6n + 6)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cg fill='%23fffaf0' stroke='%23315c43' stroke-width='1'%3E%3Cellipse cx='10' cy='4' rx='2' ry='3'/%3E%3Cellipse cx='10' cy='12' rx='2' ry='3'/%3E%3Cellipse cx='6' cy='8' rx='3' ry='2'/%3E%3Cellipse cx='14' cy='8' rx='3' ry='2'/%3E%3C/g%3E%3Ccircle cx='10' cy='8' r='2' fill='%23f6d76b' stroke='%23315c43'/%3E%3C/svg%3E"); }
+
+/* il fiore della zolla sta in una buca di terra */
+body.meadow-quiz .meadow-option-flower {
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, #8a5a3b 0 38%, #a8764f 39% 46%, transparent 47%);
+}
+body.meadow-quiz .meadow-petal { fill: var(--petal); stroke: var(--g-deep); stroke-width: 1; }
+body.meadow-quiz .meadow-heart { fill: var(--g-primula); stroke: #8a6a12; }
+body.meadow-quiz .meadow-bud-core { fill: var(--g-grass); stroke: var(--g-deep); }
+body.meadow-quiz .meadow-number { border: 1.5px solid var(--g-deep); border-radius: 50%; background: var(--g-crema); color: var(--g-deep); }
+
+/* stati */
+@media (hover: hover) {
+  body.meadow-quiz.player .meadow-option:enabled:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--g-soil), 0 10px 14px -6px #315c4366; }
+}
+body.meadow-quiz.player .meadow-option:enabled:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--g-soil); }
+body.meadow-quiz.player .meadow-option[aria-pressed="true"]:is(*, :hover) {
+  border-color: #8a6a12;
+  background: linear-gradient(#fff4c4, var(--g-primula));
+  opacity: 1;
+  color: #2c2208;
+}
+body.meadow-quiz #meadow-options .meadow-option[data-result="safe"]:is(.host *, [data-picked]) {
+  border-color: var(--g-deep);
+  background: linear-gradient(#bfe6a8, #8fcd77);
+  color: #13301c;
+}
+body.meadow-quiz.player #meadow-stage[data-phase="reveal"] .meadow-option:not([data-picked]):not([data-result="bomb"]) { color: #3f5a47; }
+/* la zolla minata: terra rivoltata con crepe */
+body.meadow-quiz #meadow-options .meadow-option[data-result="bomb"] {
+  border-color: #2a160c;
+  background:
+    linear-gradient(115deg, transparent 46%, #2a160c99 47% 49%, transparent 50%) 30% 0 / 60% 100% no-repeat,
+    radial-gradient(#2a160c55 1.2px, transparent 1.8px) 0 0 / 8px 8px,
+    linear-gradient(#9a6244, var(--g-soil));
+  color: var(--g-crema);
+  box-shadow: 0 5px 0 #3e2417;
+  animation: none;
+}
+body.meadow-quiz #meadow-options .meadow-option[data-result="bomb"] .meadow-detail { color: #ffd2c2; }
+body.meadow-quiz #meadow-options .meadow-option[data-result="bomb"]::before { filter: grayscale(1) brightness(.6); }
+
+/* la mina: compare quando la zolla salta */
+.meadow-mine { opacity: 0; transform: scale(0); transform-box: view-box; transform-origin: center; }
+.meadow-mine-body { fill: #34403a; stroke: #121a15; stroke-width: 1.4; }
+.meadow-mine-spike { fill: #59675e; stroke: #121a15; stroke-width: 1; }
+.meadow-mine-shine { fill: #8b9a90; }
+.meadow-mine-light { fill: #ff5a3c; stroke: #121a15; stroke-width: .8; }
+.meadow-flower[data-boom] .meadow-mine { animation: garden-mine .5s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: var(--boom-delay, 0s); }
+.meadow-flower[data-boom] .meadow-mine-light { animation: garden-blink .5s steps(2, jump-none) infinite; }
+body.meadow-quiz .meadow-burst { fill: #f6d76b; stroke: #b4553a; stroke-width: 1.6; }
+
+/* ---------- Pulsanti ---------- */
+body.meadow-quiz #app #meadow-send { border-color: var(--g-deep); background: var(--g-deep); color: var(--g-crema); box-shadow: 0 4px 0 #1b3325; }
+body.meadow-quiz #app #meadow-send:hover:enabled { background: #264a35; border-color: #264a35; }
+body.meadow-quiz #app #meadow-send:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #1b3325; }
+body.meadow-quiz #app #meadow-clear { border-color: var(--g-deep); background: var(--g-crema); color: var(--g-deep); }
+
+/* ---------- Biscotto giardiniere: striscia in alto (telefono), sul colle nel diorama (host) ---------- */
+.garden-host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.garden-host canvas { flex: none; width: 40px; height: 52px; image-rendering: pixelated; }
+.garden-say {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 11px;
+  border: 2px solid var(--g-deep);
+  border-radius: 14px;
+  background: #fffaf0;
+  color: #1f3a2a;
+  font: 700 clamp(1.05rem, 4.4vw, 1.3rem)/1.05 'Caveat', 'Segoe Print', cursive;
+  text-wrap: balance;
+  box-shadow: 0 3px 0 #315c4333;
+}
+.garden-say::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: solid var(--g-deep);
+  border-width: 0 0 2px 2px;
+  background: #fffaf0;
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+.garden-say:empty { visibility: hidden; }
+body.meadow-quiz #meadow-meta {
+  grid-template: "host clock" auto "phase clock" auto "bar bar" auto / minmax(0, 1fr) auto;
+  align-items: center;
+}
+#meadow-meta > .garden-host { grid-area: host; }
+body.meadow-quiz #meadow-meta > div:not(.garden-host) { grid-area: phase; }
+body.meadow-quiz #meadow-meta > #meadow-clock { grid-area: clock; }
+body.meadow-quiz #meadow-meta > #meadow-progress { grid-area: bar; }
+body.meadow-quiz #meadow-phase:empty, body.meadow-quiz #meadow-meta > div:not(.garden-host):has(#meadow-phase:empty) { display: none; }
+.host #meadow-meta > .garden-host canvas { width: 56px; height: 72px; }
+
+/* schermo grande: al posto del diorama, Biscotto che cura il suo orto */
+body.meadow-quiz.host .meadow-option, body.meadow-quiz.host .meadow-option[data-long] { grid-template-columns: 1.35em minmax(0, 1fr) auto; }
+body.meadow-quiz #meadow-scene { grid-template-rows: minmax(0, 1fr) auto; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+body.meadow-quiz #meadow-scene > .meadow-world { display: none; }
+#meadow-scene > .garden-host { flex-direction: column; align-items: stretch; justify-content: center; margin-bottom: clamp(12px, 2.4svh, 24px); padding: clamp(10px, 1.8svh, 18px); border: 2px solid var(--g-deep); border-radius: 18px; background: linear-gradient(var(--g-cielo), var(--g-crema) 70%); box-shadow: 0 4px 0 var(--g-soil); gap: clamp(6px, 1.4svh, 16px); min-height: 0; }
+#meadow-scene > .garden-host .garden-say { align-self: center; max-width: 100%; font-size: clamp(1.15rem, 2.7svh, 1.7rem); }
+#meadow-scene > .garden-host .garden-say::before { left: 40%; top: auto; bottom: -8px; translate: -50% 0; rotate: -45deg; }
+.garden-orto { position: relative; flex: 0 1 auto; width: 100%; max-height: 62svh; aspect-ratio: 300 / 260; margin-inline: auto; }
+.garden-orto > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.garden-orto > canvas { position: absolute; left: 20%; bottom: 25%; width: 34%; height: auto; aspect-ratio: 48 / 62; image-rendering: pixelated; transform-origin: 50% 100%; }
+.garden-orto .orto-drop { fill: var(--g-cielo); stroke: var(--g-deep); stroke-width: 1; opacity: 0; }
+.garden-orto .orto-sprout { transform-box: fill-box; transform-origin: 50% 100%; }
+body.meadow-quiz #meadow-scene figcaption { border: 2px solid var(--g-deep); border-radius: 16px; background: var(--g-crema); color: var(--g-deep); box-shadow: 0 4px 0 var(--g-soil); }
+body.meadow-quiz #meadow-round { color: var(--atlas-red); }
+
+/* ---------- Effetti: zolle, petali, fumo (creati e animati da prato.js con GSAP) ---------- */
+.garden-fx { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.garden-bit { position: absolute; top: 0; left: 0; width: 7px; height: 7px; border-radius: 2px; will-change: transform; }
+.garden-bit[data-kind="petal"] { width: 9px; height: 6px; border-radius: 9px 1px; }
+.garden-bit[data-kind="smoke"] { width: 22px; height: 22px; border-radius: 50%; background: #e9e2d4; }
+.garden-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 10px;
+  border: 2px solid var(--g-deep, #315c43);
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #315c43;
+  font: 800 1rem/1.3 'Fraunces', Georgia, serif;
+  white-space: nowrap;
+}
+
+@keyframes garden-drift { from { translate: -30vw 0; } to { translate: 110vw 0; } }
+@keyframes garden-flap { from { scale: 1 1; } to { scale: .25 1; } }
+@keyframes garden-mine { 0% { opacity: 0; transform: translateY(6px) scale(.3); } 100% { opacity: 1; transform: scale(.82); } }
+@keyframes garden-blink { 50% { fill: #5a1f14; } }
+#meadow-stage[data-paused] .meadow-mine-light { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .garden-cloud, .meadow-mine-light { animation: none !important; }
+  .meadow-flower[data-boom] .meadow-mine { animation: none; opacity: 1; transform: scale(.82); }
+}

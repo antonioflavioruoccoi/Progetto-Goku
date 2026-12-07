@@ -1,5 +1,5 @@
 /* ==========================================================================
-   "L'Atlante di Biscotto": identità di Popolazione, Cronologia e Prato fiorito.
+   "L'Atlante di Biscotto": identità di Popolazione e Cronologia (il Prato fiorito ha prato.css).
    Carta avorio, inchiostro, timbri rossi e verde petrolio. Tutto sotto body.atlas
    (classe messa da app.js solo in quelle tre manche). Decisioni: docs/identita-atlante.md
    ========================================================================== */
@@ -158,49 +158,6 @@ body.atlas .population-flag {
 body.atlas #population-b .population-flag { color: var(--atlas-teal); }
 body.atlas .population-name { font-family: var(--cg-title); font-weight: 800; color: var(--atlas-ink); }
 body.atlas .population-value:not(:empty) { display: inline-block; overflow: hidden; animation: atlas-odometer .9s steps(9, end) backwards; }
-
-/* ---------- Prato fiorito: erbario con fiori pressati, la bomba è un'ortica ---------- */
-body.atlas .meadow-option {
-  position: relative;
-  border: 1.5px solid var(--atlas-ink);
-  border-radius: 4px;
-  background: var(--atlas-sheet);
-  color: var(--atlas-ink);
-  box-shadow: 2px 2px 0 #2b1d1633;
-}
-/* nastrino adesivo dell'erbario */
-body.atlas .meadow-option::after {
-  content: '';
-  position: absolute;
-  top: -5px;
-  left: 18px;
-  width: 30px;
-  height: 10px;
-  background: #e9d9a8cc;
-  rotate: -4deg;
-  pointer-events: none;
-}
-body.atlas.player .meadow-option[aria-pressed="true"]:is(*, :hover) { border-color: var(--atlas-teal); background: #e6efd8; color: var(--atlas-ink); rotate: -1deg; }
-body.atlas #meadow-options .meadow-option[data-result="safe"]:is(.host *, [data-picked]) { border-color: var(--atlas-teal); background: #e6efd8; }
-body.atlas #meadow-options .meadow-option[data-result="bomb"] { border-color: var(--atlas-red); background: #f6dcd2; animation: atlas-shake .5s ease 2; }
-body.atlas .meadow-number { border: 1.5px solid var(--atlas-ink); border-radius: 4px; background: var(--atlas-paper); color: var(--atlas-ink); width: auto; min-width: 1.6em; padding-inline: .2em; aspect-ratio: auto; }
-body.atlas .meadow-petal { fill: #fff3dc; stroke: #8a5a2b; }
-body.atlas .meadow-heart { fill: #e0a43a; stroke: #8a5a2b; }
-body.atlas .meadow-bud-core { fill: #8fae6b; stroke: #44603a; }
-/* l'ortica: stessa sagoma a punte, ma foglia verde scuro con nervature */
-body.atlas .meadow-burst { fill: #4f7a3a; stroke: #1f3a18; stroke-width: 1.6; }
-body.atlas #meadow-scene { border: 2px solid var(--atlas-ink); background: var(--atlas-sheet); }
-body.atlas #meadow-ground {
-  background:
-    linear-gradient(#2b1d160d 1px, transparent 1px) 0 0 / 100% 22px,
-    #fbf1dc;
-  box-shadow: 0 0 0 2px var(--atlas-ink), 0 30px 34px -18px #2b1d1666;
-}
-body.atlas .meadow-stem { background: #5b7d45; }
-body.atlas .meadow-bud-label { background: var(--atlas-ink); color: var(--atlas-sheet); font-family: var(--atlas-mono); }
-body.atlas #meadow-scene figcaption { border-top: 2px solid var(--atlas-ink); background: var(--atlas-paper); color: var(--atlas-ink); }
-body.atlas #meadow-round { color: var(--atlas-red); }
-body.atlas .meadow-bud:has([data-boom])::before { border-color: var(--atlas-red); }
 
 /* ---------- Premi: timbro, serie di risposte giuste, Biscotto esploratore ---------- */
 .atlas-reward {
