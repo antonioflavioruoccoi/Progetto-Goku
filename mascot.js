@@ -2,7 +2,7 @@
 // La griglia è W×H pixel logici; il CSS la ingrandisce con image-rendering: pixelated.
 export const W = 48, H = 62;
 const GROUND = 58; // riga della suola
-const INK = '#2b1720', WHITE = '#fbf8f2', WHITE_SHADE = '#d6cfe0', EYE = '#1a1014', TONGUE = '#ff6f61';
+const INK = '#542812', WHITE = '#fbf8f2', WHITE_SHADE = '#d6cfe0', EYE = '#1a1014', TONGUE = '#ff6f61';
 const YELLOW = '#f5c542', YELLOW_DARK = '#c9961c';
 // arti color prugna: il nero delle foto sparirebbe sul blu notte della dashboard
 const LIMB_DARK = '#3b2633', LIMB = '#7a5670';
@@ -204,7 +204,23 @@ function pose(t, p) {
     arms = [{ a: 145 + 8 * Math.sin(time * 16), swing: 0 }, { a: 145 - 8 * Math.sin(time * 16), swing: 0 }];
     face = 'happy';
     bulb = true;
+  } else if (state === 'point') {
+    // braccio destro teso verso l'alto a destra: indica una scritta
+    arms = [{ a: 30, swing: 0 }, { a: 112, swing: 0 }];
+    face = 'happy';
+  } else if (state === 'bow') {
+    // inchino: il busto lo piega la sigla, qui le braccia vanno avanti e gli occhi si chiudono
+    arms = [{ a: 60, swing: 0 }, { a: 60, swing: 0 }];
+    face = 'squint';
+  } else if (state === 'cheer') {
+    arms = [{ a: 160, swing: 0 }, { a: 160, swing: 0 }];
+    face = 'wide'; mouth = 'o';
+  } else if (state === 'count') {
+    // conta col braccio: p.beat 0..1 lo alza e lo abbassa a tempo
+    arms = [{ a: 22, swing: 0 }, { a: 70 + 90 * (p.beat ?? 1), swing: 0 }];
+    face = 'open';
   }
+  if (p.mouth) mouth = p.mouth;
   if (p.blink && (face === 'open')) face = 'blink';
   return { bob, feet, arms, face, mouth, shadow, bulb, tassel };
 }
@@ -214,7 +230,7 @@ export function createSprite(kind, opts = {}) {
   const t = opts.outfit ? { ...TYPES[kind], outfit: opts.outfit } : TYPES[kind];
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const body = renderBody(t);
   const put = c => (x, y) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const rect = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -296,6 +312,19 @@ export function createSprite(kind, opts = {}) {
       glove(hx, hy);
     }
     if (q.bulb && t === TYPES.cervello) bulb(p.time || 0);
+    rimLight();
+  }
+
+  // Luce di contorno: schiarisce i pixel che hanno il contorno a destra o sotto
+  function rimLight() {
+    const img = ctx.getImageData(0, 0, W, H), d = img.data, src = d.slice();
+    const ink = i => src[i] === 0x54 && src[i + 1] === 0x28 && src[i + 2] === 0x12 && src[i + 3] === 255;
+    for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
+      const i = (y * W + x) * 4;
+      if (src[i + 3] !== 255 || ink(i) || !(ink(i + 4) || ink(i + W * 4))) continue;
+      d[i] = d[i] * .5 + 128; d[i + 1] = d[i + 1] * .5 + 116; d[i + 2] = d[i + 2] * .5 + 88;
+    }
+    ctx.putImageData(img, 0, 0);
   }
   return { canvas, draw };
 }

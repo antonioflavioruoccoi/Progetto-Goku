@@ -602,6 +602,8 @@ var Goku = class {
       publicData.manche_total = total;
     }
     if (r.phase === "finished") publicData.manche_played = this.manchePlayed(r);
+    // Sigla: le manche che si giocheranno davvero, nell'ordine della partita
+    if (r.sigla_at && r.phase === "intro" && (r.manche || 1) === 1) publicData.sigla = stagesOf(r).filter((m, i) => !i || r[m.id + "Order"] || ROUND_MODULES[m.id]?.lateDraw).map(({ id, name }) => ({ id, name }));
     return publicData;
   }
   // Manche giocate davvero, in ordine (quella in corso conta solo se è iniziato almeno un round)
@@ -632,6 +634,7 @@ var Goku = class {
     }
     if (quizOf(r) === "culture" && r.round === 0 && r.phase !== "intro") {
       r.phase = "intro";
+      if ((r.manche || 1) === 1) r.sigla_at ??= now; // la sigla di Biscotto parte prima della manche 1
       r.remaining_ms = 0;
       r.deadline = null;
       r.answers = {};
@@ -1344,6 +1347,8 @@ var Goku = class {
         if (!roundOf(r)?.end?.(r)) this.settle(r, true);
         r.phase = "finished";
         r.finished_at = now;
+      } else if (c === "skip_sigla" && r.phase === "intro" && r.sigla_at) {
+        r.sigla_at = now - 6e5; // tutti gli schermi chiudono la sigla insieme
       } else if (c === "skip_show" && r.phase === "finished") {
         r.ended_at ??= r.finished_at;
         r.finished_at = now - 6e5; // i telefoni saltano alla fine dello show della classifica
