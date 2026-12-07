@@ -1,11 +1,11 @@
 // Prato fiorito "Il giardino pericoloso": fondale animato, Biscotto giardiniere che parla
 // e premi (scavo, petali, esplosione, vibrazione). Guarda #meadow-stage: i punti del server non cambiano.
-import { createSprite } from './mascot.js';
+import { createPresenter } from './presenter.js';
+import { reduce } from './round-kit.js';
 
 const body = document.body;
 const stage = document.getElementById('meadow-stage');
 const gsap = window.gsap;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const big = matchMedia('(min-width: 850px)');
 const $ = s => document.querySelector(s);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -136,11 +136,15 @@ document.getElementById('meadow-options')?.addEventListener('click', e => {
 });
 
 /* ---------- Biscotto giardiniere ---------- */
-const host = { water: null, box: null, sprite: null, say: null, state: 'idle', burst: '', until: 0, running: false, talk: '', step: 0, last: '', timer: 0 };
-function pick(list) {
-  const options = list.filter(l => l !== host.last);
-  return options[Math.floor(Math.random() * options.length)] || list[0];
-}
+let water = null;
+const host = createPresenter({
+  outfit: 'gardener', boxClass: 'garden-host', sayClass: 'garden-say',
+  layout(parent, box, canvas, say) {
+    water?.kill();
+    if (parent.id === 'meadow-scene') box.append(say, orto(canvas));
+    else box.append(canvas, say);
+  },
+});
 
 // true = prato salvo, false = mina, null = niente risposta, undefined = non ancora rivelato
 function verdict() {
@@ -152,42 +156,23 @@ function verdict() {
 
 function place() {
   if (!active()) {
-    host.box?.remove();
-    host.water?.kill();
-    clearInterval(host.timer);
-    host.talk = '';
+    host.hide();
+    water?.kill();
     return;
   }
-  const parent = body.classList.contains('host') && big.matches ? $('#meadow-scene') : $('#meadow-meta');
+  const isHost = body.classList.contains('host');
+  const parent = isHost && big.matches ? $('#meadow-scene') : $('#meadow-meta');
   if (!parent) return;
-  if (!parent.contains(host.box)) {
-    host.box?.remove();
-    host.box = Object.assign(document.createElement('div'), { className: 'garden-host' });
-    host.sprite = createSprite('biscotto', { gardener: true });
-    host.sprite.canvas.setAttribute('aria-hidden', 'true');
-    host.say = Object.assign(document.createElement('p'), { className: 'garden-say' });
-    host.say.setAttribute('aria-live', 'polite');
-    host.water?.kill();
-    if (parent.id === 'meadow-scene') host.box.append(host.say, orto(host.sprite.canvas));
-    else host.box.append(host.sprite.canvas, host.say);
-    parent.prepend(host.box);
-    host.say.textContent = host.last;
-  }
-  if (!host.running) { host.running = true; requestAnimationFrame(draw); }
+  host.show(parent);
   const phase = stage.hasAttribute('data-intro') ? 'intro' : stage.dataset.phase;
-  const talk = `${$('#room-code')?.textContent}|${$('#meadow-round')?.textContent}|${phase}`;
+  const key = `${$('#room-code')?.textContent}|${$('#meadow-round')?.textContent}|${phase}`;
   const v = verdict();
   host.state = v === false ? 'fall' : v ? 'wave' : 'idle';
-  if (host.talk === talk) return;
-  host.talk = talk;
-  host.step = 0;
-  host.burst = phase === 'question' || phase === 'intro' ? 'wake' : phase === 'waiting' ? 'land' : '';
-  host.until = performance.now() + 1200;
-  if (phase === 'reveal') reward(v);
-  clearInterval(host.timer);
-  speak(phase);
+  const pose = phase === 'question' || phase === 'intro' ? 'wake' : phase === 'waiting' ? 'land' : '';
+  if (!host.begin(key, pose, 1200)) return;
+  if (phase === 'reveal') reward(v, key);
   // sull'host i fun fact girano sempre; sul telefono solo dopo la rivelazione, per non distrarre
-  if (body.classList.contains('host') || phase === 'reveal') host.timer = setInterval(() => speak(phase), body.classList.contains('host') ? 8000 : 6000);
+  host.chat(() => speak(phase), isHost ? 8000 : phase === 'reveal' ? 6000 : 0);
 }
 
 // L'orto di Biscotto sullo schermo grande: file di terra, ortaggi, staccionata; lui annaffia i germogli.
@@ -211,7 +196,7 @@ ${[0, 1, 2, 3].map(i => `<path class="orto-drop" d="M${172 + i * 9} 150q-4 6 0 9
   if (motion()) {
     // ogni tanto si china, l'acqua cade e i germogli rispondono
     const drops = box.querySelectorAll('.orto-drop'), sprouts = box.querySelectorAll('.orto-sprout');
-    host.water = gsap.timeline({ repeat: -1, repeatDelay: 2.4 })
+    water = gsap.timeline({ repeat: -1, repeatDelay: 2.4 })
       .to(canvas, { rotation: 7, duration: .35, ease: 'power2.out' })
       .fromTo(drops, { y: 0, autoAlpha: 1 }, { y: 44, autoAlpha: 0, duration: .55, ease: 'power1.in', stagger: .12 }, '<.15')
       .fromTo(sprouts, { scaleY: .82 }, { scaleY: 1, duration: .6, ease: 'back.out(3)', stagger: .08 }, '-=.25')
@@ -220,34 +205,24 @@ ${[0, 1, 2, 3].map(i => `<path class="orto-drop" d="M${172 + i * 9} 150q-4 6 0 9
   return box;
 }
 
-function draw(now) {
-  if (!host.box?.isConnected || !active()) { host.running = false; return; }
-  host.sprite.draw({ state: now < host.until && host.burst ? host.burst : host.state, time: reduce.matches ? 0 : now / 1000 });
-  requestAnimationFrame(draw);
-}
-
 function speak(phase) {
   const isHost = body.classList.contains('host'), first = host.step === 0, round1 = /^1\//.test($('#meadow-round')?.textContent || '');
   let line;
-  if (phase === 'intro') line = round1 ? LINES.intro[0] : pick(isHost ? LINES.hostQuestion : LINES.question);
-  else if (phase === 'question') line = first ? pick(isHost ? LINES.hostQuestion : LINES.question) : pick(LINES.facts);
-  else if (phase === 'waiting') line = first ? pick(isHost ? LINES.hostWaiting : LINES.waiting) : pick(LINES.facts);
+  if (phase === 'intro') line = round1 ? LINES.intro[0] : host.pick(isHost ? LINES.hostQuestion : LINES.question);
+  else if (phase === 'question') line = first ? host.pick(isHost ? LINES.hostQuestion : LINES.question) : host.pick(LINES.facts);
+  else if (phase === 'waiting') line = first ? host.pick(isHost ? LINES.hostWaiting : LINES.waiting) : host.pick(LINES.facts);
   else if (phase === 'reveal') {
     const v = verdict();
-    if (!first) line = pick(LINES.facts);
-    else if (isHost) line = pick(LINES.hostReveal);
-    else if (v === true) line = streak > 1 ? `${streak} prati salvi di fila! ${pick(LINES.safe)}` : pick(LINES.safe);
-    else line = pick(v === false ? LINES.boom : LINES.none);
+    if (!first) line = host.pick(LINES.facts);
+    else if (isHost) line = host.pick(LINES.hostReveal);
+    else if (v === true) line = streak > 1 ? `${streak} prati salvi di fila! ${host.pick(LINES.safe)}` : host.pick(LINES.safe);
+    else line = host.pick(v === false ? LINES.boom : LINES.none);
   }
-  host.step++;
-  if (!line || line === host.last) return;
-  host.last = line;
-  host.say.textContent = line;
-  if (motion()) gsap.fromTo(host.say, { scale: .85, transformOrigin: '0% 50%' }, { scale: 1, duration: .45, ease: 'back.out(2)' });
+  host.say(line);
 }
 
 /* ---------- Premi alla rivelazione ---------- */
-function reward(v) {
+function reward(v, key) {
   const mine = stage.querySelector('#meadow-options [data-result="bomb"] .meadow-flower');
   const isHost = body.classList.contains('host');
   // la mina salta dopo che i fiori sono sbocciati (stesso ritardo del CSS)
@@ -258,8 +233,12 @@ function reward(v) {
     return;
   }
   if (v === undefined || v === null) return;
-  streak = v ? streak + 1 : 0;
-  sessionStorage.setItem(rewardKey, String(streak));
+  // un ricarico durante la rivelazione rifà gli effetti ma non conta il round due volte
+  if (sessionStorage.getItem('garden-round') !== key) {
+    streak = v ? streak + 1 : 0;
+    sessionStorage.setItem(rewardKey, String(streak));
+    sessionStorage.setItem('garden-round', key);
+  }
   if (v) {
     navigator.vibrate?.([30, 40, 30]);
     stage.querySelectorAll('#meadow-options [data-picked] .meadow-flower').forEach((f, i) => later(i * 110, () => burst(f, 'petal', 7)));

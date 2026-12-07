@@ -257,7 +257,6 @@ function nr(e, t) {
       t ? "Dal pi\xF9 antico al pi\xF9 recente" : "Trascina: in alto il pi\xF9 antico",
     ),
     (z("instruction").hidden = s),
-    (z("reset").hidden = !0),
     (z("send").hidden = t || s || c),
     s && er.prepare(e.players, r, qt),
     s && (i || Wo !== "reveal"))

@@ -1,4 +1,4 @@
-import { shuffle3, min, max } from "./common.js";
+import { shuffle3, min, max, fail } from "./common.js";
 var PUNTI_SHAPES = {"giraffa": {"nome": "Giraffa", "misura": "h", "m": 5.5, "nota": "Maschio adulto, fino agli ossiconi"}, "trex": {"nome": "Tirannosauro", "misura": "w", "m": 12.3, "nota": "Sue, il T. rex più completo mai trovato"}, "elefante": {"nome": "Elefante africano", "misura": "h", "m": 3.3, "nota": "Maschio adulto di savana, alla spalla"}, "a380": {"nome": "Airbus A380", "misura": "w", "m": 72.7, "nota": "Il più grande aereo di linea, dal muso alla coda"}, "eiffel": {"nome": "Torre Eiffel", "misura": "h", "m": 330, "nota": "Antenne in cima comprese"}, "skytree": {"nome": "Tokyo Skytree", "misura": "h", "m": 634, "nota": "La torre più alta del mondo"}, "ulma": {"nome": "Duomo di Ulma", "misura": "h", "m": 161.5, "nota": "Il campanile di chiesa più alto del mondo"}, "brandeburgo": {"nome": "Porta di Brandeburgo", "misura": "h", "m": 26, "nota": "Con la quadriga in cima"}, "frauenkirche": {"nome": "Frauenkirche di Dresda", "misura": "h", "m": 91.2, "nota": "Ricostruita nel 2005, in parte con le pietre originali"}, "iss": {"nome": "Stazione spaziale", "misura": "w", "m": 109, "parola": "larghezza", "nota": "La ISS è larga quanto un campo da calcio"}, "squalo": {"nome": "Squalo bianco", "misura": "w", "m": 4.5, "nota": "Femmina adulta: le femmine sono più grandi dei maschi"}, "coccodrillo": {"nome": "Coccodrillo del Nilo", "misura": "w", "m": 4.5, "nota": "Maschio adulto, dal muso alla coda"}, "struzzo": {"nome": "Struzzo", "misura": "h", "m": 2.5, "nota": "Il più grande uccello vivente"}, "bicicletta": {"nome": "Bicicletta", "misura": "w", "m": 1.75, "nota": "Una bici da adulto, da ruota a ruota"}, "kiwi": {"nome": "Kiwi", "misura": "h", "m": 0.35, "nota": "Kiwi bruno adulto: depone uova enormi per la sua taglia"}, "gatto": {"nome": "Gatto accucciato", "misura": "w", "m": 0.5, "nota": "Un gatto di casa raggomitolato"}, "topo": {"nome": "Topolino", "misura": "w", "m": 0.17, "nota": "Topo domestico, coda compresa"}, "cammello": {"nome": "Dromedario", "misura": "h", "m": 2.2, "nota": "Adulto, fino alla testa"}, "mucca": {"nome": "Mucca frisona", "misura": "h", "m": 1.5, "nota": "Alla groppa: la razza da latte più diffusa"}, "puma": {"nome": "Puma", "misura": "w", "m": 2.2, "nota": "Maschio adulto, coda compresa"}, "orso": {"nome": "Orso grizzly", "misura": "h", "m": 2.4, "nota": "Maschio adulto in piedi sulle zampe posteriori"}};
 var PUNTI_PAIRS = [["giraffa", "trex"], ["elefante", "trex"], ["mucca", "elefante"], ["cammello", "giraffa"], ["gatto", "topo"], ["kiwi", "gatto"], ["bicicletta", "coccodrillo"], ["squalo", "coccodrillo"], ["mucca", "cammello"], ["orso", "puma"], ["trex", "a380"], ["a380", "frauenkirche"], ["frauenkirche", "eiffel"], ["eiffel", "skytree"], ["ulma", "eiffel"], ["brandeburgo", "frauenkirche"], ["iss", "a380"], ["iss", "ulma"], ["brandeburgo", "trex"], ["elefante", "brandeburgo"], ["struzzo", "kiwi"], ["giraffa", "brandeburgo"], ["orso", "squalo"], ["kiwi", "topo"]];
 var PUNTI_ROUNDS = 6;
@@ -48,4 +48,25 @@ var puntiSnapshot = (r, q, revealed) => {
 
 // worker/music.js (manche 11 "Moooseca!", l'ultima): si indovina la canzone, a ogni giro entra uno strumento in più (l'ultimo è la voce).
 // Dati copiati da moooseca/songs.json (server/music-score.test.mjs controlla che coincidano). Audio in assets/moooseca/<id>-<giro>.mp3.
-export { PUNTI_SHAPES, PUNTI_PAIRS, PUNTI_ROUNDS, PUNTI_DURATION, PUNTI_INTRO, puntiScore, drawPunti, puntiSnapshot };
+export { PUNTI_SHAPES, PUNTI_PAIRS, PUNTI_ROUNDS, PUNTI_DURATION, puntiScore, drawPunti };
+
+export var puntiRound = {
+  question: (r) => r.puntiOrder[r.round - 1],
+  intro: () => PUNTI_INTRO,
+  reveal: () => null,
+  presence: true,
+  secretPoints: true,
+  reopen: true,
+  answer({ r, p, id, answer, q }) {
+    // Annulla: la risposta torna modificabile, ma resta valida se il tempo scade prima di un nuovo invio
+    if (p.undo === true) r.answers[id] = { ...answer, done: false, requests: { ...answer.requests, [p.request_id]: { done: false } } };
+    else {
+      if (typeof p.answer !== "number" || !(p.answer >= q.min * 0.999 && p.answer <= q.max * 1.001)) fail("Misura non valida");
+      const points = puntiScore(p.answer, PUNTI_SHAPES[PUNTI_PAIRS[q.p][1]].m);
+      r.answers[id] = { ...answer, done: true, choice: p.answer, points, requests: { ...answer.requests, [p.request_id]: { done: true } } };
+    }
+    return { done: r.answers[id].done };
+  },
+  snapshot: (r, q, view) => ({ punti: puntiSnapshot(r, q, view.revealed) }),
+  me: (a) => ({ choice: a?.choice || null })
+};

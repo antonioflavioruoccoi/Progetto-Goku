@@ -50,7 +50,7 @@ body.atlas :is(.scoreboard strong, #seconds, #chronology-clock, #meadow-clock, #
 body.atlas .scoreboard, body.atlas #received, body.atlas :is(#chronology-meta, #meadow-meta) { color: var(--cg-muted); }
 body.atlas :is(.scoreboard strong, #round, #chronology-phase, #meadow-phase) { color: var(--atlas-ink); }
 body.atlas :is(#meadow-category, #chronology-category) { color: var(--atlas-ink); text-shadow: none; }
-body.atlas #app :is(#controls button, #fullscreen, #chronology-reset, #meadow-clear, #vault-prev):hover:enabled { background: #e8d8b4; }
+body.atlas #app :is(#controls button, #fullscreen, #meadow-clear, #vault-prev):hover:enabled { background: #e8d8b4; }
 body.atlas #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send) {
   box-shadow: 3px 3px 0 var(--atlas-ink);
   font-family: var(--cg-title);
@@ -105,6 +105,8 @@ body.atlas.population-quiz #population-compare { display: none; }
 body.atlas.population-quiz .atlas-reward canvas { display: none; }
 body.atlas .pop-worldmap { position: absolute; inset: 8% 0 auto; z-index: -1; width: 100%; fill: var(--atlas-ink); opacity: .06; pointer-events: none; }
 body.atlas .pop-globe { position: absolute; left: 2%; top: 10%; z-index: -1; width: min(10vw, 15svh); aspect-ratio: 1; pointer-events: none; }
+/* il titolo lascia spazio al globo su entrambi i lati (resta centrato) */
+body.atlas.population-quiz.host #culture-prompt { padding-inline: calc(min(10vw, 15svh) + 3%); }
 body.atlas .pop-host { display: flex; align-items: center; gap: 10px; pointer-events: none; }
 body.atlas .pop-host canvas { flex: none; width: 72px; height: auto; image-rendering: pixelated; }
 body.atlas .pop-bubble {

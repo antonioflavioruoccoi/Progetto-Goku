@@ -7,6 +7,167 @@
    #chronology-items[data-sorting], .chronology-card[data-dragging], .chrono-snap,
    .chronology-card[data-result] e --reveal (indice giusto), .chrono-biscotto, .chrono-say.
    ========================================================================== */
+/* Struttura di base (spostata da app.css): le regole del CHRONO CORE qui sotto la ridefiniscono. */
+
+#chronology-stage {
+  grid-area: stage;
+  display: grid;
+  grid-template-areas: "meta" "board" "actions" "solution";
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-height: 0;
+  gap: clamp(6px, 1.4svh, 14px);
+  text-align: left;
+}
+.host #chronology-stage { grid-template: "meta" auto "board" minmax(0, 1fr) / minmax(0, 1fr); }
+.chronology-board {
+  grid-area: board;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  gap: clamp(6px, 1.6svh, 18px);
+}
+.chronology-outgoing { grid-area: board; z-index: 1; pointer-events: none; }
+#chronology-board .chronology-heading { transition: transform .42s var(--motion); }
+#chronology-stage[data-category-only] #chronology-board .chronology-heading {
+  transform: translateY(clamp(50px, 16svh, 180px));
+}
+/* il titolo scende sopra il pannello delle carte: deve restare davanti */
+#chronology-board .chronology-heading { position: relative; z-index: 2; }
+#chronology-stage[data-intro] :is(#chronology-clock, #chronology-progress, #chronology-actions),
+#chronology-stage[data-category-only] #chronology-instruction { visibility: hidden; }
+.host .chronology-heading h2 { font-size: clamp(3rem, 8.8svh, 7rem); }
+.host .chronology-heading { min-height: calc(clamp(3rem, 8.8svh, 7rem) * 1.04 + 1.8rem); }
+.chronology-items {
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr);
+  gap: clamp(6px, 1.05svh, 12px);
+}
+.host .chronology-items {
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2svh, 22px);
+}
+.chronology-card {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 5px 10px;
+  border: 2px solid var(--rim);
+  border-radius: 10px;
+  background: var(--panel);
+  color: #173f58;
+  box-shadow: none;
+  text-align: left;
+  touch-action: manipulation;
+  font: inherit;
+  transition: background-color .24s var(--motion), border-color .24s var(--motion), transform .15s var(--motion);
+}
+.chronology-card:not([data-present]) { visibility: hidden; }
+.chronology-card[data-present] { animation: chronology-enter .38s var(--motion) backwards; }
+.host .chronology-card {
+  grid-template: minmax(0, 1fr) auto / 1.4em minmax(0, 1fr);
+  gap: 3px clamp(12px, 2vw, 30px);
+  padding: clamp(12px, 2.6svh, 30px);
+  border-radius: 15px;
+  font-size: clamp(1.9rem, 5.2svh, 4.1rem);
+}
+.chronology-name { font-weight: 750; overflow-wrap: anywhere; line-height: 1.1; }
+.host .chronology-name { text-wrap: balance; }
+.chronology-position {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  aspect-ratio: 1;
+  border: 1px solid #94bacd;
+  border-radius: 50%;
+  background: #e4f1f7;
+  color: #173f58;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.chronology-position span { animation: chronology-pop .23s var(--motion); }
+.host .chronology-position span { animation-delay: calc(var(--reveal) * 110ms); animation-fill-mode: backwards; }
+.host [data-phase="reveal"] .chronology-position { background: var(--yellow); border-color: #987a04; }
+.host .chronology-position { width: 1.35em; font-size: .78em; }
+.host .chronology-detail { grid-column: 2; min-height: 1.1em; font-size: .65em; color: #285776; }
+.chronology-detail { min-width: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.chronology-detail:not(:empty) { animation: chronology-enter .32s var(--motion) backwards; animation-delay: calc(var(--reveal) * 110ms); }
+.player .chronology-card:disabled { opacity: 1; }
+.player .chronology-card:enabled:hover { background: #e4f1f7; }
+.player .chronology-card[data-result="correct"] { background: #d7f6e3; border-color: #58ad80; color: #174b35; }
+.player .chronology-card[data-result="wrong"] { background: #ffe2d9; border-color: #c97568; color: #752a24; }
+@media (max-height: 590px) {
+  .player #chronology-stage { gap: 5px; }
+  .player #chronology-stage[data-phase="reveal"] .chronology-card { padding-block: 2px; font-size: .875rem; }
+  .player #chronology-stage[data-phase="reveal"] .chronology-position { width: 1.45rem; }
+}
+body.culture-quiz.host #chronology-stage { padding: clamp(14px, 2.6dvh, 30px) clamp(16px, 2.6vw, 40px); }
+body.culture-quiz #chronology-meta { color: var(--cg-muted); }
+body.culture-quiz #chronology-phase { color: var(--cg-ink); }
+body.culture-quiz #chronology-stage[data-paused] #chronology-phase, body.culture-quiz #chronology-stage[data-solution] #chronology-phase { color: var(--cg-accent); }
+body.culture-quiz #chronology-clock { color: var(--cg-ink); font-weight: 800; letter-spacing: -.02em; }
+body.culture-quiz #chronology-stage[data-urgent] #chronology-clock { color: var(--cg-accent); }
+body.culture-quiz #chronology-stage[data-solution] :is(#chronology-clock, #chronology-progress) { visibility: hidden; }
+body.culture-quiz #chronology-progress { background: var(--cg-line-soft); }
+body.culture-quiz .chronology-heading { text-align: center; }
+body.culture-quiz .chronology-heading h2 { color: var(--cg-ink); letter-spacing: -.025em; line-height: 1.05; }
+body.culture-quiz.host .chronology-heading h2 { font-size: clamp(2.4rem, 7.5svh, 5.6rem); }
+body.culture-quiz.host .chronology-heading { min-height: 0; }
+body.culture-quiz .chronology-heading p { color: var(--cg-muted); }
+body.culture-quiz #chronology-stage[data-category-only] #chronology-board .chronology-heading { transform: translateY(clamp(60px, 24svh, 260px)); }
+body.culture-quiz #chronology-stage[data-category-only] .chronology-heading h2 { font-size: clamp(3rem, 12vw, 7.5rem); }
+body.culture-quiz.host #chronology-stage[data-category-only] .chronology-heading h2 { font-size: clamp(3.4rem, 13svh, 9rem); }
+body.culture-quiz .chronology-card {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 2px solid var(--cg-line);
+  border-radius: 14px;
+  background: var(--cg-panel);
+  color: var(--cg-ink);
+}
+body.culture-quiz.host .chronology-card {
+  grid-template: auto / auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 26px);
+  font-size: clamp(1.5rem, 4.4svh, 3.3rem);
+}
+body.culture-quiz .chronology-text { display: grid; gap: 2px; min-width: 0; }
+body.culture-quiz .chronology-name { font-weight: 700; }
+body.culture-quiz .chronology-year { color: var(--cg-accent); font-size: .92em; font-weight: 800; line-height: 1.05; animation: cg-rise .4s var(--cg-motion) backwards; animation-delay: calc(var(--reveal, 0) * 110ms); }
+body.culture-quiz .chronology-year:empty { display: none; }
+body.culture-quiz .chronology-detail { font-size: 1.05em; }
+body.culture-quiz .chronology-detail:empty { display: none; }
+body.culture-quiz.host .chronology-detail { grid-column: auto; min-height: 0; }
+body.culture-quiz .chronology-position {
+  width: 2.3rem;
+  border: 2px dashed var(--cg-line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--cg-ink);
+  font: 800 1.15rem/1 var(--cg-title);
+}
+body.culture-quiz.host .chronology-position { width: 1.5em; font-size: .8em; }
+body.culture-quiz [data-phase="reveal"] .chronology-position {
+  border-style: solid;
+  border-color: var(--cg-accent);
+  background: var(--cg-accent);
+  color: var(--cg-accent-ink);
+}
+body.culture-quiz.player .chronology-card:enabled { cursor: pointer; }
+body.culture-quiz.player .chronology-card:enabled:hover { background: var(--cg-panel-2); border-color: #6476a0; }
+body.culture-quiz.player .chronology-card[data-result="correct"] { background: var(--cg-good-bg); border-color: var(--cg-good); color: var(--cg-ink); }
+body.culture-quiz.player .chronology-card[data-result="wrong"] { background: var(--cg-bad-bg); border-color: var(--cg-bad); color: var(--cg-ink); }
+body.culture-quiz.player [data-result="correct"] .chronology-position { background: var(--cg-good); border-color: var(--cg-good); color: #082016; }
+body.culture-quiz.player [data-result="wrong"] .chronology-position { background: var(--cg-bad); border-color: var(--cg-bad); color: #2a0a0f; }
+body.culture-quiz.player [data-result="correct"] .chronology-detail { color: var(--cg-good); }
+body.culture-quiz.player [data-result="wrong"] .chronology-detail { color: var(--cg-bad); }
+body.culture-quiz #chronology-status { color: var(--cg-muted); }
+body.culture-quiz [data-phase="waiting"] #chronology-status, body.culture-quiz [data-phase="reveal"] #chronology-status { color: var(--cg-ink); }
+
+/* CHRONO CORE */
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) {
   --atlas-paper: #070b12;
   --atlas-sheet: #0c131d;
@@ -176,8 +337,6 @@ body.atlas #chronology-stage .chronology-card::before {
     linear-gradient(#5fd4d666, #5fd4d666) 10px 50% / 13px 1px no-repeat;
   pointer-events: none;
 }
-/* tutte le capsule sono sempre in uno slot: niente aria "premuta" colorata, il fondo non cambia mai */
-body.atlas #chronology-stage .chronology-card[aria-pressed="true"] { border-color: #5fd4d62e; translate: none; }
 body.atlas #chronology-stage .chronology-card:focus-visible { outline: 3px solid var(--atlas-teal); outline-offset: 3px; }
 @media (hover: hover) {
   body.atlas.player #chronology-stage .chronology-card:enabled { cursor: grab; }
@@ -188,8 +347,7 @@ body.atlas #chronology-stage .chronology-card:focus-visible { outline: 3px solid
 }
 
 /* il numero di posizione è il quadrante dello slot */
-body.atlas #chronology-stage .chronology-position,
-body.atlas #chronology-stage .chronology-card[aria-pressed="true"] .chronology-position {
+body.atlas #chronology-stage .chronology-position {
   width: 2.1rem;
   border: 1px solid #5fd4d659;
   border-radius: 4px;
@@ -385,7 +543,6 @@ body.atlas.player #chronology-stage #chronology-actions {
 body.atlas.player #chronology-stage #chronology-status { grid-area: status; }
 body.atlas.player #chronology-stage #chronology-status:empty { display: none; }
 body.atlas.player #chronology-stage #chronology-send { grid-area: send; }
-body.atlas.player #chronology-stage #chronology-reset { display: none; }
 body.atlas.player #chronology-stage .chrono-biscotto { grid-area: bisc; }
 body.atlas.player #chronology-stage .chrono-biscotto > canvas { width: 40px; }
 
@@ -465,7 +622,7 @@ body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#chronolog
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#chronology-send, [data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"]):hover:enabled { border-color: #8be6e7; background: #8be6e7; }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app #chronology-send:active:enabled { transform: scale(.97); box-shadow: 0 0 0 2px #5fd4d633; }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#chronology-send, [data-command]):disabled { border-color: var(--cg-line); background: var(--cg-panel-2); color: var(--cg-muted); box-shadow: none; }
-body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#controls button, #fullscreen, #chronology-reset):hover:enabled { background: var(--cg-panel-2); }
+body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#controls button, #fullscreen):hover:enabled { background: var(--cg-panel-2); }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #chronology-progress span { background: linear-gradient(90deg, var(--atlas-teal), var(--chrono-amber)); }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-row { border-color: var(--cg-line); background: var(--atlas-sheet); }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-row[aria-current] { border-color: var(--atlas-teal); }
@@ -480,18 +637,3 @@ body:has(#chronology-stage:not([hidden])) .atlas-stamp {
   rotate: 0deg;
 }
 body:has(#chronology-stage:not([hidden])) .atlas-reward[data-bad] .atlas-stamp { color: var(--atlas-red); rotate: 0deg; }
-
-/* ---------- Telefono, variante "sfondo" (?nucleo=sfondo): il nucleo grande e tenue dietro all'asse, senza occupare spazio ---------- */
-@media (max-width: 899px) {
-  html[data-core="sfondo"] body.atlas.player #chronology-stage .chronology-board { grid-template: "head" auto "items" minmax(0, 1fr) / minmax(0, 1fr); }
-  html[data-core="sfondo"] body.atlas.player #chronology-stage .chrono-machine {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    z-index: 0;
-    width: min(92vw, 52svh);
-    translate: -50% -42%;
-    opacity: .22;
-  }
-  html[data-core="sfondo"] body.atlas.player #chronology-stage .chronology-items { z-index: 1; background-color: transparent; }
-  html[data-core="sfondo"] body.atlas.player #chronology-stage .chronology-heading { text-align: center; }
-}

@@ -2,7 +2,7 @@
 // La griglia è W×H pixel logici; il CSS la ingrandisce con image-rendering: pixelated.
 export const W = 48, H = 62;
 const GROUND = 58; // riga della suola
-const INK = '#2b1720', WHITE = '#fbf8f2', WHITE_SHADE = '#d6cfe0', EYE = '#1a1014', TONGUE = '#ff6f61';
+const INK = '#542812', WHITE = '#fbf8f2', WHITE_SHADE = '#d6cfe0', EYE = '#1a1014', TONGUE = '#ff6f61';
 const YELLOW = '#f5c542', YELLOW_DARK = '#c9961c';
 // arti color prugna: il nero delle foto sparirebbe sul blu notte della dashboard
 const LIMB_DARK = '#3b2633', LIMB = '#7a5670';
@@ -79,9 +79,7 @@ function cookieDetails(g, t) {
     g.set(x, y, chipLight);
   }
   for (const [x, y] of [[27, 21], [11, 30], [36, 33], [30, 44], [20, 23], [37, 26]]) if (inside(t, x, y)) g.set(x, y, crumb);
-  if (t.explorer) return explorerHelmet(g);
-  if (t.gardener) return gardenerOutfit(g, t);
-  if (t.scientist) return scientistWig(g, t);
+  if (t.outfit) return OUTFITS[t.outfit](g, t);
   // tocco da laureato: cappello disegnato sopra la testa e contornato insieme al corpo
   const rows = [[12, 21, 27, '#4a62b3'], [13, 17, 31, '#4a62b3'], [14, 13, 35, '#34488f'], [15, 11, 37, '#34488f'], [16, 14, 34, '#2a3a78'], [17, 18, 30, '#1f2b5c']];
   for (const [y, a, b, c] of rows) for (let x = a; x <= b; x++) g.set(x, y, c);
@@ -90,6 +88,13 @@ function cookieDetails(g, t) {
 }
 
 // Casco coloniale dell'esploratore (Atlante di Biscotto): cupola, fascia rossa, tesa larga.
+// Costumi di Biscotto al posto del tocco da laureato: createSprite('biscotto', { outfit }).
+const OUTFITS = {
+  explorer: explorerHelmet, // casco coloniale e lente (Popolazione)
+  scientist: scientistWig, // scienziato pazzo (Cronologia)
+  gardener: gardenerOutfit, // paglia, grembiule e annaffiatoio (Prato fiorito)
+};
+
 function explorerHelmet(g) {
   // calzato sulla testa: la tesa (righe 22-23) copre la cima del biscotto
   const dome = [[15, 20, 28], [16, 17, 31], [17, 15, 33], [18, 14, 34], [19, 13, 35], [20, 13, 35]];
@@ -199,20 +204,33 @@ function pose(t, p) {
     arms = [{ a: 145 + 8 * Math.sin(time * 16), swing: 0 }, { a: 145 - 8 * Math.sin(time * 16), swing: 0 }];
     face = 'happy';
     bulb = true;
+  } else if (state === 'point') {
+    // braccio destro teso verso l'alto a destra: indica una scritta
+    arms = [{ a: 30, swing: 0 }, { a: 112, swing: 0 }];
+    face = 'happy';
+  } else if (state === 'bow') {
+    // inchino: il busto lo piega la sigla, qui le braccia vanno avanti e gli occhi si chiudono
+    arms = [{ a: 60, swing: 0 }, { a: 60, swing: 0 }];
+    face = 'squint';
+  } else if (state === 'cheer') {
+    arms = [{ a: 160, swing: 0 }, { a: 160, swing: 0 }];
+    face = 'wide'; mouth = 'o';
+  } else if (state === 'count') {
+    // conta col braccio: p.beat 0..1 lo alza e lo abbassa a tempo
+    arms = [{ a: 22, swing: 0 }, { a: 70 + 90 * (p.beat ?? 1), swing: 0 }];
+    face = 'open';
   }
+  if (p.mouth) mouth = p.mouth;
   if (p.blink && (face === 'open')) face = 'blink';
   return { bob, feet, arms, face, mouth, shadow, bulb, tassel };
 }
 
-// opts.explorer: Biscotto con casco coloniale e lente (manche dell'Atlante).
-// opts.scientist: Biscotto scienziato pazzo, senza casco (Cronologia).
-// opts.gardener: Biscotto giardiniere con paglia, grembiule e annaffiatoio (Prato fiorito).
+// opts.outfit: uno dei costumi in OUTFITS.
 export function createSprite(kind, opts = {}) {
-  const t = opts.explorer || opts.scientist || opts.gardener
-    ? { ...TYPES[kind], explorer: !!opts.explorer, scientist: !!opts.scientist, gardener: !!opts.gardener } : TYPES[kind];
+  const t = opts.outfit ? { ...TYPES[kind], outfit: opts.outfit } : TYPES[kind];
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const body = renderBody(t);
   const put = c => (x, y) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const rect = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -265,7 +283,7 @@ export function createSprite(kind, opts = {}) {
     eyes(q.face, t.face + q.bob);
     mouth(q.mouth, t.face + 6 + q.bob);
     rect(14, t.face + 5 + q.bob, 2, 1, t.blush); rect(33, t.face + 5 + q.bob, 2, 1, t.blush);
-    if (t.details === cookieDetails && !t.explorer && !t.scientist && !t.gardener) {
+    if (t.details === cookieDetails && !t.outfit) {
       const tx = 36 + q.tassel;
       line([24, 13 + q.bob], [tx, 15 + q.bob], put(YELLOW));
       line([tx, 15 + q.bob], [tx, 19 + q.bob], put(YELLOW));
@@ -277,7 +295,7 @@ export function createSprite(kind, opts = {}) {
       limb([sx, sy + q.bob], hand);
       glove(Math.round(hand[0]), Math.round(hand[1]));
     });
-    if (t.explorer) {
+    if (t.outfit === 'explorer') {
       // lente d'ingrandimento nella mano destra
       const [sx, sy] = t.shoulders[1], rad = q.arms[1].a * Math.PI / 180;
       const hx = Math.round(sx + Math.sin(rad) * 8 + q.arms[1].swing), hy = Math.round(sy + q.bob + Math.cos(rad) * 8);
@@ -285,7 +303,7 @@ export function createSprite(kind, opts = {}) {
       line([hx, hy], [lx, ly + 3], thick(INK));
       disk(lx, ly, 3.4, INK); disk(lx, ly, 2.4, '#bfe3e6'); put(WHITE)(lx - 1, ly - 1);
     }
-    if (t.gardener) {
+    if (t.outfit === 'gardener') {
       // annaffiatoio appeso alla mano destra, beccuccio verso l'esterno
       const [sx, sy] = t.shoulders[1], rad = q.arms[1].a * Math.PI / 180;
       const hx = Math.min(Math.round(sx + Math.sin(rad) * 8 + q.arms[1].swing), W - 7), hy = Math.round(sy + q.bob + Math.cos(rad) * 8);
@@ -294,6 +312,19 @@ export function createSprite(kind, opts = {}) {
       glove(hx, hy);
     }
     if (q.bulb && t === TYPES.cervello) bulb(p.time || 0);
+    rimLight();
+  }
+
+  // Luce di contorno: schiarisce i pixel che hanno il contorno a destra o sotto
+  function rimLight() {
+    const img = ctx.getImageData(0, 0, W, H), d = img.data, src = d.slice();
+    const ink = i => src[i] === 0x54 && src[i + 1] === 0x28 && src[i + 2] === 0x12 && src[i + 3] === 255;
+    for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
+      const i = (y * W + x) * 4;
+      if (src[i + 3] !== 255 || ink(i) || !(ink(i + 4) || ink(i + W * 4))) continue;
+      d[i] = d[i] * .5 + 128; d[i + 1] = d[i + 1] * .5 + 116; d[i + 2] = d[i + 2] * .5 + 88;
+    }
+    ctx.putImageData(img, 0, 0);
   }
   return { canvas, draw };
 }

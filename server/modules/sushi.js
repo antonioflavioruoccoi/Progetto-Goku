@@ -1,4 +1,4 @@
-import { __name, shuffle3, pick } from "./common.js";
+import { __name, shuffle3, pick, fail } from "./common.js";
 var SUSHI_TABLES = [
   { nome: "Faro", parole: ["lanterna", "guardiano", "scogliera", "sirena", "naufragio"], esca: "pattino" },
   { nome: "Sartoria", parole: ["orlo", "ditale", "asola", "cartamodello", "imbastitura"], esca: "fodero" },
@@ -98,4 +98,32 @@ __name(sushiSnapshot, "sushiSnapshot");
 
 // worker/flashback.js (manche 8 "Flashback: Edizione Straordinaria"): si legge una notizia e si indovina l'anno.
 // Ogni notizia ha un giorno preciso; il titolo non contiene l'anno, il sottotitolo da' un indizio d'epoca.
-export { SUSHI_TABLES, SUSHI_ROUNDS, SUSHI_DURATION, SUSHI_INTRO, SUSHI_INTRO_FIRST, SUSHI_REVEAL, SUSHI_REVEAL_LAST, drawSushi, sushiServe, sushiBest, sushiSnapshot };
+export { SUSHI_TABLES, SUSHI_ROUNDS, SUSHI_DURATION, drawSushi, sushiServe, sushiBest };
+
+export var sushiRound = {
+  question: (r) => r.sushiOrder[r.round - 1],
+  intro: (round) => round === 1 ? SUSHI_INTRO_FIRST : SUSHI_INTRO,
+  reveal: (r) => r.round === SUSHI_ROUNDS ? SUSHI_REVEAL_LAST : SUSHI_REVEAL,
+  presence: true,
+  answer({ r, p, id, now, answer, q }) {
+    if (answer.last && now - answer.last < 150) fail("Piano, chef!", 429);
+    if (!Number.isInteger(p.answer?.plate)) fail("Piatto non valido", 400);
+    const served = sushiServe(q, p.answer.plate, p.answer.table, answer, now);
+    if (served.error) fail(served.error, 400);
+    Object.assign(answer, served.a, { last: now });
+    const result = { ...served.out, total: answer.points, done: !!answer.done };
+    const keys = Object.keys(answer.requests);
+    if (keys.length >= 20) delete answer.requests[keys[0]];
+    answer.requests[p.request_id] = result;
+    r.answers[id] = answer;
+    if (r.sushi_feed?.round !== r.round) r.sushi_feed = { round: r.round, items: [], count: 0 };
+    r.sushi_feed.count++;
+    r.sushi_feed.items = [...r.sushi_feed.items, { n: r.sushi_feed.count, nickname: r.players[id].nickname, t: served.out.result === "wasabi" ? -1 : p.answer.table, result: served.out.result, points: served.out.points || 0 }].slice(-12);
+    return result;
+  },
+  score(r, q, early, addPoints) {
+    sushiBest(r.answers);
+    for (const [id, a] of Object.entries(r.answers)) addPoints(r, id, a.points || 0);
+  },
+  snapshot: (r, q, view) => ({ sushi: sushiSnapshot(r, q, view.revealed, view.userId) })
+};

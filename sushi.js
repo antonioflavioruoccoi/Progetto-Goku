@@ -1,34 +1,15 @@
 // Manche 7 di Cultura generale: "All you can quiz". Un nastro di sushi porta parole: servile al tavolo giusto.
 // app.js chiama window.goSushi (a ogni aggiornamento dello stato) e window.goSushiTick (10 volte al secondo).
 // Il nastro si calcola dal tempo del server: telefoni e maxischermo vedono gli stessi piatti nello stesso momento.
+import { h, makeOnce, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
 const A = "/assets/sushi/";
 const stage = document.getElementById("sushi-stage");
-const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
-const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 const img = (name, cls, alt = "") => { const n = h("img", cls); n.src = A + name + ".png"; n.alt = alt; n.draggable = false; return n; };
-const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
-const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${pad2(s % 60)}`; };
 const SPEED = ["tranquillo ▸", "veloce ▸▸", "a tutta ▸▸▸"];
 const TABLE_IMG = ["tavolo-blu", "tavolo-rosso", "tavolo-crema"];
 
 /* ---------- Suoni 8 bit col volume del progetto (0 = muto) ---------- */
-let ac = null;
-const volume = () => Number(document.getElementById("volume")?.value ?? 70) / 100;
-function tone(freq, dur, { type = "square", vol = .05, at = 0, to } = {}) {
-  const v = volume();
-  if (!v) return;
-  try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); } catch { return; }
-  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
-  o.type = type;
-  o.frequency.setValueAtTime(freq, t0);
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
-  g.gain.setValueAtTime(vol * v, t0);
-  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g).connect(ac.destination);
-  o.start(t0);
-  o.stop(t0 + dur + .02);
-}
 const SFX = {
   ok: (streak) => { tone(660 + Math.min(streak, 8) * 40, .08); tone(990 + Math.min(streak, 8) * 40, .1, { at: .07 }); },
   bad: () => tone(200, .25, { type: "sawtooth", to: 90 }),
@@ -37,8 +18,7 @@ const SFX = {
   pick: () => tone(880, .03, { vol: .03 }),
   fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? .45 : .14, { at: i * .13 })),
 };
-const played = new Set();
-const once = (key, fn) => { if (!played.has(key)) { played.add(key); fn(); } };
+const once = makeOnce();
 
 /* ---------- Piattini ---------- */
 function plateSrc(p, i) {
@@ -326,7 +306,7 @@ async function serve(id, t) {
   served.add(id);
   const room = state.room;
   try {
-    const res = await api.rpc("answer", { room_id: room.id, manche: room.manche, round: room.round, answer: { plate: id, table: t }, request_id: crypto.randomUUID() });
+    const res = await sendAnswer(api, room, { answer: { plate: id, table: t } });
     feedback(res, t);
     await api.refresh();
   } catch (error) {

@@ -2,8 +2,8 @@
 // app.js chiama window.goBonus a ogni aggiornamento dello stato; tempi e punti decisi dal server (bonusView in server/worker-index.js).
 // Il livello copre tutta la pagina finché lo stato contiene "bonus". Domande e battute: bonus/domande.json.
 import { createSprite, W } from "./mascot.js";
+import { h, pad2, reduce, vibrate } from "./round-kit.js";
 
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const CARD_IMG = new URL("../assets/interface/bonus-biscotto.webp", import.meta.url).href;
 const LETTERS = ["A", "B", "C", "D"];
 const root = document.createElement("section");
@@ -16,15 +16,8 @@ let s = null, b = null, api = null, host = false, offset = 0, raf = 0, key = "",
 let shown = { score: null, result: false };
 
 const now = () => Date.now() + offset;
-const vibrate = (p) => { try { navigator.vibrate?.(p); } catch {} };
 const later = (fn, ms) => timers.push(setTimeout(fn, Math.max(0, ms)));
 const pts = (n) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}`;
-function h(tag, cls = "", text = "") {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== "") n.textContent = text;
-  return n;
-}
 const $ = (sel) => root.querySelector(sel);
 
 // In che momento siamo: intro, negozio, argomento, domanda, rivelazione carta per carta, bilancio
@@ -174,7 +167,7 @@ function timer() {
 function setTimer(left, total) {
   const t = $(".bn-timer");
   if (!t) return;
-  const sec = Math.ceil(left / 1000), txt = `0:${String(sec).padStart(2, "0")}`;
+  const sec = Math.ceil(left / 1000), txt = `0:${pad2(sec)}`;
   t.style.setProperty("--p", total ? Math.max(0, Math.min(1, left / total)) : 0);
   t.classList.toggle("is-hurry", left > 0 && sec <= 5);
   if (t.lastChild.textContent !== txt) t.lastChild.textContent = txt;

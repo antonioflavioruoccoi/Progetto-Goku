@@ -2,40 +2,20 @@
 // app.js chiama window.goIdentikit (a ogni aggiornamento dello stato) e window.goIdentikitTick (10 volte al secondo).
 // Tutti i tempi vengono dal server (remaining/untilStart calcolati da app.js con server_now): schermo e telefoni vanno insieme.
 import { createSprite } from "./mascot.js";
+import { calm, h, makeOnce, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
 
 const stage = document.getElementById("identikit-stage");
-const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const vibrate = (pattern) => { try { navigator.vibrate?.(pattern); } catch {} };
-const h = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 const worth = (clues) => (6 - Math.min(5, Math.max(1, clues))) * 50;
 const HEART = '<svg viewBox="0 0 10 9" aria-hidden="true"><path d="M1 0h3v1h2V0h3v1h1v3H9v1H8v1H7v1H6v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>';
 const BADGES = [["hawk", "Occhio di falco", "un VIP preso al 1° indizio"], ["hound", "Fiuto da segugio", "almeno 3 VIP presi"], ["breath", "Ultimo respiro", "preso con 1 sola vita"]];
 
 /* ---------- Suoni 8 bit (WebAudio, niente file), col volume del progetto: 0 = muto ---------- */
-let ac = null;
-const volume = () => Number(document.getElementById("volume")?.value ?? 70) / 100;
-function tone(freq, dur, { type = "square", vol = .05, at = 0, to } = {}) {
-  const v = volume();
-  if (!v) return;
-  try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); } catch { return; }
-  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
-  o.type = type;
-  o.frequency.setValueAtTime(freq, t0);
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
-  g.gain.setValueAtTime(vol * v, t0);
-  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g).connect(ac.destination);
-  o.start(t0);
-  o.stop(t0 + dur + .02);
-}
 const SFX = {
   tick: () => tone(1320, .05, { vol: .035 }),
   clang: () => { tone(220, .35, { type: "sawtooth", vol: .06, to: 70 }); tone(660, .12, { vol: .04 }); },
   fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? .45 : .14, { at: i * .13, vol: .05 })),
 };
-const played = new Set();
-const once = (key, fn) => { if (!played.has(key)) { played.add(key); fn(); } };
+const once = makeOnce();
 
 /* ---------- Schermo grande (host) ---------- */
 const screen = h("div", "ik-screen");
@@ -353,7 +333,7 @@ form.addEventListener("submit", async (event) => {
   try {
     // Se la rete perde la risposta, il nuovo invio della stessa parola riusa lo stesso id: niente vita sprecata
     if (pending?.answer !== answer || pending.round !== room.round) pending = { answer, round: room.round, id: crypto.randomUUID() };
-    const result = await api.rpc("answer", { room_id: room.id, manche: room.manche, round: room.round, answer, request_id: pending.id });
+    const result = await sendAnswer(api, room, { answer }, pending.id);
     pending = null;
     if (result.result === "wrong") input.value = "";
     await api.refresh();

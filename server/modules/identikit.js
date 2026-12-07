@@ -1,4 +1,4 @@
-import { pick } from "./common.js";
+import { pick, fail } from "./common.js";
 import { puzzleKey, puzzleDistance } from "./museo.js";
 import { albumMatch } from "./album.js";
 import { shuffle3, max } from "./common.js";
@@ -80,4 +80,33 @@ var identikitSnapshot = (r, vip, revealed, remaining, me) => {
 };
 
 // worker/shades.js (manche 7 "50 Sfumature"). I dati li scrive server/build-sfumature.py da 50sfumature/elementi.json
-export { IDENTIKIT_VIPS, IDENTIKIT_ROUNDS, IDENTIKIT_CLUE_MS, IDENTIKIT_DURATION, IDENTIKIT_INTRO, IDENTIKIT_REVEAL, IDENTIKIT_ALBUM, IDENTIKIT_LIVES, identikitNear, identikitPoints, identikitClues, identikitAnswer, drawIdentikit, identikitBadges, identikitSnapshot };
+export { IDENTIKIT_VIPS, IDENTIKIT_ROUNDS, IDENTIKIT_DURATION, identikitNear, identikitPoints, identikitAnswer, drawIdentikit, identikitBadges };
+
+export var identikitRound = {
+  question: (r) => IDENTIKIT_VIPS[r.identikitOrder[r.round - 1]],
+  intro: () => IDENTIKIT_INTRO,
+  reveal: (r) => IDENTIKIT_REVEAL + (r.round === IDENTIKIT_ROUNDS ? IDENTIKIT_ALBUM : 0),
+  presence: true,
+  // Indizi in vista adesso, e prossima sveglia: un indizio alla volta, poi la scadenza
+  clues: (r) => identikitClues(r, Math.max(0, Math.min(IDENTIKIT_DURATION, r.deadline - Date.now())), false),
+  nextAlarm: (r) => [0, 1, 2, 3, 4].map((k) => r.deadline - IDENTIKIT_DURATION + k * IDENTIKIT_CLUE_MS).concat(r.deadline).find((time) => time > Date.now()) || r.deadline,
+  answer({ r, p, id, now, answer, q }) {
+    if (typeof p.answer !== "string" || p.answer.trim().length < 1 || p.answer.length > 80) fail("Scrivi un nome (massimo 80 caratteri)");
+    if (answer.last && now - answer.last < 250) fail("Attendi prima di riprovare", 429);
+    const clues = identikitClues(r, Math.max(0, r.deadline - now), false);
+    Object.assign(answer, identikitAnswer(p.answer, q, clues, Object.values(r.answers).some((a) => a.first), answer), { last: now });
+    if (answer.result === "correct") {
+      answer.at = now;
+      r.identikit_log ??= [];
+      r.identikit_log[r.round - 1] = { ...r.identikit_log[r.round - 1], [id]: { clues, lives: IDENTIKIT_LIVES - answer.attempts } };
+    }
+    const result = { result: answer.result, points: answer.points, attempts: answer.attempts, quasi: answer.quasi, done: answer.done, ...answer.first ? { first: true } : {} };
+    const keys = Object.keys(answer.requests);
+    if (keys.length >= 20) delete answer.requests[keys[0]];
+    answer.requests[p.request_id] = result;
+    r.answers[id] = answer;
+    return result;
+  },
+  snapshot: (r, q, view) => ({ identikit: identikitSnapshot(r, q, view.revealed, view.remaining, view.userId) }),
+  me: (a) => ({ lives: IDENTIKIT_LIVES - (a?.attempts || 0), quasi: a?.quasi || 0, first: !!a?.first })
+};

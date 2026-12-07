@@ -8,8 +8,13 @@ test("blocca Gesù, Gesu, Jesus e le bestemmie al contrario", () => {
     assert.equal(inappropriateName(bad), true, bad);
 });
 
+test("blocca Dio, Madonna, scroto e volgarità simili", () => {
+  for (const bad of ["Dio", "dio", "D1o", "Dio 88", "SuperDio", "Madonna", "MADONA", "Scroto", "figa", "Culo", "tette", "Tettona", "zinne", "fregna", "Iddio"])
+    assert.equal(inappropriateName(bad), true, bad);
+});
+
 test("lascia passare nomi normali", () => {
-  for (const ok of ["Antonio", "Gesualdo", "Diana", "Pikachu", "Marco 92", "Cristoforo", "Cristina"])
+  for (const ok of ["Antonio", "Gesualdo", "Diana", "Pikachu", "Marco 92", "Cristoforo", "Cristina", "Claudio", "Diodato", "Dioniso", "Radio Maria", "Studio", "Idiota Simpatico", "Figaro"])
     assert.equal(inappropriateName(ok), false, ok);
 });
 

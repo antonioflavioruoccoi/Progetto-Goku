@@ -745,6 +745,7 @@ poliwhirlcard.webp
 popolazione.js
 prato.css
 prato.js
+presenter.js
 punti-di-vista/pdv-lib.js
 punti-di-vista/sagome/a380.svg
 punti-di-vista/sagome/bicicletta.svg
@@ -770,10 +771,14 @@ punti-di-vista/sagome/ulma.svg
 punti.css
 punti.js
 puzzle.js
+round-kit.js
 sfumature.json
 shades.css
 shades.js
 show_skarmory-illustration-rare-209-191-surging-sparks.webp
+sigla-audio.js
+sigla.css
+sigla.js
 solo.css
 standings.css
 standings.js
