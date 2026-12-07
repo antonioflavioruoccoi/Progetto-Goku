@@ -2205,15 +2205,16 @@ body.culture-quiz #ranking li.rank-down { animation: cg-rank-down .65s ease; }
 body.culture-quiz.population-quiz.player #app #room:has(#results:not([hidden])) { grid-template-rows: auto minmax(0, 1fr) auto auto; }
 @media (min-width: 850px) {
   body.culture-quiz.population-quiz.host #app #room {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
-    max-width: 1500px;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, max(360px, 18vw));
+    max-width: max(1500px, calc((100svh - 150px) * 16 / 9));
     margin-inline: auto;
     width: 100%;
   }
 }
 
 /* ---------- Cronologia ---------- */
-body.culture-quiz.chronology-quiz.host #app #room { max-width: 1500px; margin-inline: auto; width: 100%; }
+/* Su schermi oltre il Full HD (es. 2560x1440) il riquadro 16:9 cresce con lo schermo */
+body.culture-quiz.chronology-quiz.host #app #room { max-width: max(1500px, calc((100svh - 150px) * 16 / 9)); margin-inline: auto; width: 100%; }
 /* Posizione: casella numerata, tratteggiata finché non è assegnata con un tocco. */
 /* Classifica di Cronologia: stretta e centrata, nome e punti vicini. */
 body.culture-quiz .chronology-leaderboard { width: min(100%, 760px); justify-self: center; }
