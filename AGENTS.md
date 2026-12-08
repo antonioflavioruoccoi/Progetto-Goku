@@ -5,7 +5,7 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 ## Come lavorare
 - Spiega in italiano semplice: l'utente non sa programmare.
 - Stile: catchy (animazioni, immagini, giochi), **mobile first** (touch, verticale, vibrazione), tono da quizzer professionista.
-- Codice: minimo indispensabile, nello stile esistente; dichiara le ipotesi; verifica prima di dire "fatto". Segnala il codice morto altrui, non cancellarlo.
+- Codice: minimo indispensabile, nello stile esistente; dichiara le ipotesi; verifica prima di dire "fatto". Segnala il codice morto altrui
 - File enormi (`app.js`, `app.css`, `server/worker-index.js`): cerca prima, apri solo le righe giuste. `app.js` si genera da `src/` (11 file leggibili, in ordine di numero): modifica `src/`, poi `node build.mjs` rigenera `app.js` (da pubblicare come prima; `src/` e `build.mjs` NON vanno online). Nomi di variabili ancora corti (`e`, `t`, `Ro`…): rinominali man mano che tocchi una parte.
 - Browser: `read_page`/`javascript_tool`; al massimo uno screenshot finale (telefono in verticale).
 - Un compito per sessione; finito e pubblicato, suggerisci una sessione nuova. Subagent `haiku` o sonnet solo se fanno risparmiare token.
@@ -14,13 +14,10 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - /grill me per domande, suggerisci sempre migliorie, sii creativo. 
 - evita: scroll mobile  desktop,scritte sovrapposte, effetto AI slop 
 - Aggiungi animazioni e sistema di rewarding
-- usa skill che ti servono, aggiungi tutte le skill che non hai cercandole tramite /find skill
 
 ## Skill da usare (in `.claude/skills/` o globali; usale quando servono, senza chiedere)
 - **UI/UX (ogni modifica di grafica, layout, animazioni)**: prima `unslop` (via l'effetto “fatto dall'AI”), poi `impeccable`, `better-interface` / `interface-review`, `better-typography`, `better-colors`, `better-layout`, `better-motion`, `better-accessibility`; animazioni: `animate`, `improve-animations`, `emil-design-eng`, `animation-performance`; mobile: `mobile-native`. Fine lavoro: `interface-review` + un solo screenshot.
-- **Codice**: dopo aver scritto codice, `deslop` (toglie i “segni” dell'AI); per cambi grandi o dopo una sessione lunga, `thermo-nuclear-code-quality-review`; per lint JS `migrate-oxlint-config` (solo se si decide di introdurre oxlint).
-- **Struttura**: `improve-codebase-architecture` quando un file diventa ingestibile o prima di un refactor.
-- **Domande all'utente**: `grill-me` / `grilling` per piani e idee vaghe.
+- **Codice**: dopo aver scritto codice, `deslop`; per cambi grandi o dopo una sessione lunga, `thermo-nuclear-code-quality-review`; per lint JS `migrate-oxlint-config` (solo se si decide di introdurre oxlint).
 - **Verifica**: `create-verification-skill` per creare un controllo ripetibile di una parte (es. una manche); `verification-before-completion` prima di dire “fatto”.
 - **Animazioni (obbligatorio, sempre)**: ogni volta che si fanno animazioni, usare le skill `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-performance` (e `gsap-react` / `gsap-frameworks` se serve) di GreenSock; per i video/animazioni HTML in HyperFrames usare `hyperframes` e `motion-doctrine` (gateway da leggere prima). Non scrivere animazioni senza averle lette.
 
@@ -34,7 +31,7 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - Test: `node --test server/` (punteggi e coerenza dei dati copiati nel server).
 
 ## Backup e pubblicazione
-- Si lavora e si pubblica **solo da `main`** (`chore/god-mode-setup` è solo archivio). Le sessioni cloud lavorano su un loro branch e aprono una PR verso `main`: mai un deploy dal loro branch (il workflow lo rifiuta).
+- Si lavora e si pubblica **solo da `main`**. Le sessioni cloud lavorano su un loro branch e aprono una PR verso `main`: mai un deploy dal loro branch (il workflow lo rifiuta).
 - Prima di una modifica grande: `git tag backup-AAAA-MM-GG-<cosa>` e `git push origin --tags` (niente più archivi .tar; le cartelle `backup-*` vecchie si cancellano alla scadenza di 72 ore).
 - Dopo ogni modifica al sito senza errori, pubblica subito **senza chiedere**, salvo indicazione contraria.
 - Pubblicazione: `python3 .claude/deploy.py` (`rollback` per tornare indietro); carica solo i file di [.claude/deploy-files.txt](.claude/deploy-files.txt): se aggiungi un file al sito, aggiungilo lì.
