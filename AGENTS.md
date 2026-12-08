@@ -10,11 +10,9 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - Browser: `read_page`/`javascript_tool`; al massimo uno screenshot finale (telefono in verticale).
 - Un compito per sessione; finito e pubblicato, suggerisci una sessione nuova. Subagent `haiku` o sonnet solo se fanno risparmiare token.
 - Prima di toccare una parte, leggi il suo file in `docs/`.
-- usa sempre /advisor per coordinare modelli minori per lo sviluppo
 - /grill me per domande, suggerisci sempre migliorie, sii creativo. 
 - evita: scroll mobile  desktop,scritte sovrapposte, effetto AI slop 
 - Aggiungi animazioni e sistema di rewarding
-- usa skill che ti servono, aggiungi tutte le skill che non hai cercandole tramite /find skill
 
 ## Skill da usare (in `.claude/skills/` o globali; usale quando servono, senza chiedere)
 - **UI/UX (ogni modifica di grafica, layout, animazioni)**: prima `unslop` (via l'effetto “fatto dall'AI”), poi `impeccable`, `better-interface` / `interface-review`, `better-typography`, `better-colors`, `better-layout`, `better-motion`, `better-accessibility`; animazioni: `animate`, `improve-animations`, `emil-design-eng`, `animation-performance`; mobile: `mobile-native`. Fine lavoro: `interface-review` + un solo screenshot.

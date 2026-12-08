@@ -637,3 +637,22 @@ body:has(#chronology-stage:not([hidden])) .atlas-stamp {
   rotate: 0deg;
 }
 body:has(#chronology-stage:not([hidden])) .atlas-reward[data-bad] .atlas-stamp { color: var(--atlas-red); rotate: 0deg; }
+
+/* Musica della manche (musica.js): pulsante muto, solo sull'host */
+.musica-muto {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--chrono-tick);
+  border-radius: 50%;
+  background: #0b1418cc;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .15s ease-out;
+}
+.musica-muto:active { transform: scale(.92); }
+.musica-muto[aria-pressed="true"] { opacity: .6; }

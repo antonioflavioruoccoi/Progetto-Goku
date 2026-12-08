@@ -663,3 +663,15 @@ document.addEventListener("keydown", async (e) => {
     }
   }
 });
+// Lettura dello stato per la colonna sonora (musica.js): sola lettura, nessun effetto sul gioco
+window.gokuMusica = () =>
+  $ && {
+    host: !!$.can_control,
+    manche: $.chronology ? "chronology" : "",
+    phase: $.room.phase,
+    leftMs: Dn(),
+    durationMs: $.duration_ms || 3e4,
+    received: $.received || 0,
+    total: $.players.length,
+    key: $.room.deadline,
+  };

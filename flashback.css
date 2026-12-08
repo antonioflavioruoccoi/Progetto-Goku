@@ -75,7 +75,6 @@
   transform: rotate(var(--tilt, -12deg)); mix-blend-mode: multiply; opacity: .88;
   animation: fb-stamp .42s cubic-bezier(.2, 1.6, .4, 1) both;
 }
-#flashback-stage .fb-stamp[data-kind="year"] { font-size: clamp(2.6rem, 7vw, 5.4rem); }
 #flashback-stage .fb-stamp[data-kind="ok"] { color: #2b5e34; font-size: clamp(1.15rem, 6vw, 2.4rem); }
 #flashback-stage .fb-stamp[data-kind="fake"] { color: #1f1a16; }
 #flashback-stage .fb-leaf { pointer-events: none; transform-origin: left center; animation: fb-turn 1.05s cubic-bezier(.5, 0, .3, 1) both; z-index: 3; }
@@ -117,6 +116,18 @@
 /* Maxischermo: chi ha risposto, poi la classifica */
 #fb-side { grid-area: side; display: none; align-content: center; gap: 14px; min-height: 0; }
 .host #fb-side { display: grid; }
+/* Biscotto in redazione: fumetto sopra, lui sotto */
+.fb-host { display: grid; justify-items: center; gap: 10px; }
+.fb-host canvas { order: 1; width: clamp(84px, 14svh, 150px); height: auto; image-rendering: pixelated; }
+.fb-say { position: relative; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--fb-paper); color: var(--fb-ink); font: 700 clamp(.95rem, 1.35vw, 1.25rem)/1.3 var(--fb-serif); text-align: center; text-wrap: balance; }
+.fb-say::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--fb-paper); border-bottom: 0; }
+/* Con Biscotto in colonna la classifica si ferma al terzo sugli schermi bassi */
+#flashback-stage[data-phase="reveal"] .fb-host canvas { width: clamp(64px, 9svh, 110px); }
+@media (max-height: 850px) {
+  #fb-board { gap: 5px; }
+  #fb-board li { padding-block: 4px; }
+  #fb-board li:nth-child(n+4) { display: none; }
+}
 #fb-count { margin: 0; display: grid; gap: 4px; text-align: center; color: var(--cg-muted, #aab7d2); font: 700 clamp(1rem, 1.6vw, 1.3rem)/1.2 var(--cg-title, system-ui); font-variant-numeric: tabular-nums; }
 #fb-count b { color: var(--cg-ink, #fff); font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1; letter-spacing: -.04em; }
 #flashback-stage[data-phase="reveal"] #fb-count { display: none; }
@@ -137,7 +148,7 @@
 #flashback-stage .fb-answer-mark { position: absolute; top: 0; bottom: 28px; transform: translateX(-50%); display: grid; align-content: start; justify-items: center; z-index: 2; animation: fb-drop .6s var(--fb-ease) both; }
 #flashback-stage .fb-answer-mark { padding: 4px 10px; border-radius: 8px; background: var(--fb-red); color: #fff; font: 900 1.5rem/1 var(--fb-serif); height: max-content; }
 #flashback-stage .fb-answer-mark::after { content: ""; position: absolute; left: 50%; top: 100%; width: 4px; height: clamp(80px, 12svh, 120px); margin-left: -2px; background: var(--fb-red); }
-#flashback-stage .fb-dot { position: absolute; bottom: calc(40px + var(--lane) * 30px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; z-index: 3; animation: fb-pop .45s cubic-bezier(.2, 1.5, .4, 1) calc(.4s + var(--i) * 60ms) both; }
+#flashback-stage .fb-dot { position: absolute; bottom: calc(40px + var(--lane) * 30px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; z-index: 3; animation: fb-pop .45s cubic-bezier(.2, 1.5, .4, 1) both; }
 #flashback-stage .fb-dot i { width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--ink); border: 3px solid var(--fb-paper); box-shadow: 0 2px 6px #0008; }
 #flashback-stage .fb-dot small { padding: 2px 7px; border-radius: 6px; background: #0f1629d9; color: var(--cg-ink, #fff); font: 700 clamp(.9rem, 1.2vw, 1.15rem)/1.2 var(--cg-text, system-ui); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #flashback-stage .fb-dot[aria-current] i { outline: 3px solid var(--fb-red); }

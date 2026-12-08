@@ -651,6 +651,7 @@ finale.css
 finale.js
 flashback.css
 flashback.js
+flashback-verdict.js
 game.js
 host/index.html
 identikit.css
@@ -753,3 +754,10 @@ land.js
 sigla.js
 sigla.css
 sigla-audio.js
+musica.js
+audio/musica/loop.m4a
+audio/musica/accel1.m4a
+audio/musica/accel2.m4a
+audio/musica/risposta.m4a
+audio/musica/drone.m4a
+audio/musica/ambient.m4a
