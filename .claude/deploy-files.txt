@@ -88,6 +88,7 @@ assets/flags/uy.svg
 assets/flags/ve.svg
 assets/flags/vn.svg
 assets/flags/za.svg
+assets/fonts/monoton.woff2
 assets/fonts/caveat-latin.woff2
 assets/fonts/pixelify-sans.woff2
 assets/fonts/press-start-2p.woff2
