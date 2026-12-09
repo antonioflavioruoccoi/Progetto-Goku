@@ -70,7 +70,6 @@
 }
 #pv-view .ref { --c: var(--ref); z-index: 1; }
 #pv-view .tgt { --c: var(--tgt); z-index: 2; }
-#pv-view .tgt.spring { transition: width 1s cubic-bezier(.34, 1.45, .64, 1), height 1s cubic-bezier(.34, 1.45, .64, 1); }
 #pv-view.paused :is(.obj, .bar) { filter: grayscale(1); opacity: .55; transition: opacity .3s, filter .3s; }
 
 /* Risposta inviata: timbro sulla sagoma e piccolo assestamento */

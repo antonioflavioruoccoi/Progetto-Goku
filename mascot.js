@@ -93,6 +93,7 @@ const OUTFITS = {
   explorer: explorerHelmet, // casco coloniale e lente (Popolazione)
   scientist: scientistWig, // scienziato pazzo (Cronologia)
   gardener: gardenerOutfit, // paglia, grembiule e annaffiatoio (Prato fiorito)
+  tailor: tailorOutfit, // sarto col metro al collo (Per un pelo)
 };
 
 function explorerHelmet(g) {
@@ -116,6 +117,12 @@ function gardenerOutfit(g, t) {
   for (let x = 6; x <= 42; x++) { g.set(x, 21, '#f2d27a'); g.set(x, 22, x > 8 && x < 40 ? '#c99a3e' : '#f2d27a'); }
   for (const [x, y] of [[29, 19], [28, 20], [30, 20], [29, 21]]) g.set(x, y, WHITE);
   g.set(29, 20, YELLOW);
+}
+
+// Sarto (Per un pelo): metro giallo a tacche attorno al collo, con due code che scendono sul petto.
+function tailorOutfit(g, t) {
+  for (let x = 17; x <= 31; x++) g.set(x, 37, x % 3 ? '#f2d04a' : '#8a6d1a');
+  for (const x of [21, 22, 26, 27]) for (let y = 38; y <= 45; y++) if (inside(t, x, y)) g.set(x, y, y % 3 ? '#f2d04a' : '#8a6d1a');
 }
 
 // Scienziato pazzo (Cronologia): parrucca bianca sparata e occhialini da laboratorio sulla fronte.

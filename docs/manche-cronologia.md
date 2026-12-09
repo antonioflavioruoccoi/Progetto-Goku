@@ -49,3 +49,7 @@ Font già presenti: Fraunces (titoli), Space Mono (anni, numeri, etichette tecni
 - In attesa e al reveal il trascinamento è disattivato.
 - Host: nessun trascinamento.
 - GSAP 3 (core + Draggable) salvato in `assets/vendor/`, nessun CDN.
+
+## Ci scommetto! e soluzione a passi (2026-12-09)
+- Telefono: pulsante "Ci scommetto! x2" accanto a Invia; la scelta parte con la risposta (`bet: true`). Il server (`server/modules/chronology.js`) raddoppia i punti del round, una sola volta per giocatore in tutta la manche (`r.chronology_bets`; riprovare dà errore). Se sbagli, 0 punti e la scommessa è consumata. Schermo grande: fiche rosse con i nomi sotto la consegna, "nome x2" alla soluzione.
+- Soluzione: una carta ogni 1,5 s dalla più vecchia (`reveal_at` e `reveal_step_ms` dal server, orologio `Dt` del client → telefono e grande schermo sincronizzati). `data-shown` in `src/03-cronologia.js`; balzo GSAP e tick in `cronologia.js`. Test: `server/branco.test.mjs`.

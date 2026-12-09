@@ -653,6 +653,8 @@ finale.js
 flashback.css
 flashback.js
 flashback-verdict.js
+pelo.js
+pelo-verdict.js
 game.js
 host/index.html
 identikit.css

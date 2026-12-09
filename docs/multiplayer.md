@@ -16,9 +16,13 @@ Avvia `python3 -m http.server 8000` e apri http://localhost:8000 (non con doppio
 
 ## Avatar e classifica di fine manche
 - `avatar.js` / `avatar.css`: nel modulo "Entra nella partita" si sceglie uno dei 10 biscotti (`assets/avatars/*.webp`) o un selfie (informativa + consenso, fotocamera frontale, JPEG 160×160). app.js manda `window.avatarChoice()` con il `join`.
+- Il selfie è una riga larga sotto la griglia 5x2 dei biscotti (tasto "Scatta un selfie"), ripristinata da e3a7545.
 - Server: il giocatore ha `avatar`; il selfie sta a parte (record `selfie`, rpc `avatars`) e `dropSelfies` lo cancella 15 minuti dopo la fine della partita (al massimo 12 ore).
 - `standings.js` / `standings.css`: dopo ogni manche tranne l'ultima, fase `standings` decisa dal server (`advanceRound` → `beginStandings`): 15 giocatori per pagina, 10 s a pagina, Pausa e Shift+N dell'Host. Poi bonus (se c'è) e manche successiva.
 - Gli avatar si vedono solo qui e nel podio (`finale.js`).
 
 ## Sigla
 - Prima della manche 1 parte la sigla di Biscotto "Bisquiz": vedi [sigla.md](sigla.md).
+
+## Colonna sonora (musica.js)
+Solo sull'host, in tutte le manche a tempo tranne Moooseca! (`music`) e Per un pelo (`vault`, suono proprio). `window.gokuMusica()` (fine di `src/10-partita-fasi.js`) dà manche (`ki`), fase, tempo, risposte. Loop → accelerazioni a 15 s e 5 s → suono di risposta → drone/ambient sulla soluzione. Il giocatore sente solo la propria risposta, e solo in Cronologia.

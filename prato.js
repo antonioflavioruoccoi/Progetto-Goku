@@ -20,7 +20,15 @@ const LINES = {
   hostWaiting: ['Le zolle si riempiono di semi…', 'Annaffio tutto, quasi pronti!'],
   safe: ['Prato salvo! Che pollice verde!', 'Tutto fiorito, nemmeno un graffio!', 'Che bel raccolto! Ti assumo in serra.'],
   boom: ['BUM! Quella non era una patata…', 'Ahia, la mina era proprio lì. Ripianto tutto!', 'Zolla sbagliata! Al prossimo giro va meglio.'],
-  none: ['Nessun seme piantato? Il prato aspetta te!'],
+  // chi osa poco: una battuta per ogni numero di risposte scelte (0, 1, 2, 3)
+  tease: [
+    ['Nessun seme piantato? Che fifa!', 'Zero risposte? Il prato si annoia, io pure!'],
+    ['Solo 1 risposta? Che fifa blu!', 'Una sola zolla? Così il prato non fiorisce!'],
+    ['Solo 2 risposte? Che fifa!', 'Due fiori… il coraggio lo hai lasciato a casa?'],
+    ['Tre risposte e via? Un po\' di coraggio in più!'],
+  ],
+  // 4-5 risposte e nessuna mina: lode
+  brave: ['Hai osato tanto e la mina è rimasta lì! Che coraggio!', 'Prato pieno e nemmeno una mina: sei un campione!'],
   hostReveal: ['Ecco cosa nascondeva il prato!', 'Fiori sbocciati… e una zolla col botto!'],
   facts: [
     'Lo sapevi che alcune piante carnivore catturano le prede senza muoversi?',
@@ -215,8 +223,12 @@ function speak(phase) {
     const v = verdict();
     if (!first) line = host.pick(LINES.facts);
     else if (isHost) line = host.pick(LINES.hostReveal);
-    else if (v === true) line = streak > 1 ? `${streak} prati salvi di fila! ${host.pick(LINES.safe)}` : host.pick(LINES.safe);
-    else line = host.pick(v === false ? LINES.boom : LINES.none);
+    else if (v === false) line = host.pick(LINES.boom);
+    else {
+      const n = stage.querySelectorAll('#meadow-options [data-picked]').length;
+      line = host.pick(n >= 4 ? LINES.brave : LINES.tease[n]);
+      if (v && streak > 1) line = `${streak} prati salvi di fila! ${line}`;
+    }
   }
   host.say(line);
 }
@@ -255,15 +267,68 @@ function shake() {
   gsap.fromTo('#meadow-board', { x: 0 }, { x: 7, duration: .05, repeat: 7, yoyo: true, ease: 'sine.inOut', clearProps: 'transform' });
 }
 
+/* ---------- Uscita dei gradoni: uno al secondo, bloccati finché non ci sono tutti ---------- */
+const optionsBox = document.getElementById('meadow-options');
+let staged = null, stageTl = null;
+function showAll() {
+  stageTl?.kill();
+  stageTl = null;
+  optionsBox.querySelectorAll('.meadow-option').forEach(o => { o.dataset.out = ''; gsap?.set(o, { clearProps: 'transform' }); });
+}
+function rise(o) {
+  o.dataset.out = '';
+  navigator.vibrate?.(12);
+  burst(o, 'dirt', 7, .5);
+  burst(o, 'leaf', 3, .4);
+  gsap.timeline()
+    .fromTo(o, { y: 30, scaleY: .4, transformOrigin: '50% 100%' }, { y: 0, scaleY: 1, duration: .32, ease: 'steps(6)' })
+    .to(o, { y: -5, duration: .09, ease: 'power2.out' })
+    .to(o, { y: 0, duration: .16, ease: 'bounce.out', clearProps: 'transform' })
+    .fromTo(o.querySelectorAll('.meadow-tuft'), { scaleY: .2 }, { scaleY: 1, duration: .3, ease: 'steps(3)', stagger: .05, clearProps: 'transform' }, .3)
+    .fromTo(o.querySelector('.meadow-option-flower'), { scale: 0 }, { scale: 1, duration: .3, ease: 'back.out(3)', clearProps: 'transform' }, .32);
+}
+function stageOptions() {
+  const opts = [...optionsBox.querySelectorAll('.meadow-option')];
+  if (!stage.hasAttribute('data-intro')) {
+    if (stageTl) showAll(); // la presentazione è finita: il timer parte, tutti devono esserci
+    return;
+  }
+  if (!opts.length || opts[0] === staged) return;
+  staged = opts[0];
+  stageTl?.kill();
+  if (!motion()) return showAll();
+  stageTl = gsap.timeline();
+  opts.forEach((o, i) => stageTl.call(() => rise(o), null, .5 + i));
+}
+
+/* ---------- Un'unica grandezza di carattere: la più grande che fa stare ogni risposta nel suo box ---------- */
+function fit() {
+  const names = [...optionsBox.querySelectorAll('.meadow-name')];
+  if (!names.length || !optionsBox.clientHeight) return;
+  const ok = px => {
+    optionsBox.style.setProperty('--fit', px + 'px');
+    return optionsBox.scrollHeight <= optionsBox.clientHeight + 1 && names.every(n => n.scrollWidth <= n.clientWidth + 1);
+  };
+  optionsBox.removeAttribute('data-squeeze');
+  let lo = 10, hi = body.classList.contains('host') && big.matches ? 44 : 20;
+  if (ok(hi)) lo = hi;
+  else for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; }
+  optionsBox.style.setProperty('--fit', lo.toFixed(1) + 'px');
+  if (!ok(lo)) optionsBox.toggleAttribute('data-squeeze', true); // nemmeno al minimo: a capo anche dentro le parole
+}
+
 let queued = false;
 const update = () => {
   if (queued) return;
   queued = true;
-  requestAnimationFrame(() => { queued = false; place(); });
+  requestAnimationFrame(() => { queued = false; stageOptions(); fit(); place(); });
 };
 if (stage) {
   new MutationObserver(update).observe(body, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(update).observe(stage, { subtree: true, attributes: true, attributeFilter: ['hidden', 'data-phase', 'data-intro', 'data-result', 'data-picked'] });
+  new MutationObserver(update).observe(optionsBox, { childList: true });
+  new ResizeObserver(update).observe(optionsBox);
+  document.fonts?.ready.then(update);
   big.addEventListener('change', update);
   update();
   if (gsap) flutterTimer = setTimeout(flutter, 4000);

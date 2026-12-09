@@ -16,9 +16,9 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 
 ## Skill da usare (in `.claude/skills/` o globali; usale quando servono, senza chiedere)
 - **UI/UX (ogni modifica di grafica, layout, animazioni)**: prima `unslop` (via l'effetto “fatto dall'AI”), poi `impeccable`, `better-interface` / `interface-review`, `better-typography`, `better-colors`, `better-layout`, `better-motion`, `better-accessibility`; animazioni: `animate`, `improve-animations`, `emil-design-eng`, `animation-performance`; mobile: `mobile-native`. Fine lavoro: `interface-review` + un solo screenshot.
-- **Codice**: dopo aver scritto codice, `deslop`; per cambi grandi o dopo una sessione lunga, `thermo-nuclear-code-quality-review`; per lint JS `migrate-oxlint-config` (solo se si decide di introdurre oxlint).
+- **Codice**: dopo aver scritto codice, `deslop`; per cambi grandi o dopo una sessione lunga, `thermo-nuclear-code-quality-review`.
 - **Verifica**: `create-verification-skill` per creare un controllo ripetibile di una parte (es. una manche); `verification-before-completion` prima di dire “fatto”.
-- **Animazioni (obbligatorio, sempre)**: ogni volta che si fanno animazioni, usare le skill `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-performance` (e `gsap-react` / `gsap-frameworks` se serve) di GreenSock; per i video/animazioni HTML in HyperFrames usare `hyperframes` e `motion-doctrine` (gateway da leggere prima). Non scrivere animazioni senza averle lette.
+- **Animazioni (obbligatorio, sempre)**: ogni volta che si fanno animazioni, usare le skill `gsap-core`, `gsap-timeline`, `gsap-plugins`, `gsap-performance` di GreenSock. Non scrivere animazioni senza averle lette. Skill per video (HyperFrames), React, scroll e lint sono in `.claude/skills-archivio/` (spostale in `skills/` solo se servono).
 
 ## Mappa (dettagli in docs/)
 - Quiz originale Pixelcard (giocatore singolo): `index.html`, `solo.css`, `game.js` → [docs/pixelcard.md](docs/pixelcard.md)

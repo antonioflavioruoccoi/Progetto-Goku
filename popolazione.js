@@ -3,7 +3,7 @@
 // Solo grafica: i pulsanti, le classi e i punti restano quelli di app.js e del server.
 import { createSprite } from './mascot.js';
 import { LAND, LAKES } from './land.js';
-import { reduce } from './round-kit.js';
+import { reduce, tone, vibrate } from './round-kit.js';
 
 const body = document.body;
 const match = document.getElementById('population-match');
@@ -233,3 +233,25 @@ function loop(t) {
   globe?.(t);
 }
 requestAnimationFrame(loop);
+
+// ---------- "Contro il branco!": badge alla rivelazione (telefono: +50 a chi ha azzeccato; schermo grande: quanti) ----------
+let brancoSeen = stage.dataset.branco;
+new MutationObserver(() => {
+  const v = stage.dataset.branco;
+  if (v === brancoSeen) return;
+  brancoSeen = v;
+  if (!v) return;
+  const n = Number(v.split(':')[1]), phone = body.classList.contains('player');
+  const badge = Object.assign(document.createElement('div'), { className: 'pop-branco', role: 'status' });
+  badge.append(Object.assign(document.createElement('strong'), { textContent: 'Contro il branco!' }),
+    Object.assign(document.createElement('span'), { textContent: phone ? '+50' : `${n} ${n === 1 ? 'giocatore' : 'giocatori'} +50` }));
+  stage.append(badge);
+  const done = () => badge.remove();
+  if (reduce.matches || !window.gsap) return void setTimeout(done, 2500);
+  vibrate([30, 40, 60]);
+  [523, 659, 784].forEach((f, i) => tone(f, .12, { type: 'triangle', at: i * .09 }));
+  gsap.timeline({ onComplete: done })
+    .fromTo(badge, { scale: .4, opacity: 0, rotate: -6 }, { scale: 1, opacity: 1, rotate: -3, duration: .45, ease: 'back.out(2)' })
+    .to(badge, { y: -6, duration: .5, ease: 'sine.inOut', yoyo: true, repeat: 1 })
+    .to(badge, { opacity: 0, y: -24, duration: .35, ease: 'power2.in' }, '+=.5');
+}).observe(stage, { attributes: true, attributeFilter: ['data-branco'] });

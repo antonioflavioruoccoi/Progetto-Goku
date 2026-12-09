@@ -1,4 +1,4 @@
-// Colonna sonora della Cronologia (loop fatti in Ableton): segue timer, risposte e fasi della partita.
+// Colonna sonora delle manche a tempo (loop fatti in Ableton): segue timer, risposte e fasi della partita.
 // Host (schermo grande): loop → 1ª accelerazione (ultimi 15 s) → 2ª (ultimi 5 s), cambi a fine battuta;
 // stop con il suono di risposta + coda di delay; tappeto di drone/ambient sotto la soluzione.
 // Giocatore: solo il suono della propria risposta. Lo stato arriva da window.gokuMusica (src/10-partita-fasi.js).
@@ -9,6 +9,8 @@ const DIR = new URL('./audio/musica/', import.meta.url);
 const BAR = 2;
 const LIVELLI = ['loop', 'accel1', 'accel2'];
 const LUNGHEZZA = { loop: 16, accel1: 16, accel2: 8, drone: 40, ambient: 40 }; // secondi esatti dei loop
+// Senza colonna sonora: Moooseca! (ha la sua musica) e Per un pelo (suono proprio)
+const SILENZIO = ['music', 'vault'];
 const KEY_MUTO = 'goku-musica-muta';
 
 let ac = null, master = null, pausaNostra = false;
@@ -146,7 +148,7 @@ function spegni() { if (!ac) return; fermaMusica(); tappeto(false); }
 
 setInterval(() => {
   const s = window.gokuMusica?.();
-  const attiva = !!s && s.host && s.manche === 'chronology';
+  const attiva = !!s && s.host && !!s.manche && !SILENZIO.includes(s.manche);
   bottone.hidden = !attiva;
   if (attiva && ctx()) host(s);
   else spegni();
