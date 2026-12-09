@@ -109,7 +109,8 @@ const MA = [[0, 72, 1], [1, 76, 1], [2, 77, 2], [4, 74, 1], [5, 72, 1], [6, 69, 
 const MEND_A = [[16, 69, 1], [17, 72, 1], [18, 77, 2], [20, 74, 1], [21, 70, 1], [22, 74, 2], [24, 72, 1], [25, 70, 1], [26, 69, 1], [27, 67, 1], [28, 69, 2], [30, 65, 2]];
 const MEND_B = [[16, 77, 1], [17, 76, 1], [18, 77, 1], [19, 81, 1], [20, 79, 2], [22, 77, 2], [24, 76, 1], [25, 74, 1], [26, 72, 1], [27, 70, 1], [28, 72, 4]];
 
-const B = 0.4; // un movimento a 150 bpm
+export const SLOW = 1.18; // la sigla dura il 18% in più: musica più lenta, rumori spostati (sigla.js)
+const B = 0.4 * SLOW; // un movimento (150 bpm ÷ SLOW)
 // Tempo (s) dall'inizio dell'ottavo e, con swing 2:1
 const et = (e) => (e >> 1) * B + (e % 2 ? (B * 2) / 3 : 0);
 

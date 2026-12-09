@@ -94,6 +94,7 @@ var CHRONOLOGY_POINTS = 50;
 var CHRONOLOGY_CARD_INTERVAL = 2e3;
 var CHRONOLOGY_INTRO = 3e3 + 3 * CHRONOLOGY_CARD_INTERVAL;
 var CHRONOLOGY_RANKING = 1e4;
+var CHRONOLOGY_REVEAL_STEP = 1500;
 var chronologyPoints = /* @__PURE__ */ __name((r) => r.chronology_points ?? 30, "chronologyPoints");
 var chronologyView = /* @__PURE__ */ __name((r) => r.chronology_view ?? "ranking", "chronologyView");
 
@@ -103,10 +104,12 @@ export var chronologyRound = {
   lateDraw: drawChronology,
   start: (r) => {
     r.chronology_points = CHRONOLOGY_POINTS;
+    r.chronology_bets = {};
   },
   intro: () => CHRONOLOGY_INTRO,
   reveal: (r) => {
     r.chronology_view = "solution";
+    r.chronology_reveal_at = Date.now(); // le carte della soluzione si girano una ogni CHRONOLOGY_REVEAL_STEP da qui
     return null;
   },
   // Dalla soluzione alla classifica (comando "advance" dello schermo grande)
@@ -124,9 +127,15 @@ export var chronologyRound = {
   answer({ r, p, id, q }) {
     const items = q.items;
     if (!Array.isArray(p.answer) || p.answer.length !== items.length || new Set(p.answer).size !== items.length || !items.every((item) => p.answer.includes(item.id))) fail("Ordina tutti e quattro gli elementi");
-    const points = correctChronology(items).reduce((sum, item, index) => sum + (p.answer[index] === item ? chronologyPoints(r) : 0), 0);
+    // "Ci scommetto!": raddoppia i punti del round, una sola volta in tutta la manche (si consuma anche se sbagli)
+    const bet = p.bet === true;
+    r.chronology_bets ??= {};
+    if (bet && r.chronology_bets[id]) fail("Scommessa gi\xE0 usata in questa manche");
+    if (bet) r.chronology_bets[id] = r.round;
+    const base = correctChronology(items).reduce((sum, item, index) => sum + (p.answer[index] === item ? chronologyPoints(r) : 0), 0);
+    const points = bet ? base * 2 : base;
     const result = { done: true, choice: p.answer };
-    r.answers[id] = { ...result, points, requests: { [p.request_id]: result } };
+    r.answers[id] = { ...result, bet, points, requests: { [p.request_id]: result } };
     return result;
   },
   snapshot: (r, q, view) => ({
@@ -134,9 +143,11 @@ export var chronologyRound = {
       category: q.category,
       total: CHRONOLOGY_ROUNDS,
       card_interval_ms: CHRONOLOGY_CARD_INTERVAL,
+      bets: Object.keys(r.answers).filter((id) => r.answers[id].bet),
+      bets_used: Object.keys(r.chronology_bets || {}),
       points_per_match: chronologyPoints(r),
       items: view.revealed ? q.items : q.items.map(({ id, name }) => ({ id, name })),
-      ...view.revealed ? { correct: correctChronology(q.items), view: chronologyView(r), ranking_ms: CHRONOLOGY_RANKING } : {},
+      ...view.revealed ? { reveal_at: r.chronology_reveal_at, reveal_step_ms: CHRONOLOGY_REVEAL_STEP, correct: correctChronology(q.items), view: chronologyView(r), ranking_ms: CHRONOLOGY_RANKING } : {},
       participants: view.participants()
     }
   }),

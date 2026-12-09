@@ -1,5 +1,5 @@
 import { __name, fail, rankings } from "./modules/common.js";
-import { PUZZLE_IMAGES, PUZZLE_ROUNDS, museoTitle, museoArtist, puzzleAnswer, drawPuzzle, puzzleRound } from "./modules/museo.js";
+import { PUZZLE_IMAGES, PUZZLE_ROUNDS, museoTitle, museoArtist, museoOptions, puzzleChoice, puzzleAnswer, drawPuzzle, puzzleRound } from "./modules/museo.js";
 import { albumMatch } from "./modules/album.js";
 import { IDENTIKIT_VIPS, IDENTIKIT_ROUNDS, IDENTIKIT_DURATION, identikitNear, identikitPoints, identikitAnswer, drawIdentikit, identikitBadges, identikitRound } from "./modules/identikit.js";
 import { shadesScore, shadesRound } from "./modules/shades.js";
@@ -1485,6 +1485,8 @@ export {
   puzzleAnswer,
   museoTitle,
   museoArtist,
+  museoOptions,
+  puzzleChoice,
   flashbackNews,
   drawFlashback,
   index_default as default

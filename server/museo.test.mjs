@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { PUZZLE_IMAGES, puzzleAnswer, museoTitle, museoArtist } from "./worker-index.js";
+import { PUZZLE_IMAGES, puzzleAnswer, museoTitle, museoArtist, museoOptions, puzzleChoice } from "./worker-index.js";
 
 const item = (nome) => PUZZLE_IMAGES.find((p) => p.name.toLowerCase().includes(nome.toLowerCase()));
 const vg = item("notte stellata");
@@ -69,4 +69,19 @@ test("trucchi bloccati: elenchi di titoli, parole dentro altre parole, Monet/Man
 test("il titolo dopo il pittore non abbassa mai i punti", () => {
   const prima = puzzleAnswer("Van Gogh", vg, 60000, true);
   assert.equal(puzzleAnswer("stellata", vg, 5000, true, prima).points, prima.points);
+});
+
+test("ultimi 5 s: 4 opzioni stabili con il titolo giusto una sola volta; scelta giusta = 20 punti fissi, sbagliata = 0", () => {
+  for (const q of PUZZLE_IMAGES) {
+    const o = museoOptions(q, "stanza/1");
+    assert.equal(o.length, 4);
+    assert.equal(new Set(o).size, 4);
+    assert.equal(o.filter((t) => t === q.name).length, 1);
+    assert.deepEqual(o, museoOptions(q, "stanza/1"));
+  }
+  const o = museoOptions(vg, "x/2"), right = o.indexOf(vg.name), wrong = (right + 1) % 4;
+  assert.deepEqual([puzzleChoice(o, right, vg.name).result, puzzleChoice(o, right, vg.name).points], ["correct", 20]);
+  assert.equal(puzzleChoice(o, right, vg.name, { points: 45, result: "artist", attempts: 1 }).points, 45);
+  const bad = puzzleChoice(o, wrong, vg.name);
+  assert.deepEqual([bad.result, bad.points, bad.done], ["wrong", 0, true]);
 });

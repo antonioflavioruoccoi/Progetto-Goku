@@ -182,3 +182,9 @@
 @media (prefers-reduced-motion: reduce) {
   #music-stage *, #music-stage *::before, #music-stage *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Apertura: Biscotto direttore d'orchestra a sinistra, il 3-2-1 resta libero al centro */
+.mu-maestro { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 12px; padding: 0 0 clamp(20px, 6svh, 60px) clamp(20px, 5vw, 80px); border-radius: inherit; background: radial-gradient(90% 90% at 18% 70%, #263a2d, var(--bg) 70%); pointer-events: none; }
+.mu-maestro canvas { width: clamp(110px, 24svh, 260px); height: auto; image-rendering: pixelated; }
+.mu-say { position: relative; margin: 0; max-width: min(24vw, 22ch); padding: 10px 14px; border-radius: 14px; background: var(--tx); color: var(--bg); font: 800 clamp(.95rem, 1.5vw, 1.4rem)/1.25 var(--cg-text, system-ui); text-wrap: balance; overflow-wrap: anywhere; }
+.mu-say::after { content: ""; position: absolute; top: 100%; left: 36px; border: 9px solid transparent; border-top-color: var(--tx); border-bottom: 0; }

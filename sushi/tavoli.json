@@ -12,6 +12,18 @@
     { "nome": "Alveare", "parole": ["celletta", "fuco", "pappa reale", "favo", "apicoltore"], "esca": "vespaio" },
     { "nome": "Scacchi", "parole": ["arrocco", "alfiere", "scacco", "pedone", "gambetto"], "esca": "dama" },
     { "nome": "Calcio", "parole": ["fuorigioco", "rigore", "traversa", "dribbling", "ammonizione"], "esca": "canestro" },
-    { "nome": "Museo", "parole": ["restauro", "curatore", "teca", "audioguida", "vernissage"], "esca": "prestito" }
+    { "nome": "Museo", "parole": ["restauro", "curatore", "teca", "audioguida", "vernissage"], "esca": "prestito" },
+    { "nome": "Cantina", "parole": ["botte", "tappo", "sommelier", "annata", "barrique"], "esca": "luppolo" },
+    { "nome": "Circo", "parole": ["trapezio", "domatore", "funambolo", "giocoliere", "pista"], "esca": "acquario" },
+    { "nome": "Pasticceria", "parole": ["lievito", "mattarello", "sfoglia", "glassa", "ganache"], "esca": "baguette" },
+    { "nome": "Astronomia", "parole": ["cometa", "nebulosa", "telescopio", "equinozio", "galassia"], "esca": "meteorologo" },
+    { "nome": "Biblioteca", "parole": ["scaffale", "catalogo", "segnalibro", "archivista", "emeroteca"], "esca": "cartoleria" },
+    { "nome": "Aeroporto", "parole": ["imbarco", "scalo", "hangar", "decollo", "atterraggio"], "esca": "stazione" },
+    { "nome": "Montagna", "parole": ["rifugio", "cordata", "ghiacciaio", "crepaccio", "piccozza"], "esca": "dune" },
+    { "nome": "Cucina", "parole": ["soffritto", "brigata", "mantecare", "impiattare", "comanda"], "esca": "armadio" },
+    { "nome": "Cinema", "parole": ["ciak", "regista", "trailer", "montaggio", "comparsa"], "esca": "palinsesto" },
+    { "nome": "Archeologia", "parole": ["scavo", "reperto", "stratigrafia", "sarcofago", "papiro"], "esca": "geyser" },
+    { "nome": "Meteo", "parole": ["isobara", "anticiclone", "nubifragio", "scirocco", "barometro"], "esca": "terremoto" },
+    { "nome": "Tennis", "parole": ["rovescio", "tiebreak", "battuta", "schiacciata", "ace"], "esca": "touchdown" }
   ]
 }

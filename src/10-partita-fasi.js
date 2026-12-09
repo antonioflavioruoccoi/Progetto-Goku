@@ -39,9 +39,9 @@ var vi = {
       title: "Il Museo",
       icon: "museo",
       rules: [
-        "5 quadri famosi nascosti: ogni 3 secondi si gira una tessera.",
+        "5 quadri famosi nascosti: ogni 2 secondi si gira una tessera.",
         "Scrivi il titolo: hai 3 tentativi, piccoli errori valgono. Solo il pittore? Met\xE0 punti, e puoi ancora tentare il titolo.",
-        "Punti = secondi rimasti \xD7 3. Il primo a indovinare: +30 bonus.",
+        "Punti = secondi rimasti \xD7 3. Il primo a indovinare: +30 bonus. Negli ultimi 5 secondi, se non hai indovinato, scegli tra 4 titoli: 20 punti fissi.",
       ],
     },
     identikit: {
@@ -49,7 +49,7 @@ var vi = {
       icon: "identikit",
       rules: [
         "6 VIP scomparsi: sullo schermo vedi solo la sagoma nera. Scrivi chi \xE8 sul telefono.",
-        "Ogni 15 secondi arriva un indizio, dal pi\xF9 difficile al pi\xF9 facile. Hai 3 vite per sospettato; se ci vai vicino \xE8 \xABQuasi!\xBB e non perdi vite.",
+        "Ogni 11 secondi arriva un indizio, dal pi\xF9 difficile al pi\xF9 facile. Hai 3 vite per sospettato; se ci vai vicino \xE8 \xABQuasi!\xBB e non perdi vite.",
         "1 indizio = 250 punti, poi 50 in meno per ogni indizio. Il primo a indovinare: +50. Se lo prendi, non svelarlo!",
       ],
     },
@@ -67,7 +67,7 @@ var vi = {
       icon: "newspaper",
       rules: [
         "8 notizie famose, dal Settecento a oggi: leggi il titolo del giornale e indovina l'anno.",
-        "Sul telefono scegli l'anno con la barra o con i tasti \u221210 \u22121 +1 +10, poi premi Invia. Hai 45 secondi.",
+        "Sul telefono scegli l'anno con la barra o con i tasti \u221210 \u22121 +1 +10, poi premi Invia. Hai 30 secondi.",
         "Anno esatto: 200 punti. Ogni anno di errore costa 3 punti, da 50 anni in su non prendi niente.",
       ],
     },
@@ -589,6 +589,7 @@ function Le() {
     ($.vault &&
       e.phase !== "finished" &&
       (Ar(t, n),
+      window.goPeloTick?.($, t),
       $.can_control &&
         (document.querySelector('[data-command="next"]').hidden =
           e.phase !== "reveal" || t > 500 || !t)),
@@ -663,3 +664,15 @@ document.addEventListener("keydown", async (e) => {
     }
   }
 });
+// Lettura dello stato per la colonna sonora (musica.js): sola lettura, nessun effetto sul gioco
+window.gokuMusica = () =>
+  $ && {
+    host: !!$.can_control,
+    manche: $.chronology ? "chronology" : ki($.room),
+    phase: $.room.phase,
+    leftMs: Dn(),
+    durationMs: $.duration_ms || 3e4,
+    received: $.received || 0,
+    total: $.players.length,
+    key: $.room.deadline,
+  };

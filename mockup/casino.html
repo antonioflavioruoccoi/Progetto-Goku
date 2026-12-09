@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposta · Gran finale Casinò</title>
+<style>
+/* VOICE: serata di gala, show del sabato sera
+   IDEA: un vero cabinato da slot (cornice, logo in rilievo, barra BET/WIN) dentro la sala del Gran finale attuale
+   PICTURE: la slot al centro, i rulli con gli avatar
+   COLOUR: palette di finale.css: notte #0f1629, prugna #4a1630, feltro #0b5a31, oro #e8cb77, rosso insegna #d8233d
+   TYPE: Bricolage 800 maiuscolo per logo e numeri (come l'insegna attuale), testo Atkinson */
+@font-face{font-family:Monoton;src:url('fonts/monoton.woff2') format('woff2');font-display:block}
+@font-face{font-family:Bricolage;src:url('../assets/interface/bricolage-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}
+:root{
+  --night:#0f1629;--plum:#2a1d3a;--ink:#fff6e6;--muted:#cdbfa8;--gold:#e8cb77;--gold-hi:#fff2c4;--gold-lo:#8a6220;
+  --cookie:#e9a94f;--choc:#3a1d10;--cream:#fff4dc;--silver:#c9d3e6;--bronze:#d08a52;--good:#52cc8d;--bad:#ef7474;
+  --red:#d8233d;--red-lo:#5a0614;--felt:#0b5a31;--felt-hi:#138a4a;
+  --title:Bricolage,'Atkinson Hyperlegible Next',system-ui,sans-serif;--text:'Atkinson Hyperlegible Next',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#070b16;color:var(--ink);font-family:var(--text);overflow:hidden}
+.tabs{position:fixed;top:10px;left:50%;translate:-50% 0;display:flex;gap:4px;z-index:9;background:#0f1629dd;padding:4px;border-radius:99px;border:1px solid #e8cb7755}
+.tabs button{font:700 13px var(--text);color:var(--gold);background:none;border:0;padding:9px 14px;border-radius:99px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);color:var(--choc)}
+.replay{position:fixed;bottom:12px;right:12px;z-index:9;font:700 13px var(--text);background:var(--night);color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:9px 16px;cursor:pointer}
+.view{position:absolute;inset:0;display:none;place-items:center}
+.view.on{display:grid}
+
+/* Sala: la stessa di finale.css (raggi dorati, semi, feltro verde in basso, prugna in alto) */
+.hall{position:relative;overflow:hidden;box-shadow:0 30px 80px #000c;background:
+  repeating-conic-gradient(from 0deg at 50% 120%,#e8cb770c 0 6deg,transparent 6deg 12deg),
+  radial-gradient(75% 42% at 50% 108%,var(--felt-hi),var(--felt) 50%,#0b5a3100 72%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' font-family='serif' font-size='22'%3E%3Ctext x='10' y='30' fill='%23e8cb77' fill-opacity='.06'%3E%E2%99%A0%3C/text%3E%3Ctext x='70' y='90' fill='%23e8cb77' fill-opacity='.06'%3E%E2%99%A6%3C/text%3E%3C/svg%3E"),
+  radial-gradient(120% 90% at 50% 0%,#4a1630,var(--night) 64%);background-color:var(--night)}
+
+/* Logo in rilievo, come i titoli delle slot: riempimento oro, bordo scuro, estrusione */
+.logo{position:relative;z-index:2;display:inline-flex;font:800 var(--fs,56px)/.95 var(--title);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.logo{font-family:Monoton,var(--title);font-weight:400;letter-spacing:0;padding:.22em .4em .18em;border-radius:.28em;
+  background:radial-gradient(120% 140% at 50% 50%,#2a0d18,#0b0710 75%);
+  border:.05em solid var(--gold);box-shadow:0 0 0 .05em #5a0614,0 0 0 .1em #e8cb7766,inset 0 0 .5em #000,0 .12em .3em #000a}
+.logo span{display:inline-block;color:#fff4cf;transition:color .08s,text-shadow .08s;
+  text-shadow:0 0 .03em #fff,0 0 .1em var(--cookie),0 0 .22em var(--cookie),0 0 .45em #e9a94f99}
+.logo span.off{color:#4a2a1c;text-shadow:none}
+.logo.red span{color:#ffe3e8;text-shadow:0 0 .03em #fff,0 0 .1em #ff3355,0 0 .24em #ff3355,0 0 .48em var(--red)}
+.logo.red{animation:flicker 4s infinite}
+@keyframes flicker{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.logo.red{animation:none}}
+
+
+/* Cabinato: cornice a più strati (legno scuro, oro, filo chiaro) con lampadine */
+.cab{position:relative;padding:var(--pad,18px);border-radius:var(--r,26px);
+  background:linear-gradient(#ffe7a3,#c99a3a 18%,#8a6220 50%,#d9b25a 82%,#fff0bd);
+  box-shadow:0 0 0 3px var(--red-lo),0 0 0 6px var(--gold),0 24px 60px #000b,0 0 80px #e8cb7733}
+.cab::before{content:"";position:absolute;inset:5px;border-radius:calc(var(--r,26px) - 4px);pointer-events:none;
+  background:radial-gradient(circle,#fffbe0 0 2.4px,#ffcf4d 3px,#ffcf4d00 4.2px) 0 0/16px 16px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:7px;animation:chase .45s steps(1) infinite}
+@keyframes chase{50%{background-position:8px 0}}
+.screen{position:relative;border-radius:calc(var(--r,26px) - 10px);padding:var(--sp,12px);background:linear-gradient(var(--red-lo),#2a0410);box-shadow:inset 0 0 0 2px #0008,inset 0 10px 24px #000a}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap,8px);height:var(--rh,220px)}
+.reel{position:relative;overflow:hidden;border-radius:10px;background:radial-gradient(90% 60% at 50% 50%,#2f3c60,var(--night));box-shadow:inset 0 0 0 1px #e8cb7744}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0f1629f0,transparent 28% 72%,#0f1629f0)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.cell{height:var(--rh,220px);display:grid;place-items:center}
+.cell img{width:78%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 6px 0 #0006)}
+.cell b{font:800 calc(var(--rh,220px)*.42)/1 var(--title);color:transparent;background:linear-gradient(#fffbe6,#ffe08a 45%,#c98a2a);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:3px var(--red-lo);paint-order:stroke fill}
+.cell b.red{background:linear-gradient(#fff,#ff8696 45%,var(--red));-webkit-background-clip:text;background-clip:text}
+.payline{position:absolute;left:4px;right:4px;top:50%;height:4px;translate:0 -50%;border-radius:4px;background:var(--gold-hi);box-shadow:0 0 12px var(--gold),0 0 30px #ffcf4d;opacity:0}
+.reel.win{box-shadow:inset 0 0 0 3px var(--gold-hi),0 0 24px #ffcf4d}
+
+/* Barra dei valori, come BET / WIN / BALANCE */
+.hud{display:grid;grid-template-columns:var(--cols,1fr 2fr 1fr);gap:8px;margin-top:10px}
+.hud div{min-width:0;padding:6px 10px 7px;border-radius:10px;background:linear-gradient(#1b2440,var(--night));box-shadow:inset 0 0 0 1px #e8cb7766,inset 0 2px 0 #ffffff14;text-align:center}
+.hud small{display:block;font:800 11px var(--text);letter-spacing:.12em;color:var(--muted)}
+.hud strong{display:block;font:800 var(--hf,22px)/1.15 var(--title);color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Fiches */
+.chip{--c:var(--red);--e:var(--cream);position:relative;flex:none;width:var(--s,52px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font:800 calc(var(--s,52px)*.36)/1 var(--title);color:#fff;text-shadow:0 1px 0 #0006;
+  background:radial-gradient(circle,var(--c) 0 50%,#0003 51% 54%,transparent 55%),repeating-conic-gradient(var(--e) 0 14deg,var(--c) 14deg 45deg);
+  box-shadow:0 3px 0 #0008,0 0 0 2px #0005}
+.chip.g{--c:#c9971f;--e:#fff2c4;color:var(--choc);text-shadow:none}.chip.s{--c:#8792a8;--e:#eef2f8}.chip.b{--c:#a8632f;--e:#ffe0c0}.chip.k{--c:#1b2440;--e:var(--gold)}
+
+/* Scritta di vincita a livelli */
+.bigwin{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;opacity:0}
+.bigwin::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#4a1630cc,#0f1629f2 70%)}
+.bigwin .rays{position:absolute;width:140vmax;aspect-ratio:1;background:repeating-conic-gradient(#ffcf4d22 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000,transparent 60%);mask:radial-gradient(circle,#000,transparent 60%)}
+.bigwin .in{position:relative;display:grid;justify-items:center;gap:.5em}
+.bigwin .who{display:flex;align-items:center;gap:.6em;font:800 var(--wf,30px) var(--title);color:var(--cream)}
+.bigwin .who img{width:1.8em}
+.bigwin .pts{font:800 calc(var(--wf,30px)*1.5) var(--title);color:var(--gold-hi);text-shadow:0 3px 0 var(--red-lo)}
+.coins{position:absolute;inset:0;z-index:6;pointer-events:none;width:100%;height:100%}
+
+/* ---------- MAXISCHERMO 16:9 ---------- */
+#host .hall{width:min(96vw,calc(86vh*16/9));aspect-ratio:16/9;border-radius:10px;font-size:min(1vw,1.75vh)}
+#host .stage{position:absolute;inset:0;display:grid;grid-template-columns:28% 1fr;gap:3%;padding:3% 3.5% 3%;align-items:center}
+.side{display:grid;gap:1.2em;align-content:center;height:100%}
+.board{display:grid;gap:.9em;list-style:none;padding:0}
+.row{display:flex;align-items:center;gap:.9em;padding:.55em 1.1em .55em .55em;border-radius:99px;background:linear-gradient(90deg,#1b2440ee,#0f162999);box-shadow:inset 0 0 0 1px #e8cb7744}
+.row .chip{--s:3.4em}.row img{width:3.2em}
+.row b{display:block;font:800 1.75em/1.1 var(--title)}
+.row small{font:700 1.2em var(--text);color:var(--gold)}
+.row em{margin-left:auto;font:800 1.7em var(--title);font-style:normal;color:var(--gold-hi)}
+.host-say{display:flex;align-items:flex-end;gap:.8em}
+.host-say img{width:6.5em;filter:drop-shadow(0 8px 0 #0004)}
+.bubble{position:relative;flex:1;padding:.8em 1em;border-radius:1.2em;background:var(--cream);color:var(--choc);font:800 1.45em/1.3 var(--text);box-shadow:0 .35em 0 var(--choc)}
+#host .slotwrap{display:grid;justify-items:center;align-self:stretch;align-content:center}
+#host .logo{--fs:3.4em;margin-bottom:.3em}
+#host .cab{--pad:1.5em;--r:2.4em;width:100%}
+#host .reels{--rh:21em;--gap:.9em}
+#host .hud{--hf:2.2em}
+#host .hud small{font-size:1.05em}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;margin-top:1.1em;width:100%}
+.pod{display:flex;align-items:center;gap:.6em;padding:.5em .7em;border-radius:.8em;background:#0f1629cc;box-shadow:inset 0 0 0 1px #e8cb7744;font:800 1.35em var(--title);min-width:0}
+.pod .chip{--s:2.3em}.pod span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod.on{box-shadow:inset 0 0 0 2px var(--gold),0 0 20px #e8cb7755}
+#host .bigwin{--wf:3em}#host .bigwin .logo{--fs:6em}
+
+/* ---------- TELEFONO ---------- */
+#phone .hall{width:min(390px,94vw);height:min(800px,88vh);border-radius:44px;border:10px solid #05070d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 16px 20px}
+#phone .logo{--fs:28px;margin-bottom:10px}
+#phone .cab{width:100%;--pad:12px;--r:24px}
+#phone .reels{--rh:112px;--gap:6px}
+#phone .hud{--cols:1fr 1fr;--hf:22px}
+.spin{display:grid;place-items:center;width:96px;aspect-ratio:1;margin:4px auto 0;border-radius:50%;border:0;cursor:pointer;touch-action:manipulation;
+  font:800 17px var(--title);letter-spacing:.06em;color:var(--choc);
+  background:radial-gradient(circle at 50% 30%,#fffbe6,#ffe08a 40%,#c98a2a 75%);box-shadow:0 0 0 4px var(--red-lo),0 0 0 7px var(--gold),0 7px 0 7px #3a0410,0 14px 30px #000a}
+.spin:active{translate:0 4px;box-shadow:0 0 0 4px var(--red-lo),0 0 0 7px var(--gold),0 3px 0 7px #3a0410}
+.spin:disabled{filter:saturate(.4) brightness(.8)}
+.hint{font:700 14px var(--text);color:var(--muted);text-align:center}
+.title-card{width:100%;text-align:center;padding:12px;border-radius:14px;background:#0f1629cc;box-shadow:inset 0 0 0 1px #e8cb7766;opacity:0}
+.title-card small{font:800 11px var(--text);letter-spacing:.14em;color:var(--muted)}
+.title-card strong{display:block;margin:4px 0 2px;font:800 24px/1.1 var(--title);color:var(--gold)}
+.title-card span{font:600 15px/1.35 var(--text);color:var(--cream)}
+#phone .bigwin{--wf:22px}#phone .bigwin .logo{--fs:30px}
+
+/* ---------- TRA LE MANCHE: tabellone delle vincite ---------- */
+#stand .hall{width:min(96vw,calc(86vh*16/9));aspect-ratio:16/9;border-radius:10px;font-size:min(1vw,1.75vh)}
+#stand .wrap{position:absolute;inset:4% 4% 5%;display:grid;grid-template-rows:auto 1fr;justify-items:center}
+#stand .logo{--fs:2.8em;margin-bottom:.3em}
+#stand .cab{width:100%;--pad:1.3em;--r:2em}
+#stand .screen{height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:.8em;padding:1.6em 1.4em 1em}
+.sub{display:flex;justify-content:space-between;font:800 1.4em var(--text);color:var(--muted)}
+.sub b{color:var(--gold)}
+.table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:.7em 1em}
+.line{display:flex;align-items:center;gap:.8em;padding:0 1em 0 .4em;border-radius:.8em;background:linear-gradient(#1b2440,var(--night));box-shadow:inset 0 0 0 1px #e8cb7740;min-width:0}
+.line .chip{--s:3.2em}.line img{width:3em}
+.line b{flex:1;min-width:0;font:800 1.7em var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line em{font:800 1.7em var(--title);font-style:normal;color:var(--gold-hi)}
+.mv{font:800 1.15em var(--text);padding:.15em .5em;border-radius:99px}
+.mv.up{background:#1f6b45;color:#dfffe9}.mv.dn{background:#7a1a26;color:#ffe1e5}.mv.eq{color:var(--muted)}
+.timer{height:.45em;border-radius:99px;background:#0008;overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--cookie),var(--gold-hi));transform-origin:left}
+@media (prefers-reduced-motion:reduce){.cab::before{animation:none}}
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Schermate">
+  <button aria-pressed="true" data-v="host">Maxischermo</button>
+  <button aria-pressed="false" data-v="phone">Telefono</button>
+  <button aria-pressed="false" data-v="stand">Tra le manche</button>
+</nav>
+
+<section class="view on" id="host">
+  <div class="hall">
+    <div class="stage">
+      <div class="side">
+        <ol class="board" aria-label="Dal 6° al 4° posto"></ol>
+        <div class="host-say"><img src="../assets/avatars/ciocco.webp" alt=""><p class="bubble">Signore e signori, si apre il tavolo!</p></div>
+      </div>
+      <div class="slotwrap">
+        <h2 class="logo" data-t="Gran Finale"></h2>
+        <div class="cab"><div class="screen">
+          <div class="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
+          <div class="payline"></div>
+          <div class="hud"><div><small>POSTO</small><strong class="h-pos">?</strong></div><div><small>GIOCATORE</small><strong class="h-name">Il podio sta per girare</strong></div><div><small>PUNTI</small><strong class="h-pts">—</strong></div></div>
+        </div></div>
+        <div class="podium">
+          <div class="pod" data-r="2"><span class="chip s">2</span><span>?</span></div>
+          <div class="pod" data-r="1"><span class="chip g">1</span><span>?</span></div>
+          <div class="pod" data-r="3"><span class="chip b">3</span><span>?</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="bigwin" aria-live="polite"><div class="rays"></div><div class="in"><h3 class="logo" data-t="Big Win"></h3><div class="who"></div><div class="pts"></div></div></div>
+    <canvas class="coins"></canvas>
+  </div>
+</section>
+
+<section class="view" id="phone">
+  <div class="hall">
+    <h2 class="logo" data-t="La tua slot"></h2>
+    <div class="cab"><div class="screen">
+      <div class="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div></div>
+      <div class="payline"></div>
+      <div class="hud"><div><small>POSTO</small><strong class="p-pos">?</strong></div><div><small>PUNTI</small><strong class="p-pts">???</strong></div></div>
+    </div></div>
+    <button class="spin" type="button">SPIN</button>
+    <p class="hint">Nel gioco gira da sola quando Biscotto ti annuncia</p>
+    <div class="title-card"><small>IL TUO TITOLO</small><strong>Artificiere del prato</strong><span>Miglior punteggio nel Prato fiorito</span></div>
+    <div class="bigwin"><div class="rays"></div><div class="in"><h3 class="logo" data-t="Big Win"></h3><div class="pts"></div></div></div>
+    <canvas class="coins"></canvas>
+  </div>
+</section>
+
+<section class="view" id="stand">
+  <div class="hall">
+    <div class="wrap">
+      <h2 class="logo" data-t="Classifica"></h2>
+      <div class="cab"><div class="screen">
+        <p class="sub"><span>Dopo la manche <b>3 di 11</b> · Il Museo</span><span>Pagina <b>1 di 1</b></span></p>
+        <div class="table"></div>
+        <div class="timer"><i></i></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<button class="replay" type="button">↻ Rigioca</button>
+
+<script src="../assets/vendor/gsap.min.js"></script>
+<script>
+{
+const AV = ["beat","bianca","bruto","ciocco","crumb","doppio","fondente","frollo","pepito","vaniglio"];
+const src = (a) => `../assets/avatars/${a}.webp`;
+const P = [["Giulia","Paparazzo d'oro",2140,"bianca"],["Marco","Macchina del tempo",2085,"bruto"],["Sara","Chef stellato",1990,"vaniglio"],
+  ["Luca","Rimonta da brividi",1720,"crumb"],["Anna","Precisione al millimetro",1655,"pepito"],["Pietro","Partenza a razzo",1500,"doppio"],
+  ["Elena","Archivio ambulante",1410,"fondente"],["Davide","Incastro perfetto",1300,"frollo"],["Chiara","Anagrafe vivente",1210,"beat"]];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const vib = (p) => { try { navigator.vibrate?.(p); } catch {} };
+const it = (n) => n.toLocaleString("it");
+
+/* Suoni sintetizzati */
+let ac; const A = () => ac ||= new AudioContext();
+function tone(f, d, at = 0, type = "triangle", vol = .05) { const a = A(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(1e-4, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d); }
+const SFX = { stop: () => { tone(180, .1, 0, "square", .04); tone(90, .16, .01, "sine", .09); },
+  ching: () => [1568, 2093, 2637].forEach((f, i) => tone(f, .5, i * .06, "sine", .05)),
+  win: (big) => (big ? [523, 659, 784, 1047, 784, 1047, 1319, 1568] : [659, 784, 1047]).forEach((f, i) => tone(f, .26, i * .11, "square", .03)) };
+
+/* Logo: una lettera per span (per farle cadere come rulli) */
+function setLogo(el, text) { el.replaceChildren(...[...text].map((c) => Object.assign(document.createElement("span"), { textContent: c === " " ? " " : c }))); el.setAttribute("aria-label", text); }
+$$(".logo").forEach((l) => setLogo(l, l.dataset.t));
+// insegna al neon che si accende lettera per lettera, con uno sfarfallio
+const drop = (tl, el, at) => { const ls = [...el.children]; if (reduce) return; ls.forEach((l) => l.classList.add("off"));
+  ls.forEach((l, i) => { const t = at + .15 + i * .07 + Math.random() * .08; tl.call(() => l.classList.remove("off"), [], t).call(() => l.classList.add("off"), [], t + .05).call(() => l.classList.remove("off"), [], t + .11); }); };
+
+/* Rulli: striscia lunga che finisce sulla cella voluta, con rimbalzo */
+const N = 22;
+function fill(strip, cells, goal) { strip.innerHTML = Array.from({ length: N + 2 }, (_, i) => `<div class="cell">${i === N ? goal : cells[i % cells.length]}</div>`).join(""); }
+function spin(tl, strip, at, dur, onStop) {
+  const end = () => -strip.firstChild.offsetHeight * N;
+  tl.fromTo(strip, { y: 0 }, { y: end, duration: dur, ease: "power2.inOut", onComplete: onStop }, at)
+    .to(strip, { y: () => end() + 14, duration: .07, ease: "power1.out" }, at + dur)
+    .to(strip, { y: end, duration: .32, ease: "back.out(3)" }, at + dur + .07);
+}
+
+/* Pioggia di monete */
+function coins(canvas, sec = 3) {
+  if (reduce) return; const c = canvas.getContext("2d"), r = canvas.getBoundingClientRect(), d = devicePixelRatio;
+  canvas.width = r.width * d; canvas.height = r.height * d; c.setTransform(d, 0, 0, d, 0, 0);
+  const ps = Array.from({ length: 160 }, () => ({ x: Math.random() * r.width, y: -Math.random() * r.height, vy: Math.random() * 3 + 3, s: Math.random() * 6 + 7, a: Math.random() * 6, sp: Math.random() * .2 + .1 }));
+  const end = performance.now() + sec * 1000;
+  (function f(now) { c.clearRect(0, 0, r.width, r.height);
+    for (const p of ps) { p.vy += .12; p.y += p.vy; p.a += p.sp; const w = Math.abs(Math.cos(p.a)) * p.s;
+      c.fillStyle = "#8a6220"; c.beginPath(); c.ellipse(p.x, p.y, w + 1.5, p.s, 0, 0, 7); c.fill();
+      c.fillStyle = "#ffe08a"; c.beginPath(); c.ellipse(p.x, p.y, w, p.s - 1.5, 0, 0, 7); c.fill(); }
+    if (now < end) requestAnimationFrame(f); else c.clearRect(0, 0, r.width, r.height); })(performance.now());
+}
+
+/* Scritta a livelli: 3° BIG WIN, 2° MEGA WIN, 1° JACKPOT */
+const TIER = { 3: ["Big Win", ""], 2: ["Mega Win", ""], 1: ["Jackpot", "red"] };
+function bigwin(tl, root, rank, at, who, pts) {
+  const bw = $(".bigwin", root), logo = $(".logo", bw);
+  tl.call(() => { setLogo(logo, TIER[rank][0]); logo.className = `logo ${TIER[rank][1]}`; if ($(".who", bw)) $(".who", bw).innerHTML = who; SFX.win(rank === 1); if (rank === 1) coins($(".coins", root), 4);
+      if (!reduce) gsap.from(logo.children, { scale: 0, yPercent: 60, duration: .5, ease: "back.out(3)", stagger: .05 }); }, [], at)
+    .fromTo(bw, { opacity: 0 }, { opacity: 1, duration: .25 }, at)
+    .fromTo($(".rays", bw), { rotate: 0 }, { rotate: 40, duration: 3, ease: "none" }, at)
+    .fromTo({ v: 0 }, { v: 0 }, { v: pts, duration: 1.2, ease: "power2.out", onUpdate() { $(".pts", bw).textContent = `${it(Math.round(this.targets()[0].v))} pt`; } }, at + .3)
+    .to(bw, { opacity: 0, duration: .35 }, at + (rank === 1 ? 3.6 : 2.4));
+}
+
+/* ---------- Maxischermo ---------- */
+function host() {
+  const root = $("#host"), say = (t) => () => $(".bubble", root).textContent = t, strips = $$(".strip", root), reels = $$(".reel", root);
+  $(".board", root).innerHTML = P.slice(3, 6).reverse().map(([n, t, s, a], i) => `<li class="row"><span class="chip k">${6 - i}</span><img src="${src(a)}" alt=""><div><b>${n}</b><small>${t}</small></div><em>${it(s)}</em></li>`).join("");
+  const imgs = AV.map((a) => `<img src="${src(a)}" alt="">`);
+  strips.forEach((s, j) => fill(s, imgs.slice(j * 3).concat(imgs), imgs[(j * 3 + 1) % 10]));
+  const tl = gsap.timeline();
+  drop(tl, $(".slotwrap > .logo", root), 0);
+  tl.call(say("Signore e signori, si apre il tavolo!"), [], 0)
+    .from(".cab", { scale: .9, opacity: 0, duration: .7, ease: "power3.out" }, .2)
+    .from(".row", { x: "-40vw", rotate: -20, duration: .6, ease: "power3.out", stagger: { each: .8, onStart: SFX.stop } }, 1)
+    .call(say("Per un pelo fuori dal podio: Luca!"), [], 2.8);
+  [P[2], P[1], P[0]].forEach(([n, t, s, a], k) => {
+    const rank = 3 - k, at = 4.2 + k * 6, slow = rank === 1 ? .9 : 0, chip = ["", "g", "s", "b"][rank];
+    tl.call(() => { say(rank === 1 ? "E il vincitore della serata è…" : rank === 2 ? "Medaglia d'argento…" : "Medaglia di bronzo…")();
+      strips.forEach((st, j) => fill(st, imgs.slice((j + k) % 10).concat(imgs), `<img src="${src(a)}" alt="">`));
+      $(".h-pos", root).textContent = "?"; $(".h-name", root).textContent = "Gira…"; $(".h-pts", root).textContent = "—";
+      reels.forEach((r) => r.classList.remove("win")); }, [], at)
+      .set(".payline", { opacity: 0 }, at);
+    strips.forEach((st, i) => spin(tl, st, at + .1, 1.5 + i * .45 + slow, () => { SFX.stop(); reels[i].classList.add("win"); }));
+    const win = at + 2.6 + slow;
+    tl.to(".payline", { opacity: 1, duration: .06, repeat: 5, yoyo: true }, win)
+      .call(() => { SFX.ching(); $(".h-pos", root).textContent = `${rank}°`; $(".h-name", root).textContent = n; $(".h-pts", root).textContent = it(s); say(`${n}! ${t}!`)();
+        const pod = $(`.pod[data-r="${rank}"]`, root); pod.lastChild.textContent = n; pod.classList.add("on"); }, [], win)
+      .from(".hud strong", { scale: 1.4, duration: .4, ease: "back.out(3)", stagger: .06 }, win)
+      .fromTo(`.pod[data-r="${rank}"]`, { y: -30 }, { y: 0, duration: .6, ease: "bounce.out" }, win + .1);
+    bigwin(tl, root, rank, win + .5, `<span class="chip ${chip}">${rank}</span><img src="${src(a)}" alt="">${n}`, s);
+  });
+  return tl;
+}
+
+/* ---------- Telefono ---------- */
+function phone() {
+  const root = $("#phone"), strips = $$(".strip", root), reels = $$(".reel", root), btn = $(".spin", root);
+  const imgs = AV.map((a) => `<img src="${src(a)}" alt="">`), nums = ["1","2","3","4","5","7","8","9"].map((x) => `<b>${x}</b>`), suits = ["♠","♥","♦","♣"].map((x, i) => `<b class="${i % 3 ? "red" : ""}">${x}</b>`);
+  fill(strips[0], imgs, imgs[5]); fill(strips[1], nums, "<b>6</b>"); fill(strips[2], suits, '<b class="red">♥</b>');
+  const intro = gsap.timeline(); drop(intro, $(".logo", root), 0); intro.from(".cab", { y: 40, opacity: 0, duration: .6, ease: "power3.out" }, .2).from(".spin", { scale: 0, duration: .5, ease: "back.out(2.5)" }, .6);
+  const tl = gsap.timeline({ paused: true });
+  strips.forEach((st, i) => spin(tl, st, 0, 1.1 + i * .5, () => { SFX.stop(); reels[i].classList.add("win"); vib(i < 2 ? 25 : [60, 40, 160]); }));
+  tl.to(".payline", { opacity: 1, duration: .06, repeat: 5, yoyo: true }, 2.3)
+    .call(() => { SFX.ching(); $(".p-pos", root).textContent = "6°"; $(".p-pts", root).textContent = it(1500); }, [], 2.3);
+  bigwin(tl, root, 3, 2.7, "", 1500);
+  tl.to(".title-card", { opacity: 1, y: 0, duration: .5, ease: "back.out(2)" }, 5.3);
+  gsap.set(".title-card", { y: 16 });
+  btn.disabled = false; btn.onclick = () => { btn.disabled = true; tl.play(0); };
+  return intro;
+}
+
+/* ---------- Tra le manche ---------- */
+function stand() {
+  const root = $("#stand"), mv = [2, -1, 0, 3, -2, 0, 1, -1, 0];
+  $(".table", root).innerHTML = P.map(([n, , s, a], i) => `<div class="line"><span class="chip ${["g","s","b"][i] || "k"}">${i + 1}</span><img src="${src(a)}" alt=""><b>${n}</b><span class="mv ${mv[i] > 0 ? "up" : mv[i] < 0 ? "dn" : "eq"}">${mv[i] > 0 ? "▲" + mv[i] : mv[i] < 0 ? "▼" + -mv[i] : "="}</span><em>${it(s)}</em></div>`).join("");
+  const tl = gsap.timeline();
+  drop(tl, $(".logo", root), 0);
+  tl.from(".cab", { scale: .92, opacity: 0, duration: .6, ease: "power3.out" }, .1)
+    .from(".line", { rotateX: -90, opacity: 0, transformOrigin: "50% 0", duration: .5, ease: "back.out(1.8)", stagger: { each: .08, from: "end", onStart: () => tone(1400, .03, 0, "square", .015) } }, .5)
+    .from(".line .chip", { rotate: -180, scale: 0, duration: .5, ease: "back.out(2)", stagger: { each: .08, from: "end" } }, .6)
+    .from(".mv.up,.mv.dn", { scale: 0, duration: .35, ease: "back.out(3)", stagger: .05 })
+    .fromTo(".timer i", { scaleX: 1 }, { scaleX: 0, duration: 10, ease: "none" });
+  return tl;
+}
+
+const RUN = { host, phone, stand };
+let cur = "host", tl;
+function show(v) {
+  cur = v; tl?.kill(); gsap.globalTimeline.clear(); gsap.set("#host *, #phone *, #stand *", { clearProps: "all" });
+  $$(".logo .off").forEach((l) => l.classList.remove("off"));
+  $$(".view").forEach((s) => s.classList.toggle("on", s.id === v));
+  $$(".tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+  $$(".pod").forEach((p) => { p.classList.remove("on"); p.lastChild.textContent = "?"; });
+  $$(".reel").forEach((r) => r.classList.remove("win"));
+  $(".p-pos").textContent = "?"; $(".p-pts").textContent = "???";
+  tl = RUN[v](); if (reduce) tl.progress(1);
+}
+$$(".tabs button").forEach((b) => b.onclick = () => show(b.dataset.v));
+$(".replay").onclick = () => show(cur);
+show("host");
+}
+</script>
+</body>
+</html>

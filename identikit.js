@@ -1,4 +1,4 @@
-// Manche 6 di Cultura generale: "Identikit". 6 sospettati in sagoma nera, 5 indizi ogni 15 s, Biscotto presenta.
+// Manche 6 di Cultura generale: "Identikit". 6 sospettati in sagoma nera, 5 indizi ogni 11 s, Biscotto presenta.
 // app.js chiama window.goIdentikit (a ogni aggiornamento dello stato) e window.goIdentikitTick (10 volte al secondo).
 // Tutti i tempi vengono dal server (remaining/untilStart calcolati da app.js con server_now): schermo e telefoni vanno insieme.
 import { createSprite } from "./mascot.js";

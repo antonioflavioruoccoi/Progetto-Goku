@@ -3,9 +3,9 @@
 // così TV e telefoni vanno insieme e un ricaricamento riprende dal punto giusto. Audio solo sull'host.
 import { createSprite } from './mascot.js';
 import { h, reduce, vibrateIfActive } from './round-kit.js';
-import { playSigla, stopSigla } from './sigla-audio.js';
+import { playSigla, stopSigla, SLOW } from './sigla-audio.js';
 
-const END = 18.4;
+const END = 18.4; // durata in tempo-timeline; a schermo dura END * SLOW secondi
 const st = { key: '', root: null, tl: null, raf: 0, sprite: null, poses: [], talks: [], counts: [] };
 
 // ---------- scena ----------
@@ -231,7 +231,7 @@ function open(snap, isHost, tools, from) {
   const L = measure(manche.length), cues = [], cue = (t, kind, x) => cues.push({ t, kind, ...x });
   d.root.style.setProperty('--hx', `${L.heroX}px`);
   d.root.style.setProperty('--hy', `${L.heroY}px`);
-  const tl = gsap.timeline({ paused: true, onComplete: close });
+  const tl = gsap.timeline({ paused: true, onComplete: close }).timeScale(1 / SLOW);
   scene1(tl, d, cue, L);
   scene2(tl, d, cue, L);
   const t4 = scene4(tl, d, cue, L, scene3(tl, d, cue, L));
@@ -240,8 +240,10 @@ function open(snap, isHost, tools, from) {
   st.root = d.root;
   st.tl = tl;
   st.poses.sort((a, b) => a[0] - b[0]);
-  tl.seek(from, true).play();
-  if (isHost) playSigla(cues.sort((a, b) => a.t - b.t), from);
+  tl.seek(from / SLOW, true).play();
+  // i cue sono in tempo-timeline: li porto in secondi reali, come `from`
+  const reali = cues.map(c => ({ ...c, t: c.t * SLOW, ...(c.until && { until: c.until * SLOW }), ...(c.dur && { dur: c.dur * SLOW }) }));
+  if (isHost) playSigla(reali.sort((a, b) => a.t - b.t), from);
   vibrateIfActive([30, 40, 30]);
   frame();
 }
@@ -256,5 +258,5 @@ window.goSigla = (snap, isHost, tools) => {
   close();
   const offset = (snap.server_now ? new Date(snap.server_now).getTime() : Date.now()) - Date.now();
   const from = (Date.now() + offset - new Date(room.sigla_at).getTime()) / 1000;
-  if (from > -2 && from < END - .5) open(snap, isHost, tools, Math.max(0, from));
+  if (from > -2 && from < END * SLOW - .5) open(snap, isHost, tools, Math.max(0, from));
 };

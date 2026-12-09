@@ -98,6 +98,7 @@ assets/flags/vn.svg
 assets/flags/za.svg
 assets/fonts/caveat-latin.woff2
 assets/fonts/fraunces-latin.woff2
+assets/fonts/monoton.woff2
 assets/fonts/pixelify-sans.woff2
 assets/fonts/press-start-2p.woff2
 assets/fonts/space-mono-700-latin.woff2
@@ -677,6 +678,12 @@ assets/vendor/Draggable.min.js
 assets/vendor/gsap.min.js
 atlante.css
 atlante.js
+audio/musica/accel1.m4a
+audio/musica/accel2.m4a
+audio/musica/ambient.m4a
+audio/musica/drone.m4a
+audio/musica/loop.m4a
+audio/musica/risposta.m4a
 avatar.css
 avatar.js
 bonus.css
@@ -723,6 +730,7 @@ dashboard.css
 dashboard.js
 finale.css
 finale.js
+flashback-verdict.js
 flashback.css
 flashback.js
 game.js
@@ -736,7 +744,10 @@ mascot.js
 museo.css
 music.css
 music.js
+musica.js
 pbl.085.fomantis.png
+pelo-verdict.js
+pelo.js
 play/index.html
 pokeball.webp
 pokemon-firered-leafgreen-font-recreation-web.otf

@@ -214,6 +214,33 @@ chronologyList.addEventListener("keydown", (event) => {
     (moveChronologyCard(card, target), card.focus());
 });
 var tr = () => [...chronologyOrder];
+// "Ci scommetto!": raddoppia i punti del round, una volta sola in tutta la manche (il server lo verifica)
+var chronologyBet = !1,
+  chronologyBetBtn,
+  chronologyBetsEl;
+function renderChronologyBet(e, t, o, r, s, c) {
+  let used = !!r && o.bets_used.includes(r.user_id);
+  if (!t && !chronologyBetBtn) {
+    chronologyBetBtn = U("button", "chronology-bet", "Ci scommetto! x2");
+    chronologyBetBtn.type = "button";
+    chronologyBetBtn.addEventListener("click", () => {
+      chronologyBet = !chronologyBet;
+      navigator.vibrate?.(chronologyBet ? [15, 40, 15] : 10);
+    });
+    z("send").before(chronologyBetBtn);
+  }
+  if (chronologyBetBtn) {
+    chronologyBetBtn.setAttribute("aria-pressed", String(chronologyBet));
+    chronologyBetBtn.hidden = s || c || used || !r;
+  }
+  if (!t) return;
+  if (!chronologyBetsEl) z("instruction").after((chronologyBetsEl = U("p", "chronology-bets")));
+  let names = e.players.filter((p) => o.bets.includes(p.user_id)).map((p) => p.nickname),
+    key = names.join("|") + s;
+  if (chronologyBetsEl.dataset.key === key) return;
+  chronologyBetsEl.dataset.key = key;
+  chronologyBetsEl.replaceChildren(...names.map((n) => U("span", "chronology-chip", s ? `${n} x2` : n)));
+}
 function nr(e, t) {
   let { room: n, chronology: o, me: r } = e,
     a = `${n.id}/${n.round}/${t}`,
@@ -221,7 +248,7 @@ function nr(e, t) {
     i = a !== qt,
     c = !!r?.done;
   if (i) {
-    (qt && za(), (qt = a), (chronologyNote = ""));
+    (qt && za(), (qt = a), (chronologyNote = ""), (chronologyBet = !1));
     let l = o.category.split(" ").map((p, g, u) => {
       let f = U("span", "", p + (g < u.length - 1 ? " " : ""));
       return (f.style.setProperty("--i", g), f);
@@ -266,7 +293,8 @@ function nr(e, t) {
       chronologyList.removeAttribute("data-sorting"),
       chronologyCards.forEach((u) => u.removeAttribute("data-dragging")));
     let l = new Map(o.items.map((u) => [u.id, u])),
-      p = o.correct;
+      p = o.correct,
+      bet = !!r && o.bets.includes(r.user_id);
     for (let u of chronologyCards) {
       let f = Number(u.dataset.item),
         d = chronologyOrder.indexOf(f),
@@ -280,7 +308,7 @@ function nr(e, t) {
         ),
         he(
           u.querySelector(".chronology-detail"),
-          t || !c ? "" : y ? `+${o.points_per_match}` : "0",
+          t || !c ? "" : y ? `+${o.points_per_match * (bet ? 2 : 1)}` : "0",
         ),
         !t && c && (u.dataset.result = y ? "correct" : "wrong"),
         t ||
@@ -307,12 +335,13 @@ function nr(e, t) {
       }
     } else chronologyList.replaceChildren(...g);
   }
+  renderChronologyBet(e, t, o, r, s, c);
   (t ||
     (s
       ? he(
           z("status"),
           c
-            ? `${r.points / o.points_per_match}/4 posizioni giuste \xB7 +${r.points} punti`
+            ? `${r.points / o.points_per_match / (o.bets.includes(r.user_id) ? 2 : 1)}/4 posizioni giuste \xB7 +${r.points} punti${o.bets.includes(r.user_id) ? " (x2)" : ""}`
             : "Risposta non inviata \xB7 0 punti",
         )
       : c
@@ -330,6 +359,7 @@ function or(e, t, n, o) {
     f = g ? a.ranking_ms - t : 0,
     d = p && !l ? Math.max(0, t - s) : o,
     m = Math.max(0, chronologyCards.length - Math.ceil(d / a.card_interval_ms)),
+    k,
     y = d > 0;
   (Ce.toggleAttribute("data-intro", y),
     Ce.toggleAttribute("data-category-only", m <= 0),
@@ -372,11 +402,15 @@ function or(e, t, n, o) {
     (z("progress").firstElementChild.style.transform =
       `scaleX(${u ? 0 : Math.min(1, t / (g ? a.ranking_ms : s))})`),
     chronologyCards.forEach((v, A) => v.toggleAttribute("data-present", A < m)),
+    // soluzione: una carta ogni reveal_step_ms, dalla più vecchia, sul tempo del server
+    (k = !l || !a.reveal_at || g ? 9 : Math.floor((Date.now() + Dt - a.reveal_at) / a.reveal_step_ms) + 1),
+    chronologyCards.forEach((v) => v.toggleAttribute("data-shown", Number(v.style.getPropertyValue("--reveal")) < k)),
     !e.can_control)
   ) {
     for (let v of chronologyCards) v.disabled = !canSortChronology;
     for (let d of chronologyDrags)
       d.enabled() !== canSortChronology && d.enabled(canSortChronology);
     z("send").disabled = !canSortChronology || chronologyOrder.length !== 4;
+    if (chronologyBetBtn) chronologyBetBtn.disabled = !canSortChronology;
   }
 }

@@ -2,6 +2,7 @@
 // app.js chiama window.goCartolina (a ogni aggiornamento dello stato) e window.goCartolinaTick (10 volte al secondo).
 // Punti, foto e soluzione arrivano dal server; cartina (MapLibre) e testi d'epoca sono i file della prova locale in cartolina/, caricati solo qui.
 import { calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
+import { createSprite } from "./mascot.js";
 const BASE = "/cartolina/", Z0 = 14, START_YEAR = 1950;
 const stage = el("cartolina-stage"), board = el("ct-board"), card = el("ct-card"), range = el("ct-range"), sendBtn = el("ct-send");
 const color = (id) => `hsl(${[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 85% 64%)`;
@@ -94,6 +95,78 @@ function stampRain(n) {
   }
 }
 
+/* ---------- Biscotto postino: consegna la cartolina (solo maxischermo) ---------- */
+const LINES = ["Cartolina per voi! Firmato: il passato.", "Posta in arrivo, niente bollette!", "Consegna espressa dal secolo scorso.", "Una cartolina, francobollo già pagato."];
+const postino = (() => {
+  let box, sprite, say, tl;
+  const dress = (ctx) => {
+    const px = (x, y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, hh); };
+    // cappello da postino: calotta blu, fascia e visiera, stemma giallo
+    px(17, 14, 15, 1, "#542812"); px(15, 15, 19, 5, "#542812");
+    px(18, 15, 13, 5, "#2d4a8a"); px(16, 17, 17, 3, "#2d4a8a"); px(16, 19, 17, 1, "#e8cb77");
+    px(14, 20, 21, 2, "#542812"); px(15, 20, 19, 1, "#1d2f5c"); px(22, 16, 5, 2, "#f5c542");
+    // tracolla e borsa di cuoio sul fianco sinistro
+    for (let k = 0; k < 18; k++) px(32 - k, 38 + (k * 0.5 | 0), 2, 1, "#7a4a1e");
+    px(3, 43, 12, 10, "#542812"); px(4, 44, 10, 8, "#a8662a"); px(4, 44, 10, 3, "#c98a45"); px(8, 46, 2, 2, "#f5c542");
+  };
+  const draw = (o) => { sprite.draw(o); dress(sprite.canvas.getContext("2d")); };
+  const unhide = () => { card.style.visibility = ""; };
+  return {
+    stop() { tl?.kill(); tl = null; if (box) box.hidden = true; unhide(); },
+    // true se parte la scenetta (la cartolina arriva con lui), false con "riduci movimento"
+    start() {
+      this.stop();
+      if (calm() || !window.gsap) return false;
+      if (!box) {
+        box = make("div", "ct-postino");
+        sprite = createSprite("biscotto");
+        sprite.canvas.setAttribute("aria-hidden", "true");
+        say = make("p", "ct-say");
+        say.setAttribute("aria-hidden", "true");
+        box.append(say, sprite.canvas);
+        el("ct-board").append(box);
+      }
+      const gs = window.gsap, o = { ph: 0, t: 0 };
+      box.hidden = false;
+      say.textContent = LINES[Math.floor(Math.random() * LINES.length)];
+      card.style.visibility = "hidden";
+      gs.set(say, { opacity: 0 });
+      tl = gs.timeline({ onComplete: () => { box.hidden = true; } });
+      tl.fromTo(box, { xPercent: -320 }, { xPercent: 0, duration: 1, ease: "power1.out" })
+        .fromTo(o, { ph: 0 }, { ph: 16, duration: 1, ease: "none", onUpdate: () => draw({ state: "walk", phase: o.ph }) }, 0)
+        .call(() => { unhide(); restart(card, "arrive"); sfx.slap(); draw({ state: "point" }); }, null, 1)
+        .fromTo(say, { scale: .6, opacity: 0, transformOrigin: "30% 100%" }, { scale: 1, opacity: 1, duration: .4, ease: "back.out(2)" }, 1.05)
+        .fromTo(o, { t: 0 }, { t: 1.6, duration: 1.6, ease: "none", onUpdate: () => draw({ state: "wave", time: o.t }) }, 1.5)
+        .to(say, { opacity: 0, duration: .25 }, 3)
+        .fromTo(o, { ph: 0 }, { ph: 14, duration: 1, ease: "none", onUpdate: () => draw({ state: "walk", phase: o.ph }) }, 3.1)
+        .to(box, { xPercent: -320, duration: 1, ease: "power1.in" }, 3.1);
+      draw({ state: "walk", phase: 0 });
+      return true;
+    },
+  };
+})();
+
+/* ---------- Telefono: "Guarda la foto" a schermo intero (solo domanda e soluzione, mai durante il 3-2-1) ---------- */
+const photoBtn = make("button", "ct-photo-btn");
+photoBtn.type = "button";
+photoBtn.hidden = true;
+photoBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>Guarda la foto';
+const zoom = make("div", "ct-zoom"), zoomImg = make("img");
+zoom.hidden = true;
+zoom.setAttribute("role", "dialog");
+zoom.setAttribute("aria-label", "Foto della cartolina");
+zoomImg.alt = "Foto della cartolina da indovinare";
+zoom.append(zoomImg, Object.assign(make("button", "ct-zoom-x", "Chiudi"), { type: "button" }));
+el("ct-board").append(photoBtn);
+stage.append(zoom);
+const closeZoom = () => { zoom.hidden = true; };
+photoBtn.addEventListener("click", () => {
+  zoomImg.src = `${BASE}foto/${q().photo}.jpg`;
+  zoom.hidden = false;
+  if (!calm() && window.gsap) window.gsap.fromTo(zoomImg, { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: "back.out(1.4)", clearProps: "transform,opacity" });
+});
+zoom.addEventListener("click", closeZoom);
+
 /* ---------- nuova cartolina ---------- */
 async function setupRound(s) {
   const key = `${s.room.id}/${s.room.round}`;
@@ -134,7 +207,7 @@ function resetHost(s) {
   card.querySelector(".postmark")?.remove();
   card.removeAttribute("style");
   card.className = "postcard";
-  restart(card, "arrive");
+  if (!postino.start()) restart(card, "arrive");
   el("ct-place").textContent = "?";
   el("ct-place").classList.remove("write");
   el("ct-table").classList.remove("clear");
@@ -163,6 +236,7 @@ function renderMailbox(s) {
 
 // Rivelazione: timbro postale, zoom out dalla foto al globo, pin dei giocatori con linee di posta aerea, punti, classifica
 function hostReveal(s) {
+  postino.stop();
   const t = s.cartolina.truth, picks = s.cartolina.picks, mine = (seq = {});
   const at = (ms, fn) => setTimeout(() => seq === mine && roundKey === `${s.room.id}/${s.room.round}` && fn(), calm() ? Math.min(ms, 300) : ms);
   map.jumpTo({ center: [t.lon, t.lat], zoom: Z0, bearing: 0 });
@@ -448,6 +522,8 @@ window.goCartolinaTick = (s, remaining, untilStart) => {
   const revealed = !!s.cartolina.truth, paused = s.room.phase === "paused";
   intro = !revealed && untilStart > 0;
   stage.toggleAttribute("data-intro", intro);
+  photoBtn.hidden = host || intro;
+  if (intro) closeZoom();
   setText(el("ct-count3"), intro ? String(Math.ceil(untilStart / 1000)) : "");
   const sec = Math.ceil((revealed ? 0 : intro ? untilStart : remaining) / 1000);
   setText(el("ct-seconds"), pad2(sec));

@@ -42,6 +42,12 @@ function bn(e) {
     t
   );
 }
+// la cima del gradone: fiore, risposta, punti (il fianco di terra è un altro span)
+function gradoneFace(name) {
+  let f = U("span", "meadow-face");
+  f.append(bn("meadow-option-flower"), U("span", "meadow-name", name), U("span", "meadow-detail"));
+  return f;
+}
 // la mina mezza sepolta: si vede solo con data-boom
 function mineIcon(n) {
   let g = n("g", { class: "meadow-mine" });
@@ -95,7 +101,7 @@ function Va(e, t) {
         (a.dataset.option = n),
         a.style.setProperty("--i", r),
         a.toggleAttribute("data-long", o.length > 36),
-        a.append(bn("meadow-option-flower"), U("span", "meadow-name", o), U("span", "meadow-detail")),
+        a.append(U("span", "meadow-tuft a"), U("span", "meadow-tuft b"), gradoneFace(o), U("span", "meadow-cliff")),
         a
       );
     })),

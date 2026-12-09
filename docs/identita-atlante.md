@@ -25,3 +25,6 @@ Decisa il 2026-12-06. Anteprima: `proposte/identita-m1-m2-m4.html` (proposta A; 
 - `presenter.js`: il Biscotto presentatore (fumetto, scenette, battute a tempo) condiviso da Cronologia (`cronologia.js`) e Prato fiorito (`prato.js`).
 - `app.js`: classe `atlas` sul body per le manche 1, 2, 4 (la classe `chronology-quiz` è condivisa da molte manche, quindi non basta).
 - Collegati in `play/ host/ admin/ invite/index.html` e in `.claude/deploy-files.txt`. Server non toccato.
+
+## Popolazione: "Contro il branco!" (2026-12-09)
++50 a chi risponde giusto quando almeno il 75% di chi ha risposto (minimo 4 risposte) sbaglia. Calcolo in `server/modules/population.js` (`score`); badge animato GSAP in `popolazione.js` (telefono: "+50" con vibrazione; schermo grande: quanti giocatori), stile in `atlante.css`. Test: `server/branco.test.mjs`.

@@ -148,7 +148,7 @@ html:has(body.cartolina-quiz.player), body.cartolina-quiz.player { overflow: hid
 @keyframes ct-fly { 20% { transform: translateY(8px) rotate(-6deg); } to { transform: translate(-30vw, -90vh) rotate(-30deg) scale(.4); opacity: 0; } }
 
 /* solo maxischermo / solo telefono */
-#cartolina-stage.is-host :is(#ct-side, #ct-hint, #ct-over, #ct-rotate) { display: none; }
+#cartolina-stage.is-host :is(#ct-side, #ct-hint, #ct-over, #ct-rotate, .ct-photo-btn, .ct-zoom) { display: none; }
 #cartolina-stage:not(.is-host) :is(#ct-card, #ct-table, #ct-mailbox, #ct-results, #ct-count) { display: none; }
 
 /* ---------- telefono: cartina a sinistra, rotella a destra (in orizzontale) ---------- */
@@ -221,3 +221,18 @@ html:has(body.cartolina-quiz.player), body.cartolina-quiz.player { overflow: hid
 }
 #ct-rotate #ct-rotate-tip { max-width: 30ch; padding: 10px 14px; border: 1px solid var(--gold); border-radius: 12px; font-size: .95rem; }
 #ct-rotate #ct-rotate-tip b { display: inline; font-size: inherit; margin: 0; color: var(--gold); }
+
+/* Biscotto postino (maxischermo): entra da sinistra, consegna e se ne va */
+.ct-postino { position: absolute; left: clamp(8px, 2cqw, 30px); bottom: 56px; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+.ct-postino canvas { width: clamp(70px, 9cqw, 170px); height: auto; image-rendering: pixelated; }
+.ct-say { position: relative; margin: 0; max-width: clamp(130px, 15cqw, 280px); padding: 8px 12px; border-radius: 12px; background: var(--paper); color: var(--paper-ink); font: 700 clamp(.85rem, 1.2vw, 1.15rem)/1.25 var(--cg-text, system-ui); text-wrap: balance; overflow-wrap: anywhere; }
+.ct-say::after { content: ""; position: absolute; top: 100%; left: 28px; border: 8px solid transparent; border-top-color: var(--paper); border-bottom: 0; }
+
+/* Telefono: pulsante e foto a schermo intero */
+.ct-photo-btn { position: absolute; left: 8px; bottom: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border: 1px solid var(--gold); border-radius: 99px; background: rgb(15 22 41 / .88); color: var(--gold); font: 800 .85rem/1 var(--cg-text, system-ui); }
+.ct-photo-btn:active { transform: scale(.96); }
+.ct-photo-btn:focus-visible, .ct-zoom-x:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.ct-zoom { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 8px; background: rgb(5 8 18 / .96); }
+.ct-zoom img { max-width: 100%; max-height: calc(100svh - 16px); object-fit: contain; border: 8px solid var(--paper); border-radius: 3px; box-sizing: border-box; }
+.ct-zoom-x { position: absolute; top: 8px; right: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--gold); color: var(--gold-ink); font: 800 .9rem/1 var(--cg-text, system-ui); }
+.ct-zoom[hidden], .ct-postino[hidden] { display: none; }

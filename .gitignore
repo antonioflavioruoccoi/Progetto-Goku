@@ -1,0 +1,14 @@
+/graphify-out/
+.claude/settings.local.json
+
+# Moooseca!: anteprime audio protette da diritto d'autore, solo in locale
+/Moooseca canzoni/
+/moooseca/audio/
+
+# Peso inutile per git status e ricerche
+/archivio/
+.wrangler/
+.DS_Store
+__pycache__/
+/screenshots/
+/proposte/

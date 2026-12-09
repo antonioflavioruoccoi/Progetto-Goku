@@ -2,7 +2,8 @@
 // Ogni giro: 10 s di ascolto, 10 s per scrivere a musica ferma, 2 s di risultati e 3-2-1. Tempi e punti decisi dal server.
 // app.js chiama window.goMusic (a ogni aggiornamento dello stato) e window.goMusicTick (10 volte al secondo).
 // Solo il maxischermo suona: audio in assets/moooseca/<id>-<giro>.mp3 e <id>-full.mp3 per la rivelazione. Prova locale: moooseca/.
-import { el, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
+import { calm, el, h as make, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
+import { createSprite } from "./mascot.js";
 const stage = el("music-stage"), tt = stage.querySelector(".mu-tt"), input = el("mu-q"), sendBtn = el("mu-send");
 const AUDIO = new URL("../assets/moooseca/", document.baseURI);
 const RESULT_MS = 2000, GO_MS = 800;
@@ -16,6 +17,54 @@ let audio = [], full = null, wanted = null, searchAbort = null, searchTimer = 0;
 
 const x = () => state.music;
 const player = () => !host && !!state?.me;
+
+/* ---------- Apertura: Biscotto direttore d'orchestra (solo maxischermo, solo al primo giro, durante il 3-2-1) ---------- */
+let maestro = null;
+function dressConductor(ctx) {
+  const px = (x, y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, hh); };
+  for (let k = 0; k < 9; k++) { // camicia bianca tra i risvolti neri del frac
+    px(19 + k * .6, 38 + k, 10 - k * 1.2, 1, "#fbf8f2");
+    px(16 + k * .6, 38 + k, 3, 1, "#1a1014");
+    px(29 - k * .6, 38 + k, 3, 1, "#1a1014");
+  }
+  px(20, 38, 4, 3, "#c0392f"); px(25, 38, 4, 3, "#c0392f"); px(24, 39, 1, 1, "#7a1f18"); // papillon
+}
+function drawConductor(m, beat) {
+  m.sprite.draw({ state: "count", beat, time: 0 });
+  const ctx = m.sprite.canvas.getContext("2d");
+  dressConductor(ctx);
+  const rad = (70 + 90 * beat) * Math.PI / 180, hx = Math.round(38 + Math.sin(rad) * 8), hy = Math.round(34 + Math.cos(rad) * 8);
+  for (let i = 0; i < 9; i++) { ctx.fillStyle = i > 6 ? "#ffd84a" : "#fbf8f2"; ctx.fillRect(Math.min(47, hx + 1 + i * .7 | 0), hy - 2 - i, 1, 1); } // bacchetta
+}
+function conduct(round) {
+  const gs = window.gsap;
+  if (!host || round !== 1 || maestro || calm() || !gs) return;
+  const box = make("div", "mu-maestro"), say = make("p", "mu-say", "Silenzio in sala: si comincia!");
+  const sprite = createSprite("biscotto");
+  sprite.canvas.setAttribute("aria-hidden", "true");
+  box.setAttribute("aria-hidden", "true");
+  box.append(say, sprite.canvas);
+  stage.append(box);
+  const m = maestro = { box, sprite, beat: 0 };
+  drawConductor(m, 0);
+  const tl = (m.tl = gs.timeline());
+  tl.fromTo(sprite.canvas, { xPercent: -160 }, { xPercent: 0, duration: .6, ease: "back.out(1.4)" })
+    .fromTo(say, { scale: .6, opacity: 0, transformOrigin: "50% 100%" }, { scale: 1, opacity: 1, duration: .4, ease: "back.out(2)" }, .3);
+  const bar = gs.timeline({ repeat: 3 });
+  bar.call(() => tone(660, .07, { type: "triangle", vol: .05 }))
+    .to(m, { beat: 1, duration: .22, ease: "power2.out", onUpdate: () => drawConductor(m, m.beat) }, 0)
+    .to(sprite.canvas, { y: -5, duration: .22, ease: "power2.out" }, 0)
+    .to(m, { beat: 0, duration: .28, ease: "power3.in", onUpdate: () => drawConductor(m, m.beat) }, .22)
+    .to(sprite.canvas, { y: 0, duration: .28, ease: "bounce.out" }, .22);
+  tl.add(bar, .7);
+}
+function endConduct() {
+  if (!maestro) return;
+  const { box, tl } = maestro;
+  maestro = null;
+  tl.kill();
+  window.gsap.to(box, { opacity: 0, duration: .25, onComplete: () => box.remove() });
+}
 
 // Dove siamo nella canzone: giro, ascolto / scrittura / risultati / 3-2-1, millisecondi rimasti
 function where(remaining, untilStart) {
@@ -336,6 +385,8 @@ window.goMusicTick = (s, remaining, untilStart) => {
   renderLayers(w.kind === "reveal" ? x().layers.length : w.step, w.kind === "play" && !paused);
   renderTime(w);
   tt.classList.toggle("on", (w.kind === "play" || w.kind === "reveal") && !paused);
+  if (w.kind === "intro") conduct(s.room.round);
+  else endConduct();
   countBig(host && w.kind === "intro" || host && w.kind === "count" ? String(w.n) : host && w.go ? "VIA!" : "", !!w.go);
   if (host) {
     renderBoard(w);

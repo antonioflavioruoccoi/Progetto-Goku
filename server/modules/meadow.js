@@ -80,7 +80,8 @@ function drawMeadow() {
 __name(drawMeadow, "drawMeadow");
 var meadowPerfect = /* @__PURE__ */ __name((items, choice) => choice.length === items.length - 1 && !items.some((item) => item.bomb && choice.includes(item.id)), "meadowPerfect");
 var meadowPoints = /* @__PURE__ */ __name((items, choice) => items.some((item) => item.bomb && choice.includes(item.id)) ? 0 : choice.length * MEADOW_POINTS, "meadowPoints");
-var MEADOW_INTRO = 3e3;
+// 6 gradoni che escono uno al secondo (prato.js) + assestamento, poi parte il timer
+var MEADOW_INTRO = 65e2;
 var MEADOW_REVEAL = 15e3;
 
 export var meadowRound = {
