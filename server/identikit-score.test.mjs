@@ -80,7 +80,7 @@ function room6() {
   call("admin", "command", { room_id: id, command: "next", revision: r.revision });
   const live = room();
   live.starts_at = Date.now() - 1; // salta gli 8 s di presentazione
-  live.deadline = live.starts_at + 75e3;
+  live.deadline = live.starts_at + 55e3;
   g.put("room", id, live);
   let n = 0;
   const answer = (p, text) => {

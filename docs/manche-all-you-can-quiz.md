@@ -13,7 +13,7 @@ Ristorante di sushi in pixel art. Biscotto è lo chef. Ha preso il posto di 50 S
 
 ## File
 - Regole e punti: `server/worker-index.js` (cerca `SUSHI_`, `sushiServe`, `sushiSnapshot`). Test: `server/sushi-score.test.mjs`.
-- Tavoli e parole: `sushi/tavoli.json` (12 tavoli da 5 parole + 1 esca). Se lo cambi, copia la lista in `SUSHI_TABLES` nel server: il test lo controlla.
+- Tavoli e parole: `sushi/tavoli.json` (24 tavoli da 5 parole + 1 esca; ogni partita ne pesca 9, quindi nessuna parola si ripete tra tavoli e le esche non sono parole di nessun tavolo). Se lo cambi, copia la lista in `SUSHI_TABLES` nel server: il test lo controlla.
 - Gioco: `sushi.js` (maxischermo e telefono), `sushi.css`, disegni in `assets/sushi/`, icona `assets/interface/sushi.svg`.
 - Il nastro si calcola dal tempo del server, così telefoni e maxischermo vedono gli stessi piatti insieme.
 

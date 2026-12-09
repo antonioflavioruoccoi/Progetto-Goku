@@ -1,4 +1,4 @@
-// Manche 3 di Cultura generale: "Il Museo". Un quadro famoso si scopre una tessera ogni 3 secondi (girano come carte).
+// Manche 3 di Cultura generale: "Il Museo". Un quadro famoso si scopre una tessera ogni 2 secondi (girano come carte).
 // app.js chiama window.goPuzzle (a ogni aggiornamento dello stato) e window.goPuzzleTick (10 volte al secondo).
 // Schermo: sala con cornice dorata, faretto, targa e Biscotto guida. Telefono: biglietteria con timbri, medaglia, grado e collezione.
 import { createSprite } from "./mascot.js";
@@ -12,7 +12,11 @@ const form = el("puzzle-form");
 const input = el("puzzle-input");
 const RANKS = ["Visitatore", "Critico", "Curatore", "Direttore del museo"];
 
-let state = null, api = null, roundKey = "", opened = 0, sending = false, rewarded = "", lastFeedback = "", shownRank = -1, said = "";
+const choices = make("div", "puzzle-choices");
+choices.hidden = true;
+form.after(choices);
+
+let state = null, api = null, roundKey = "", opened = 0, sending = false, rewarded = "", lastPoll = 0, lastFeedback = "", shownRank = -1, said = "";
 
 /* ---------- Biscotto, la guida del museo (solo schermo principale) ---------- */
 const guide = { sprite: null, bubble: null, typing: 0, talkUntil: 0 };
@@ -170,6 +174,33 @@ function reward(got, first) {
   }));
 }
 
+// Ultimi 5 secondi: 4 titoli (li manda il server solo ora), se ne sceglie uno; chi indovina prende pochi punti fissi.
+function showChoices(p, on) {
+  const key = on ? `${roundKey}:${p.options.join("|")}` : "";
+  choices.hidden = !on;
+  if (choices.dataset.key === key) return;
+  choices.dataset.key = key;
+  if (!on) { choices.replaceChildren(); return; }
+  const buttons = p.options.map((title, i) => Object.assign(make("button", "puzzle-choice", title), { type: "button", onclick: () => pickChoice(i) }));
+  choices.replaceChildren(make("p", "puzzle-choices-title", `Ultima occasione: scegli · vale ${p.choice_points} punti`), ...buttons);
+  vibrate(40);
+  if (window.gsap && !calm()) gsap.from(buttons, { y: 28, scale: .85, opacity: 0, duration: .45, ease: "back.out(1.6)", stagger: .08, clearProps: "transform,opacity" });
+}
+async function pickChoice(index) {
+  if (sending || !state || !api) return;
+  sending = true;
+  vibrate(30);
+  choices.querySelectorAll("button").forEach((b, i) => { b.disabled = true; b.toggleAttribute("data-picked", i === index); });
+  try {
+    await sendAnswer(api, state.room, { choice: index });
+    await api.refresh();
+  } catch (error) {
+    api.error(error.message);
+  } finally {
+    sending = false;
+  }
+}
+
 function feedback(text, tone = "") {
   const node = el("puzzle-feedback");
   node.dataset.tone = tone;
@@ -194,6 +225,7 @@ function playerView(s, revealed) {
   const left = p.attempts - (me.attempts || 0), tries = `${left} ${left === 1 ? "tentativo rimasto" : "tentativi rimasti"}`;
   if (got === "correct") feedback(`Esatto! +${me.points} punti${me.first ? ` (bonus primo +${p.first_bonus})` : ""}`, "good");
   else if (got && (revealed || me.done)) feedback(`Solo il pittore · +${me.points} punti`, "silver");
+  else if (me.picked) feedback(revealed ? "Scelta sbagliata · 0 punti" : "Scelta sbagliata. Aspetta la soluzione…", "bad");
   else if (me.done) feedback(revealed ? "Tentativi finiti · 0 punti" : "Tentativi finiti. Aspetta la soluzione…", "bad");
   else if (revealed) feedback("Nessuna risposta giusta · 0 punti", "bad");
   else if (got) feedback(`Pittore giusto! Ora il titolo vale i punti pieni · ${tries}`, "silver");
@@ -240,7 +272,9 @@ window.goPuzzle = (s, host, tools) => {
   }
 
   const player = !host && !!me;
-  form.hidden = !player || !asking || !!me.done;
+  const choosing = player && asking && room.phase === "question" && !!p.options && !me.picked && me.result !== "correct";
+  showChoices(p, choosing);
+  form.hidden = !player || !asking || !!me.done || choosing;
   const tries = el("puzzle-tries");
   tries.hidden = !player || revealed || me.result === "correct";
   [...tries.children].forEach((dot, i) => dot.toggleAttribute("data-used", i < (me?.attempts || 0)));
@@ -286,6 +320,8 @@ window.goPuzzleTick = (s, remaining, untilStart) => {
   stage.toggleAttribute("data-urgent", !intro && !revealed && seconds <= 5 && s.room.phase === "question");
   el("puzzle-progress").firstElementChild.style.transform = `scaleX(${revealed ? 0 : Math.min(1, remaining / s.duration_ms)})`;
   setText(el("puzzle-phase"), s.room.phase === "paused" ? "In pausa" : revealed ? (s.room.round === p.total ? (s.room.manche < s.room.manche_total ? "Soluzione · poi la prossima manche" : "Soluzione · poi il podio") : "Soluzione · prossimo quadro") : intro ? "Si spengono le luci…" : `Tessera ${tile} di ${p.order.length} · vale ${seconds * p.points_per_second} punti`);
+  // Le opzioni compaiono nel telefono quando il server le manda: se tardano, richiedo lo stato ogni secondo
+  if (s.me && !p.options && !revealed && s.room.phase === "question" && remaining <= 5000 && !s.me.picked && s.me.result !== "correct" && performance.now() - lastPoll > 1000) { lastPoll = performance.now(); api?.refresh(); }
   const canType = !intro && s.room.phase === "question" && remaining > 0 && !s.me?.done;
   input.disabled = el("puzzle-send").disabled = !canType || sending;
 };

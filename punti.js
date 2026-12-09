@@ -93,6 +93,49 @@ function wobble() {
   wob = requestAnimationFrame(frame);
 }
 
+// Palloncino: la sagoma si gonfia fino alla misura vera (scala dal suolo, rimbalzo elastico) con il sibilo dell'aria
+let ac = null;
+function balloonSound(dur) {
+  const vol = Number(el("volume")?.value ?? 70) / 100;
+  if (!vol) return;
+  try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); } catch { return; }
+  const t0 = ac.currentTime, end = t0 + dur;
+  const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = buf;
+  f.type = "bandpass";
+  f.Q.value = 4;
+  f.frequency.setValueAtTime(350, t0);
+  f.frequency.exponentialRampToValueAtTime(2400, end);
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.exponentialRampToValueAtTime(.22 * vol, t0 + .12);
+  g.gain.setValueAtTime(.22 * vol, end - .08);
+  g.gain.exponentialRampToValueAtTime(.0001, end);
+  src.connect(f).connect(g).connect(ac.destination);
+  src.start(t0);
+  // "squeak" finale quando il palloncino arriva a misura
+  const o = ac.createOscillator(), og = ac.createGain();
+  o.type = "triangle";
+  o.frequency.setValueAtTime(900, end - .02);
+  o.frequency.exponentialRampToValueAtTime(1700, end + .1);
+  og.gain.setValueAtTime(.0001, end - .02);
+  og.gain.exponentialRampToValueAtTime(.07 * vol, end + .02);
+  og.gain.exponentialRampToValueAtTime(.0001, end + .14);
+  o.connect(og).connect(ac.destination);
+  o.start(end - .02);
+  o.stop(end + .16);
+}
+
+function inflate(tgt) {
+  const marks = view.querySelectorAll(".ghost, .mark");
+  if (calm() || !window.gsap) return;
+  balloonSound(.85);
+  gsap.fromTo(tgt, { scale: .03, transformOrigin: "50% 100%" },
+    { scale: 1, duration: 1.3, ease: "elastic.out(1, .5)", clearProps: "transform" });
+  gsap.from(marks, { opacity: 0, duration: .3, delay: .9, clearProps: "opacity" });
+}
+
 function reveal(s) {
   revealedKey = roundKey;
   const key = roundKey, q = s.punti, truth = q.tgt.m, p = pair(), mine = player() ? s.me.choice : null;
@@ -112,9 +155,8 @@ function reveal(s) {
   setTimeout(() => {
     if (roundKey !== key) return;
     const tgt = view.querySelector(".tgt");
-    tgt.classList.add("spring");
     relayout();
-    setTimeout(() => tgt.classList.remove("spring"), 1200);
+    inflate(tgt);
     setText(view.querySelector(".tgt-q"), word);
     setText(el("pv-est-l"), "Misura vera");
     setText(el("pv-est-v"), PDV.fmt(truth));

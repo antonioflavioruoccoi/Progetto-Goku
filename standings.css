@@ -112,3 +112,31 @@ body.standings-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #standings, #standings *, #standings *::before, #standings *::after, #standings.is-out { animation: none !important; }
 }
+
+/* ---------- Stile casinò (come il Gran finale): sala rossa, tavolo verde, insegna al neon, posizioni come fiches ---------- */
+@font-face { font-family: Monoton; src: url("/assets/fonts/monoton.woff2") format("woff2"); font-display: swap; }
+#standings {
+  background:
+    radial-gradient(80% 40% at 50% 112%, #138a4a, #0b5a31 50%, #0b5a3100 74%),
+    radial-gradient(120% 80% at 50% 0%, #4a1630, var(--night) 64%);
+  background-color: var(--night);
+}
+/* insegna al neon dentro una cornice dorata, così non copre la sala */
+.st-title {
+  justify-self: center; padding: .24em .6em .2em; border-radius: .3em;
+  font: 400 clamp(1.5rem, 5vw, 3rem)/1 Monoton, var(--cg-title, system-ui); text-transform: uppercase; white-space: nowrap;
+  color: #fff4cf; text-shadow: 0 0 .03em #fff, 0 0 .1em #e9a94f, 0 0 .22em #e9a94f, 0 0 .45em #e9a94f99;
+  background: radial-gradient(120% 140% at 50% 50%, #2a0d18, #0b0710 75%);
+  border: 3px solid var(--gold); box-shadow: 0 0 0 3px #5a0614, 0 0 0 6px #e8cb7766, inset 0 0 20px #000;
+  margin: 4px 0;
+}
+.st-row { background: linear-gradient(90deg, #0b5a3166, #0b5a3122); border-color: #e8cb7726; }
+.st-pos {
+  display: grid; place-items: center; width: 2.1em; aspect-ratio: 1; justify-self: center; border-radius: 50%;
+  color: #fff; font-size: .85em;
+  background: radial-gradient(circle, #b3122a 0 54%, #fff 55% 58%, transparent 59%), repeating-conic-gradient(#fff 0 12deg, #b3122a 12deg 45deg);
+  box-shadow: 0 3px 0 #5a0614;
+}
+.st-row[data-rank="1"] .st-pos { color: var(--choc, #3a1d10); background: radial-gradient(circle, #e8cb77 0 54%, #fff 55% 58%, transparent 59%), repeating-conic-gradient(#fff 0 12deg, #b8913b 12deg 45deg); box-shadow: 0 3px 0 #7a5a1d; }
+.st-row[data-rank="2"] .st-pos { color: #1b2233; background: radial-gradient(circle, #cfd8e8 0 54%, #fff 55% 58%, transparent 59%), repeating-conic-gradient(#fff 0 12deg, #8792a8 12deg 45deg); box-shadow: 0 3px 0 #4a5266; }
+.st-row[data-rank="3"] .st-pos { color: #3a1d10; background: radial-gradient(circle, #d9925a 0 54%, #fff 55% 58%, transparent 59%), repeating-conic-gradient(#fff 0 12deg, #8a5530 12deg 45deg); box-shadow: 0 3px 0 #5a3418; }

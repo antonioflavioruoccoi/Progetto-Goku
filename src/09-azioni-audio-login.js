@@ -179,9 +179,9 @@ ue("chronology-send", async () => {
     o = tr();
   if (!$.me || $.me.done || $.room.phase !== "question" || !Dn() || o.length !== 4) return;
   let r =
-    _?.manche === t && _.round === n && o.every((a, s) => a === _.answer[s])
+    _?.manche === t && _.round === n && _.bet === chronologyBet && o.every((a, s) => a === _.answer[s])
       ? _
-      : { manche: t, round: n, answer: o, request_id: crypto.randomUUID() };
+      : { manche: t, round: n, answer: o, bet: chronologyBet, request_id: crypto.randomUUID() };
   ((_ = r), Le());
   try {
     let a = await V("answer", { room_id: e, ...r });
@@ -466,6 +466,9 @@ function wi() {
       b[v].textContent !== A && (b[v].textContent = A);
     });
   }
+  // "Contro il branco!": popolazione.js anima il badge quando cambia questo valore
+  let br = !s ? 0 : t ? t.branco : $.population.branco;
+  br ? (n.dataset.branco = `${o}:${br}`) : delete n.dataset.branco;
   let f = w("population-score"),
     d = s && t ? (t.result === "correct" ? `+${t.points} punti` : "0 punti") : "";
   ((f.hidden = !d),

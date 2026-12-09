@@ -1,0 +1,38 @@
+# Dipendenze, build e altri file generati
+.git/
+.codex/
+node_modules/
+vendor/
+.venv/
+dist/
+build/
+out/
+coverage/
+.cache/
+.next/
+graphify-out/
+*.min.js
+*.min.css
+*.map
+
+# Segreti e credenziali
+.env
+.env.*
+secrets/
+credentials/
+.npmrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Asset binari del quiz
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.mp3
+*.mp4
+*.otf
+*.zip

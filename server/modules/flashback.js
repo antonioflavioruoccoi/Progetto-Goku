@@ -1,33 +1,33 @@
 import { __name, pick, fail } from "./common.js";
 var FLASHBACK_NEWS = [
   { date: "1789-07-14", title: "Il popolo di Parigi espugna la Bastiglia", subtitle: "La folla in armi assalta la fortezza-prigione simbolo del re Luigi XVI: ucciso il governatore de Launay" },
-  { date: "1861-03-17", title: "Proclamato il Regno d'Italia: Vittorio Emanuele II è re", subtitle: "A Torino il Parlamento approva la legge. Alla guida del governo il conte di Cavour" },
+  { date: "1869-11-17", title: "Inaugurato il Canale di Suez: il Mediterraneo si unisce al Mar Rosso", subtitle: "A Ismailia sfilano le navi, tra cui «L'Aigle» con l'imperatrice Eugenia di Francia. L'opera è di Ferdinand de Lesseps" },
   { date: "1870-09-20", title: "I bersaglieri entrano a Roma dalla breccia di Porta Pia", subtitle: "Il generale Cadorna guida le truppe del Regno: Pio IX ordina la resa e si chiude in Vaticano" },
   { date: "1895-12-28", title: "A Parigi le fotografie si muovono: il cinematografo debutta davanti al pubblico", subtitle: "Al Grand Café i fratelli Lumière proiettano i loro film. Biglietto a un franco" },
   { date: "1900-07-29", title: "Il re Umberto I assassinato a Monza", subtitle: "L'anarchico Gaetano Bresci spara al sovrano dopo una festa ginnica. Sale al trono Vittorio Emanuele III" },
-  { date: "1912-04-15", title: "Affonda il transatlantico «inaffondabile» dopo l'urto con un iceberg", subtitle: "Il Titanic era al viaggio inaugurale da Southampton a New York: oltre 1.500 vittime" },
+  { date: "1903-12-17", title: "Il Flyer dei fratelli Wright si stacca da terra: è il primo volo a motore", subtitle: "A Kitty Hawk, in Carolina del Nord, Orville resta in aria 12 secondi. Poi tocca a Wilbur" },
   { date: "1922-10-28", title: "Le camicie nere marciano su Roma", subtitle: "Il re Vittorio Emanuele III non firma lo stato d'assedio: Benito Mussolini atteso nella capitale" },
-  { date: "1929-10-24", title: "Giovedì nero: crolla la Borsa di Wall Street", subtitle: "Quasi 13 milioni di azioni vendute in un giorno: panico tra i risparmiatori americani" },
+  { date: "1944-06-06", title: "Sbarco in Normandia: gli Alleati attaccano le spiagge francesi", subtitle: "È il «D-Day»: migliaia di navi e paracadutisti dell'operazione Overlord contro il Muro Atlantico" },
   { date: "1946-06-02", title: "Gli italiani alle urne: Repubblica o Monarchia?", subtitle: "Per la prima volta in un voto nazionale votano anche le donne. In bilico il trono di Umberto II" },
+  { date: "1954-01-03", title: "Nasce la televisione italiana: iniziano le trasmissioni regolari della Rai", subtitle: "Un solo canale e pochi apparecchi nei bar: Fulvia Colombo annuncia il primo programma" },
   { date: "1957-07-04", title: "Arriva la Nuova 500: l'utilitaria per tutti", subtitle: "La Fiat la presenta a Torino: costa 490.000 lire, due posti e un motore da 13 cavalli" },
   { date: "1963-11-22", title: "Spari a Dallas: ucciso il presidente Kennedy", subtitle: "Colpito sull'auto scoperta accanto alla moglie Jacqueline. Arrestato Lee Harvey Oswald" },
-  { date: "1969-07-20", title: "«L'Aquila è atterrata»: l'uomo arriva sulla Luna", subtitle: "Apollo 11: Armstrong e Aldrin nel Mare della Tranquillità. In Italia la diretta Rai con Tito Stagno" },
   { date: "1973-12-02", title: "Prima domenica a piedi: auto ferme in tutta Italia", subtitle: "Austerity per la crisi del petrolio: strade piene di biciclette, pattini e carrozze a cavallo" },
   { date: "1982-07-11", title: "Campioni del mondo! L'Italia batte la Germania 3-1", subtitle: "A Madrid segnano Rossi, Tardelli e Altobelli. Il presidente Pertini esulta in tribuna" },
-  { date: "1986-04-26", title: "Esplode un reattore nella centrale nucleare di Chernobyl", subtitle: "Incidente nell'Ucraina sovietica: Mosca tace, ma la nube radioattiva si allarga sull'Europa" },
-  { date: "1989-11-09", title: "Cade il Muro di Berlino", subtitle: "Si aprono i varchi tra Est e Ovest: i berlinesi festeggiano sul Muro a colpi di piccone" },
   { date: "1992-02-17", title: "Milano, arrestato con una tangente da 7 milioni di lire", subtitle: "Preso in flagrante Mario Chiesa, presidente del Pio Albergo Trivulzio. Indaga il pm Antonio Di Pietro" },
+  { date: "1994-05-06", title: "Inaugurato l'Eurotunnel: sotto la Manica corre il treno tra Francia e Inghilterra", subtitle: "La regina Elisabetta II e il presidente Mitterrand tagliano il nastro a Calais" },
   { date: "1999-03-21", title: "Benigni salta sulle poltrone: Oscar a «La vita è bella»", subtitle: "Tre statuette a Los Angeles: film straniero, attore protagonista e la musica di Nicola Piovani" },
   { date: "2001-09-11", title: "Aerei contro le Torri Gemelle: crollano a New York", subtitle: "Attacco agli Stati Uniti, colpito anche il Pentagono. Il presidente George W. Bush parla alla nazione" },
   { date: "2002-01-01", title: "Addio alla lira: da oggi si paga in euro", subtitle: "Il cambio è fissato: un euro vale 1.936,27 lire. Code ai bancomat per le nuove banconote" },
   { date: "2003-12-27", title: "Parmalat dichiara l'insolvenza: un buco da miliardi nei conti", subtitle: "Il gruppo di Collecchio affidato al commissario Enrico Bondi. Arrestato Calisto Tanzi" },
   { date: "2007-01-09", title: "Apple presenta l'iPhone: telefono, iPod e Internet in uno", subtitle: "A San Francisco Steve Jobs mostra uno schermo da toccare con le dita: niente tastiera" },
-  { date: "2015-10-21", title: "Il Cavallino sbarca a Wall Street: Ferrari quotata in Borsa", subtitle: "Sigla «RACE»: Sergio Marchionne suona la campanella a New York" },
+  { date: "2013-03-13", title: "Habemus Papam: fumata bianca, è il cardinale Bergoglio", subtitle: "Il primo Papa venuto dall'America si affaccia in piazza San Pietro e sceglie il nome Francesco" },
+  { date: "2015-05-01", title: "Aperta l'Expo di Milano: «Nutrire il pianeta, energia per la vita»", subtitle: "Il Padiglione Italia e l'Albero della vita aprono ai visitatori da tutto il mondo" },
   { date: "2020-03-09", title: "Tutta l'Italia diventa zona protetta: si resta a casa", subtitle: "Il premier Giuseppe Conte annuncia in tv le nuove misure contro il coronavirus" }
 ];
 var flashbackNews = /* @__PURE__ */ __name(() => FLASHBACK_NEWS, "flashbackNews");
 var FLASHBACK_ROUNDS = 8;
-var FLASHBACK_DURATION = 45e3;
+var FLASHBACK_DURATION = 3e4;
 var FLASHBACK_INTRO_FIRST = 7e3;
 var FLASHBACK_INTRO = 2500;
 var FLASHBACK_MIN_YEAR = 1600;

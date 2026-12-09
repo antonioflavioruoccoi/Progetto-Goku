@@ -1,12 +1,18 @@
 // Manche 8 di Cultura generale: "Flashback: Edizione Straordinaria". Si legge una notizia e si indovina l'anno.
 // app.js chiama window.goFlashback (a ogni aggiornamento dello stato) e window.goFlashbackTick (10 volte al secondo).
-import { calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
+import { calm, el, h as make, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
+import { createPresenter } from "./presenter.js";
+import { flashbackVerdict } from "./flashback-verdict.js";
 const stage = el("flashback-stage");
 const range = el("fb-range");
 const OPENING_MS = 7000; // durata dell'intro della prima notizia (FLASHBACK_INTRO_FIRST nel server)
 const INKS = ["#b3261e", "#1f4e79", "#2e6b3a", "#8a4b0f", "#5b3a8c", "#0f6b6b", "#9c2f6b", "#4a4a4a"];
 
-let state = null, api = null, roundKey = "", touched = false, sending = false, pending = null, autoSent = "", revealedKey = "";
+let state = null, api = null, roundKey = "", touched = false, sending = false, pending = null, autoSent = "", shownKey = "", verdictKey = "";
+
+// Biscotto in redazione, solo sul maxischermo
+const biscotto = createPresenter({ boxClass: "fb-host", sayClass: "fb-say" });
+const ASKS = ["In diretta dalla redazione: che anno era?", "Occhio alla data, colleghi.", "Le fonti tacciono. Andate a naso.", "Si va in stampa: mi serve l'anno!"];
 
 const year = () => +range.value;
 function showYear() {
@@ -72,6 +78,11 @@ function paperConfetti() {
   setTimeout(() => box.remove(), 4500);
 }
 
+// Tempi in ms della soluzione a puntate, uguali su telefono e maxischermo
+const FIRST_DOT = 500;
+const beat = (n) => Math.min(800, Math.round(4000 / Math.max(1, n)));
+const showMs = (n) => calm() ? 0 : FIRST_DOT + n * beat(n) + 400;
+
 // Linea del tempo: l'anno giusto e un pallino per ogni giocatore
 function renderTimeline(x, s) {
   const years = [x.year, ...x.picks.map((p) => p.year)];
@@ -87,9 +98,12 @@ function renderTimeline(x, s) {
   }
   const answer = make("b", "fb-answer-mark", String(x.year));
   answer.style.left = at(x.year);
+  answer.style.animationDelay = `${Math.max(0, showMs(x.picks.length) - 300)}ms`;
+  // Entrano dal più lontano al più vicino
+  const order = [...x.picks].sort((a, b) => Math.abs(b.year - x.year) - Math.abs(a.year - x.year));
   // Pallini vicini vanno su righe diverse per non coprirsi
   const lanes = [];
-  const dots = [...x.picks].sort((a, b) => a.year - b.year).map((p, i) => {
+  const dots = [...x.picks].sort((a, b) => a.year - b.year).map((p) => {
     const pos = (p.year - lo) / span;
     let lane = lanes.findIndex((last) => pos - last > .09);
     if (lane < 0) lane = lanes.length < 4 ? lanes.length : lanes.indexOf(Math.min(...lanes));
@@ -98,7 +112,7 @@ function renderTimeline(x, s) {
     dot.style.left = at(p.year);
     dot.style.setProperty("--lane", lane);
     dot.style.setProperty("--ink", INKS[[...p.user_id].reduce((n, c) => n + c.charCodeAt(0), 0) % INKS.length]);
-    dot.style.setProperty("--i", i);
+    dot.style.animationDelay = `${FIRST_DOT + order.indexOf(p) * beat(x.picks.length)}ms`;
     if (p.user_id === s.me?.user_id) dot.setAttribute("aria-current", "true");
     dot.append(make("i"), make("small", "", `${p.nickname} · ${p.year}`));
     return dot;
@@ -124,15 +138,22 @@ function renderBoard(s) {
   }));
 }
 
-function reveal(s, player) {
+function drumroll(n, x) {
+  for (let i = 0; i < n; i++) tone(300 + i * 70, .09, { at: (FIRST_DOT + i * beat(n)) / 1000 });
+  const end = Math.max(0, showMs(n) - 300) / 1000;
+  tone(180, .3, { at: end, to: 60, type: "sawtooth" });
+  if (x.picks.some((p) => Math.abs(p.year - x.year) <= 5)) [523, 659, 784].forEach((f, i) => tone(f, .18, { at: end + .35 + i * .12 }));
+}
+
+// Il momento della verità: anno sul giornale, classifica, Biscotto e, sul telefono, il proprio timbro
+function verdict(s, player) {
   const x = s.flashback, me = s.me;
   setText(el("fb-year-slot"), String(x.year));
   setText(el("fb-date"), x.date);
-  if (!player) stamp("year", String(x.year));
-  renderTimeline(x, s);
-  renderBoard(s);
-  if (!player || revealedKey === roundKey) return;
-  revealedKey = roundKey;
+  if (!player) {
+    biscotto.say(flashbackVerdict(x.picks, x.year));
+    return renderBoard(s);
+  }
   const mine = me.choice;
   const diff = mine ? Math.abs(mine - x.year) : null;
   if (diff === 0) {
@@ -151,6 +172,25 @@ function reveal(s, player) {
     : `Era il ${x.year}, tu hai detto ${mine}: ${diff} ${diff === 1 ? "anno" : "anni"} di scarto · +${me.points} punti`);
 }
 
+function reveal(s, player) {
+  if (verdictKey === roundKey) return player ? undefined : renderBoard(s);
+  if (shownKey === roundKey) return;
+  const key = shownKey = roundKey, x = s.flashback, n = x.picks.length;
+  if (player) setText(el("fb-result"), "Controllo le fonti…");
+  else {
+    renderTimeline(x, s);
+    biscotto.begin(`${key}/reveal`, "point", showMs(n));
+    biscotto.say("Controllo le fonti…");
+    drumroll(n, x);
+  }
+  setTimeout(() => {
+    if (key !== roundKey || !state.flashback) return;
+    verdictKey = key;
+    if (!player) biscotto.begin(`${key}/verdict`, "cheer", 1600);
+    verdict(state, player);
+  }, showMs(n));
+}
+
 window.goFlashback = (s, host, tools) => {
   state = s;
   api = tools;
@@ -165,6 +205,10 @@ window.goFlashback = (s, host, tools) => {
   if (el("fb-count").dataset.count !== count) {
     el("fb-count").dataset.count = count;
     el("fb-count").replaceChildren(make("b", "", count), s.players.length === 1 ? " ha risposto" : " hanno risposto");
+  }
+  if (!player) {
+    biscotto.show(el("fb-side"));
+    if (!revealed && biscotto.begin(`${roundKey}/question`, "wave", 1600)) biscotto.say(biscotto.pick(ASKS));
   }
   if (revealed) {
     stage.setAttribute("data-revealed", "");

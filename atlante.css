@@ -198,3 +198,8 @@ body.atlas .population-value:not(:empty) { display: inline-block; overflow: hidd
 @media (prefers-reduced-motion: reduce) {
   body.atlas *, .atlas-reward, .atlas-reward * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Popolazione: badge "Contro il branco!" (popolazione.js) */
+.pop-branco { position: fixed; inset: auto 0 18svh; z-index: 30; margin-inline: auto; width: max-content; max-width: 90vw; display: grid; justify-items: center; gap: 2px; padding: 10px 22px; border: 2px solid var(--atlas-ink); border-radius: 12px; background: var(--atlas-red); color: var(--atlas-sheet); text-align: center; text-wrap: balance; box-shadow: 0 6px 0 var(--atlas-ink); pointer-events: none; }
+.pop-branco strong { font-family: Fraunces, serif; font-size: clamp(1.3rem, 6vw, 2.4rem); line-height: 1.05; }
+.pop-branco span { font-family: "Space Mono", monospace; font-size: clamp(1.1rem, 4.5vw, 1.8rem); font-weight: 700; }

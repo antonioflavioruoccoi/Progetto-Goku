@@ -55,6 +55,15 @@ var populationYear = population_countries_default.year;
 var POPULATION_COUNT = population_comparisons_default.pairs.length;
 var populationsFor = /* @__PURE__ */ __name((r) => r.population_pairs ? { year: r.population_year, pairs: r.population_pairs.map((pair) => pair.map(populationCountry)) } : (r.population_year || population_comparisons_2019_default.year) === population_comparisons_default.year ? population_comparisons_default : population_comparisons_2019_default, "populationsFor");
 
+// "Contro il branco!": +50 a chi azzecca quando almeno il 75% di chi ha risposto (minimo 4 risposte) sbaglia
+var BRANCO_MIN = 4, BRANCO_SHARE = 0.75, BRANCO_BONUS = 50;
+function brancoWinners(answers) {
+  const done = Object.entries(answers).filter(([, a]) => a.done);
+  const wrong = done.filter(([, a]) => a.result === "wrong").length;
+  return done.length >= BRANCO_MIN && wrong / done.length >= BRANCO_SHARE ? done.filter(([, a]) => a.result === "correct").map(([id]) => id) : [];
+}
+__name(brancoWinners, "brancoWinners");
+
 export var populationRound = {
   question: (r) => populationsFor(r).pairs[r.population_pairs ? r.round - 1 : r.order[r.round - 1]],
   intro: () => 2e3,
@@ -70,16 +79,28 @@ export var populationRound = {
     r.answers[id] = { ...result, requests: { [p.request_id]: result } };
     return result;
   },
+  // come il punteggio standard (somma dei punti di ogni risposta), più il bonus "Contro il branco!"
+  score(r, q, early, addPoints) {
+    const winners = new Set(brancoWinners(r.answers));
+    for (const [id, a] of Object.entries(r.answers)) {
+      if (winners.has(id)) {
+        a.branco = BRANCO_BONUS;
+        a.points += BRANCO_BONUS;
+      }
+      addPoints(r, id, a.points || 0);
+    }
+  },
   snapshot: (r, q, view) => ({
     population: {
       year: populationsFor(r).year,
       countries: q.map(({ id, iso2, name }) => ({ id, iso2, name })),
       ...view.revealed ? {
         values: q.map(({ population: value }) => value),
-        correct: q.reduce((a, b) => a.population > b.population ? a : b).id
+        correct: q.reduce((a, b) => a.population > b.population ? a : b).id,
+        branco: Object.values(r.answers).filter((a) => a.branco).length
       } : {}
     }
   }),
-  me: (a) => ({ choice: a?.choice || null })
+  me: (a) => ({ choice: a?.choice || null, branco: a?.branco || 0 })
 };
-export { POPULATION_COUNT, drawPopulationPairs, populationYear };
+export { BRANCO_BONUS, POPULATION_COUNT, brancoWinners, drawPopulationPairs, populationYear };

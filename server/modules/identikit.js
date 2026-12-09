@@ -7,7 +7,7 @@ var IDENTIKIT_VIPS = [{"name": "Stefano De Martino", "answers": ["Stefano De Mar
 // identikit-data:end
 var IDENTIKIT_ROUNDS = 6;
 var IDENTIKIT_CLUES = 5;
-var IDENTIKIT_CLUE_MS = 15e3;
+var IDENTIKIT_CLUE_MS = 11e3;
 var IDENTIKIT_DURATION = IDENTIKIT_CLUES * IDENTIKIT_CLUE_MS;
 var IDENTIKIT_INTRO = 8e3;
 var IDENTIKIT_REVEAL = 12e3;

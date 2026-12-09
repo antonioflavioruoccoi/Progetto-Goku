@@ -1,6 +1,6 @@
 // Cronologia "CHRONO CORE": nucleo temporale di Biscotto, guidato da #chronology-stage[data-phase].
 import { createPresenter } from './presenter.js';
-import { calm, reduce as still } from './round-kit.js';
+import { calm, reduce as still, tone, vibrate } from './round-kit.js';
 
 const stage = document.getElementById("chronology-stage");
 const machine = stage?.querySelector(".chrono-machine");
@@ -170,3 +170,21 @@ new MutationObserver(() => {
   queued = true;
   requestAnimationFrame(() => { queued = false; placeScientist(); });
 }).observe(body, { subtree: true, attributes: true, attributeFilter: ["class", "data-phase", "data-result"] });
+
+// Soluzione a passi: ogni carta che riceve data-shown fa un piccolo balzo e un tick (la tempistica la dà src/03-cronologia.js)
+if (stage && gsap) {
+  const shown = new WeakSet();
+  let step = 0;
+  new MutationObserver((list) => {
+    for (const { target } of list) {
+      if (!target.hasAttribute("data-shown") || shown.has(target)) continue;
+      shown.add(target);
+      if (still.matches) continue;
+      tone(660 + 90 * step++ % 360, .07, { type: "triangle" });
+      vibrate(8);
+      gsap.fromTo(target, { scale: 1.06, y: -4 }, { scale: 1, y: 0, duration: .4, ease: "back.out(2)", clearProps: "transform" });
+    }
+  }).observe(stage, { subtree: true, attributes: true, attributeFilter: ["data-shown"] });
+  // nuova domanda: le carte vengono ricreate, il contatore dei tick riparte
+  new MutationObserver(() => { if (stage.dataset.phase === "question") step = 0; }).observe(stage, { attributes: true, attributeFilter: ["data-phase"] });
+}
