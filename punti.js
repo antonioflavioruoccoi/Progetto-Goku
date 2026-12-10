@@ -2,8 +2,11 @@
 // app.js chiama window.goPunti (a ogni aggiornamento dello stato) e window.goPuntiTick (10 volte al secondo).
 // Calcoli e disegno del palco sono in punti-di-vista/pdv-lib.js (window.PDV), gli stessi della prova locale.
 import { calm, el, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
+import { createPresenter } from "./presenter.js";
 const PDV = window.PDV;
 const stage = el("punti-stage"), view = el("pv-view"), range = el("pv-range"), sendBtn = el("pv-send");
+// Biscotto fotografo: sotto il set sul telefono, in cima alla colonna sul maxischermo
+const foto = createPresenter({ outfit: "photographer", boxClass: "pv-foto", sayClass: "pv-say" });
 
 let state = null, api = null, host = false, roundKey = "", ready = false, pos = 0.5, tickStep = -1;
 let sending = false, autoSent = "", revealedKey = "", wob = 0, relayout = null;
@@ -70,8 +73,49 @@ function update() {
   sendBtn.classList.toggle("undo", !!me?.done);
   sendBtn.innerHTML = me?.done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Annulla'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Invia';
+  if (!revealed) photographer(me);
   if (revealed && revealedKey !== roundKey) reveal(s);
   else if (!revealed && host) wobble();
+}
+
+function photographer(me) {
+  foto.show(host ? el("pv-side") : stage);
+  foto.state = "idle";
+  const done = player() && !!me.done;
+  if (!foto.begin(`${roundKey}/${done ? "done" : "q"}`, done ? "point" : "wave", 1400)) return;
+  foto.say(host ? "Luci accese: tutti in posa sul telefono!"
+    : done ? "Scatto in archivio. Puoi ancora annullare."
+    : foto.pick(["Mettila in posa: quanto è grande?", "Zoom avanti o indietro?", "Pizzica il set per zoomare.", "Inquadra bene il soggetto rosa!"]));
+}
+
+const TIER_LINES = {
+  "Millimetrico!": "A fuoco al millimetro: copertina!",
+  "Occhio clinico": "Che occhio! Quasi perfetta.",
+  "Ci sei quasi": "Un filo mossa, ma ci siamo.",
+  "Di misura": "Sfocata, ma si riconosce.",
+  "Fuori scala": "Obiettivo sbagliato: fuori scala!",
+};
+function revealLine(s, truth) {
+  if (player()) return s.me.choice ? TIER_LINES[PDV.scoreFor(s.me.choice, truth).tier] : "Niente scatto? Il soggetto è scappato!";
+  const best = [...s.punti.picks].sort((a, b) => b.points - a.points)[0];
+  if (!best?.points) return "Tutti fuori fuoco: si rifà il provino!";
+  return PDV.scoreFor(best.m, truth).bonus ? `${best.nickname}: foto da copertina!` : `${best.nickname} ha l'occhio più a fuoco!`;
+}
+
+// Lo scatto: lampo bianco sul set, Biscotto fa "clic" e commenta
+function snap(s, truth) {
+  shutterSound();
+  foto.show(host ? el("pv-side") : stage);
+  const good = player() ? (s.me.points || 0) >= 120 : s.punti.picks.some((k) => k.points >= 120);
+  foto.begin(`${roundKey}/r`, good ? "cheer" : "point", 1600);
+  foto.say(revealLine(s, truth));
+  if (calm()) return;
+  for (const node of [view, foto.box]) {
+    node.classList.remove("flash");
+    void node.offsetWidth;
+    node.classList.add("flash");
+  }
+  if (window.gsap) gsap.fromTo(foto.sprite.canvas, { y: 3, rotation: -4 }, { y: 0, rotation: 0, duration: .5, ease: "back.out(3)", clearProps: "transform" });
 }
 
 // Sul maxischermo, mentre si aspetta, la sagoma rosa "respira" di poco (±8%) senza svelare la risposta
@@ -127,6 +171,33 @@ function balloonSound(dur) {
   o.stop(end + .16);
 }
 
+// Otturatore: due scatti secchi (specchio su e giù) di rumore filtrato e un colpo sordo
+function shutterSound() {
+  const vol = Number(el("volume")?.value ?? 70) / 100;
+  if (!vol) return;
+  try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); } catch { return; }
+  const t0 = ac.currentTime, len = Math.ceil(ac.sampleRate * .03);
+  const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+  for (const [at, freq, gain] of [[0, 2600, .5], [.075, 1700, .38]]) {
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf;
+    f.type = "highpass";
+    f.frequency.value = freq;
+    g.gain.value = gain * vol;
+    src.connect(f).connect(g).connect(ac.destination);
+    src.start(t0 + at);
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.frequency.setValueAtTime(180, t0 + at);
+    o.frequency.exponentialRampToValueAtTime(60, t0 + at + .05);
+    og.gain.setValueAtTime(.18 * vol, t0 + at);
+    og.gain.exponentialRampToValueAtTime(.0001, t0 + at + .06);
+    o.connect(og).connect(ac.destination);
+    o.start(t0 + at);
+    o.stop(t0 + at + .07);
+  }
+}
+
 function inflate(tgt) {
   const marks = view.querySelectorAll(".ghost, .mark");
   if (calm() || !window.gsap) return;
@@ -156,6 +227,7 @@ function reveal(s) {
     if (roundKey !== key) return;
     const tgt = view.querySelector(".tgt");
     relayout();
+    snap(s, truth);
     inflate(tgt);
     setText(view.querySelector(".tgt-q"), word);
     setText(el("pv-est-l"), "Misura vera");
@@ -186,6 +258,7 @@ function renderBoard(q) {
 function playerResult(s, truth) {
   const box = el("pv-result"), mine = s.me.choice;
   box.replaceChildren();
+  box.className = mine ? "" : "blank";
   if (!mine) {
     box.append(Object.assign(document.createElement("p"), { className: "big", textContent: "Nessuna risposta" }),
       Object.assign(document.createElement("p"), { textContent: `Era ${PDV.fmt(truth)}` }));

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prova · Flashback</title>
+<!-- Prova visiva: ?role=player|host &phase=question|reveal &off=0|3|20|60 (anni di scarto del giocatore) -->
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../app.css">
+<script defer src="../assets/vendor/gsap.min.js"></script>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const role = q.get("role") || "player", phase = q.get("phase") || "question", off = +(q.get("off") ?? 60);
+const host = role === "host", revealed = phase === "reveal";
+document.body.className = `${host ? "host" : "player"} ${revealed ? "reveal" : "question"} live-shell culture-quiz chronology-quiz flashback-quiz`;
+const page = new DOMParser().parseFromString(await (await fetch("../play/index.html")).text(), "text/html");
+const room = page.getElementById("room");
+room.hidden = false;
+document.getElementById("app").append(room);
+document.getElementById("flashback-stage").hidden = false;
+document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: `../flashback.css?${Date.now()}` }));
+await import(`../flashback.js?${Date.now()}`); // niente cache durante le prove
+const year = 1969;
+const players = ["Giulia", "Marco", "Pietro", "Anna", "Luca"].map((nickname, i) => ({ user_id: `u${i}`, nickname, score: 900 - i * 120, rank: i + 1 }));
+const picks = players.map((p, i) => ({ user_id: p.user_id, nickname: p.nickname, year: year + [off, 2, -7, 15, -40][i], points: 100 }));
+const s = {
+  room: { id: "r1", round: 3, phase: revealed ? "reveal" : "question" },
+  flashback: { total: 8, title: "Un uomo cammina sulla Luna: diretta TV in mondovisione", subtitle: "Milioni di famiglie davanti al televisore in bianco e nero", day: "Lunedì 21 luglio", date: "21 luglio 1969", min_year: 1600, max_year: 2026, picks: revealed ? picks : [], ...(revealed ? { year } : {}) },
+  me: host ? null : { user_id: "u0", done: revealed, choice: revealed ? year + off : null, points: 120 },
+  players, received: 3, can_control: host, duration_ms: 30000,
+};
+window.goFlashback(s, host, { refresh() {}, error() {} });
+setInterval(() => window.goFlashbackTick(s, 17000, 0), 100);
+</script>
+</body>
+</html>

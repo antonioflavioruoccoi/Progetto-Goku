@@ -655,6 +655,7 @@ flashback.js
 flashback-verdict.js
 pelo.js
 pelo-verdict.js
+pelo.css
 game.js
 host/index.html
 identikit.css

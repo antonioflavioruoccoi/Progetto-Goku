@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8"><title>Costumi di Biscotto</title>
+<style>
+  body { margin: 0; background: #241a2e; color: #fbf8f2; font: 13px system-ui; display: grid; grid-template-columns: repeat(auto-fill, 196px); gap: 4px; padding: 4px; }
+  figure { margin: 0; display: grid; justify-items: center; background: #33263f; padding: 0; }
+  canvas { width: 192px; height: 248px; image-rendering: pixelated; }
+</style>
+<script type="module">
+  const { createSprite } = await import('../mascot.js?v=' + Date.now());
+  // ?tutti mostra anche i costumi vecchi per confronto
+  const old = [[null, 'idle'], ['explorer', 'idle'], ['scientist', 'idle'], ['gardener', 'idle'], ['tailor', 'idle']];
+  const list = [...(location.search.includes('tutti') ? old : []), ['tailor', 'idle'], ['tailor', 'walk'], ['critic', 'idle'], ['detective', 'idle'], ['anchor', 'idle'], ['photographer', 'idle'], ['dj', 'idle'],
+    ['critic', 'wave'], ['detective', 'point'], ['anchor', 'cheer'], ['photographer', 'walk'], ['dj', 'wave']];
+  for (const [outfit, state] of list) {
+    const s = createSprite('biscotto', outfit ? { outfit } : {}), f = document.createElement('figure');
+    s.draw({ state, phase: 1, time: 0.3 });
+    f.append(s.canvas, Object.assign(document.createElement('figcaption'), { textContent: `${outfit || 'laureato'} · ${state}` }));
+    document.body.append(f);
+  }
+</script>

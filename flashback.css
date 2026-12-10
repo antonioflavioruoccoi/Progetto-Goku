@@ -9,15 +9,16 @@
   grid-area: stage;
   position: relative;
   display: grid;
-  grid-template: "hud" auto "desk" minmax(0, 1fr) "picker" auto "result" auto / minmax(0, 1fr);
+  grid-template: "hud hud" auto "desk desk" minmax(0, 1fr) "tv picker" auto "tv result" auto / 108px minmax(0, 1fr);
   gap: clamp(10px, 1.6svh, 18px);
   min-height: 0;
   text-align: left;
 }
 .host #flashback-stage {
-  grid-template: "hud hud" auto "desk side" minmax(0, 1fr) "time time" auto / minmax(0, 1fr) minmax(240px, .3fr);
+  grid-template: "tv hud hud" auto "tv desk side" minmax(0, 1fr) "time time time" auto / clamp(190px, 17vw, 300px) minmax(0, 1fr) minmax(240px, .3fr);
   column-gap: clamp(24px, 3vw, 56px);
 }
+.player #flashback-stage { column-gap: 10px; }
 .flashback-quiz .scoreboard #round { display: none; }
 
 /* HUD come nelle altre manche: titolo, orologio e striscia del tempo */
@@ -116,13 +117,51 @@
 /* Maxischermo: chi ha risposto, poi la classifica */
 #fb-side { grid-area: side; display: none; align-content: center; gap: 14px; min-height: 0; }
 .host #fb-side { display: grid; }
-/* Biscotto in redazione: fumetto sopra, lui sotto */
-.fb-host { display: grid; justify-items: center; gap: 10px; }
-.fb-host canvas { order: 1; width: clamp(84px, 14svh, 150px); height: auto; image-rendering: pixelated; }
-.fb-say { position: relative; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--fb-paper); color: var(--fb-ink); font: 700 clamp(.95rem, 1.35vw, 1.25rem)/1.3 var(--fb-serif); text-align: center; text-wrap: balance; }
-.fb-say::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--fb-paper); border-bottom: 0; }
-/* Con Biscotto in colonna la classifica si ferma al terzo sugli schermi bassi */
-#flashback-stage[data-phase="reveal"] .fb-host canvas { width: clamp(64px, 9svh, 110px); }
+/* Biscotto conduttore del TG in una TV a tubo: posto fisso (maxischermo in alto a sinistra, telefono in basso a sinistra accanto alla pulsantiera) */
+.fb-host { grid-area: tv; display: grid; align-content: end; gap: 10px; min-width: 0; }
+.player .fb-say { order: -1; }
+.host .fb-host { align-content: start; gap: 18px; }
+.fb-crt { position: relative; padding-top: 12px; }
+.host .fb-crt { padding-top: 22px; }
+.fb-crt-ant { position: absolute; left: 38%; top: 0; width: 18px; height: 8px; margin-left: -9px; border-radius: 9px 9px 2px 2px; background: #2b2420; }
+.fb-crt-ant::before, .fb-crt-ant::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 2px; height: clamp(18px, 2.6vw, 34px); margin-left: -1px; border-radius: 2px; background: linear-gradient(#d9d4cc, #8c857b); transform-origin: 50% 100%; transform: rotate(-32deg); }
+.fb-crt-ant::after { transform: rotate(28deg); }
+.fb-crt-cab {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 22%; gap: 6%; padding: 9%; padding-right: 5%;
+  border-radius: 14px;
+  background: repeating-linear-gradient(94deg, #0000 0 7px, #2a140814 7px 9px), linear-gradient(180deg, #9a5f33, #7a4523 55%, #5a3118);
+  box-shadow: 0 2px 0 #c88a58 inset, 0 -3px 0 #3d200f inset, 0 14px 24px -12px #000c;
+}
+.host .fb-crt-cab { padding: 7%; padding-right: 4%; border-radius: 18px; }
+.fb-crt-screen {
+  position: relative; aspect-ratio: 4 / 3; overflow: hidden; container-type: inline-size;
+  border-radius: 18% / 22%;
+  background: radial-gradient(ellipse at 50% 30%, #3e6fb4, #1b3263 70%, #0c1733);
+  box-shadow: 0 0 0 3px #1a120c, 0 0 0 5px #b98a5c;
+}
+/* Scanline leggere e riflesso del vetro bombato */
+.fb-crt-screen::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: repeating-linear-gradient(#0000 0 2px, #00000026 2px 3px); }
+.fb-crt-screen::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse 60% 38% at 30% 18%, #ffffff3d, #0000 70%), radial-gradient(ellipse at 50% 50%, #0000 58%, #0000008c 100%); }
+.fb-crt-studio { position: absolute; inset: 0; display: grid; justify-items: center; transform-origin: 50% 50%; }
+/* Mezzobusto: si vede dalla fronte al petto, il bancone copre il resto */
+.fb-crt-studio canvas { height: 150%; width: auto; translate: 0 -16%; image-rendering: pixelated; }
+.fb-crt-desk { position: absolute; left: -2%; right: -2%; bottom: 0; height: 26%; z-index: 1; background: linear-gradient(#c9343c 0 12%, #8e1f2a 12% 22%, #1e2a52 22%); }
+.fb-crt-lower { position: absolute; left: 6%; right: 6%; bottom: 6%; z-index: 2; display: grid; margin: 0; font: 900 7.5cqw/1.05 system-ui, sans-serif; text-transform: uppercase; color: #fff; }
+.fb-crt-lower b { justify-self: start; padding: .2em .45em; background: #d0021b; letter-spacing: .06em; }
+.fb-crt-lower span { padding: .25em .45em; background: #f4ecd8; color: #1e2a52; font-size: .78em; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player .fb-crt-lower { display: none; } /* sul telefono la scritta sarebbe illeggibile: resta il bancone */
+.fb-crt-line { position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1px; z-index: 5; background: #fff; box-shadow: 0 0 10px 3px #cfe0ff; opacity: 0; }
+.fb-crt-panel { display: grid; align-content: start; justify-items: center; gap: 12%; padding-top: 4%; }
+.fb-crt-panel i { width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #efe6d6, #9b9184 60%, #4a433c); box-shadow: 0 2px 3px #0008; }
+.fb-crt-panel i::after { content: ""; display: block; width: 12%; height: 45%; margin: 6% auto 0; border-radius: 2px; background: #3a332d; }
+.fb-crt-panel u { width: 80%; height: 34%; min-height: 10px; border-radius: 3px; background: repeating-linear-gradient(#2a1a10 0 2px, #6e4426 2px 4px); }
+/* Fumetto: accanto alla TV sul telefono, sotto la TV sul maxischermo */
+.fb-say { position: relative; margin: 0; padding: 7px 8px; border-radius: 12px; background: var(--fb-paper); color: var(--fb-ink); font: 700 .82rem/1.2 var(--fb-serif); text-align: center; text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+.fb-say:empty { visibility: hidden; }
+.fb-say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--fb-paper); border-bottom: 0; }
+.host .fb-say { padding: 10px 14px; border-radius: 14px; font-size: clamp(.95rem, 1.25vw, 1.2rem); line-height: 1.3; }
+.host .fb-say::after { top: auto; bottom: 100%; margin-left: -9px; border: 9px solid transparent; border-bottom-color: var(--fb-paper); border-top: 0; }
+/* Con la linea del tempo la classifica si ferma al terzo sugli schermi bassi */
 @media (max-height: 850px) {
   #fb-board { gap: 5px; }
   #fb-board li { padding-block: 4px; }
@@ -184,7 +223,7 @@
 }
 #flashback-stage[data-opening] #fb-vintage { animation: fb-fade 1s ease calc(3s - var(--fb-skip)) both; }
 #flashback-stage[data-opening] #fb-paper { animation: fb-fall 1.15s cubic-bezier(.3, 1.35, .5, 1) calc(3.7s - var(--fb-skip)) both; }
-#flashback-stage[data-opening] :is(#fb-picker, #fb-side) { animation: fb-fade .6s ease calc(4.6s - var(--fb-skip)) both; }
+#flashback-stage[data-opening] :is(#fb-picker, #fb-side, .fb-host) { animation: fb-fade .6s ease calc(4.6s - var(--fb-skip)) both; }
 
 /* Coriandoli di carta di giornale (anno esatto) */
 #flashback-stage .fb-confetti { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
@@ -216,11 +255,15 @@
 #flashback-stage .fb-meta { flex-wrap: wrap; justify-content: center; column-gap: 14px; }
 .player #flashback-stage .fb-meta { letter-spacing: .03em; }
 .player #flashback-stage .fb-meta > * { white-space: nowrap; }
-.player #flashback-stage[data-phase="reveal"] .fb-paper { padding-bottom: 78px; }
-.player #flashback-stage .fb-stamp { --tilt: -6deg; bottom: 22px; right: 12px; font-size: clamp(1.1rem, 6vw, 1.8rem); }
-/* Telefoni bassi (iPhone SE): giornale piu' compatto */
-@media (max-height: 700px) {
+/* Il timbro sta in fondo al giornale, nel flusso: prima era sopra le righe finte delle colonne e una riga lo tagliava */
+.player #flashback-stage[data-phase="reveal"] .fb-cols { display: none; }
+.player #flashback-stage .fb-stamp { --tilt: -6deg; position: relative; right: auto; bottom: auto; width: fit-content; margin: 18px 4px 6px auto; background: var(--fb-paper); mix-blend-mode: normal; font-size: clamp(1.1rem, 6vw, 1.8rem); }
+/* Telefoni non altissimi: via le colonne finte, il posto serve a titolo e TV */
+@media (max-height: 820px) {
   .player #flashback-stage .fb-cols { display: none; }
   .player #flashback-stage .fb-name { font-size: 1.8rem; }
+}
+/* Telefoni bassi (iPhone SE): giornale piu' compatto */
+@media (max-height: 700px) {
   #fb-year { font-size: 2.4rem; }
 }

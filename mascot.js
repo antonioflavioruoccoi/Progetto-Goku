@@ -87,15 +87,105 @@ function cookieDetails(g, t) {
   g.set(24, 13, YELLOW);
 }
 
-// Casco coloniale dell'esploratore (Atlante di Biscotto): cupola, fascia rossa, tesa larga.
 // Costumi di Biscotto al posto del tocco da laureato: createSprite('biscotto', { outfit }).
 const OUTFITS = {
   explorer: explorerHelmet, // casco coloniale e lente (Popolazione)
   scientist: scientistWig, // scienziato pazzo (Cronologia)
   gardener: gardenerOutfit, // paglia, grembiule e annaffiatoio (Prato fiorito)
   tailor: tailorOutfit, // sarto col metro al collo (Per un pelo)
+  critic: criticOutfit, // basco, foulard, tavolozza e pennello (Il Museo)
+  detective: detectiveOutfit, // berretto a quadri, impermeabile e lente (Identikit)
+  anchor: anchorOutfit, // conduttore del TG: capelli lisci, giacca, cravatta e fogli (Flashback)
+  photographer: photographerOutfit, // coppola, gilet e reflex al collo (Punti di vista)
+  dj: djOutfit, // cuffie giganti, occhiali scuri e vinile (Moooseca!)
 };
 
+// Riempie righe [y, da x, a x]; color può essere una funzione (x, y).
+function paint(g, rows, color) {
+  for (const [y, a, b] of rows) for (let x = a; x <= b; x++) g.set(x, y, typeof color === 'function' ? color(x, y) : color);
+}
+// Tono [ombra, base, luce] secondo la luce dall'alto a sinistra rispetto al centro (cx, cy).
+const lit = (x, y, cx, cy, [dark, base, light], k = 3) => {
+  const d = (x - cx) * .55 + (y - cy) * .83;
+  return d < -k ? light : d > k ? dark : base;
+};
+
+// Critico d'arte (Il Museo): basco bordeaux calato a sinistra col picciolo e foulard petrolio a pois.
+function criticOutfit(g, t) {
+  paint(g, [[14, 20, 29], [15, 16, 32], [16, 13, 34], [17, 11, 35], [18, 10, 35], [19, 10, 33], [20, 12, 31]],
+    (x, y) => y === 20 || (y === 19 && x < 13) ? '#5a1626' : lit(x, y, 23, 16, ['#6e1d2e', '#8e2a3c', '#b8475c'], 4));
+  paint(g, [[12, 23, 23], [13, 22, 23]], '#5a1626');
+  const scarf = (x, y) => (x + y * 2) % 5 === 0 ? '#d8f0ec' : lit(x, y, 22, 38, ['#1f6662', '#2f8f8a', '#4fb5ad']);
+  for (let y = 38; y <= 39; y++) for (let x = 12; x <= 36; x++) if (inside(t, x, y)) g.set(x, y, scarf(x, y));
+  paint(g, [[37, 29, 31], [38, 28, 32], [39, 28, 32], [40, 29, 31]], '#1f6662'); // nodo
+  for (let y = 41; y <= 46; y++) { g.set(28 + (y - 41) * .4, y, scarf(28, y)); g.set(31 + (y - 41) * .6, y, scarf(31, y)); g.set(32 + (y - 41) * .6, y, '#1f6662'); }
+}
+
+// Detective (Identikit): berretto da cacciatore a quadri coi paraorecchie e impermeabile beige col bavero.
+function detectiveOutfit(g, t) {
+  const check = (x, y) => (x % 4 === 0 || y % 4 === 0) ? '#6b4a2b' : lit(x, y, 23, 16, ['#8f6a3e', '#b08850', '#cfa86c']);
+  paint(g, [[14, 20, 28], [15, 17, 31], [16, 15, 33], [17, 14, 34], [18, 13, 35], [19, 13, 35], [20, 13, 35]], check);
+  paint(g, [[21, 12, 36], [22, 14, 34]], (x, y) => y === 21 ? '#8f6a3e' : '#5a3d22'); // visiera
+  paint(g, [[21, 10, 12], [22, 10, 12], [23, 10, 12], [24, 10, 12], [25, 11, 12], [21, 36, 38], [22, 36, 38], [23, 36, 38], [24, 36, 38], [25, 36, 37]], check); // paraorecchie
+  paint(g, [[13, 21, 22], [13, 26, 27], [12, 23, 25]], '#6b4a2b'); // fiocco in cima
+  const coat = (x, y) => lit(x, y, 18, 40, ['#a7834d', '#c9a46a', '#e0c08a']);
+  // impermeabile chiuso (uno scollo chiaro sotto la bocca sembrava una barba)
+  for (let y = 38; y <= 47; y++) for (let x = 9; x <= 39; x++) if (inside(t, x, y)) g.set(x, y, coat(x, y));
+  for (let i = 0; i <= 5; i++) { g.set(19 + i, 38 + i, '#8a6a3c'); g.set(29 - i, 38 + i, '#8a6a3c'); } // revers
+  paint(g, [[37, 13, 17], [36, 14, 16], [37, 31, 35], [36, 32, 34]], '#e0c08a'); // bavero alzato
+  for (let x = 11; x <= 37; x++) if (inside(t, x, 44)) g.set(x, 44, '#8a6a3c'); // cintura
+  paint(g, [[44, 23, 25]], '#e8c95a'); g.set(24, 44, '#8a6a3c');
+  for (const [x, y] of [[20, 46], [28, 46], [21, 41], [27, 41]]) g.set(x, y, '#5a3d22');
+}
+
+// Conduttore del TG (Flashback): capelli lisci con la riga, giacca blu, camicia e cravatta rossa.
+// Tutto sta sopra la vita (y <= 47): si legge anche a mezzobusto dentro la TV.
+function anchorOutfit(g, t) {
+  const hair = (x, y) => x === 19 && y < 21 ? '#24140c' : lit(x, y, 22, 17, ['#2e1a10', '#4a2c1a', '#7a4e30'], 2.5);
+  paint(g, [[15, 18, 29], [16, 15, 32], [17, 13, 34], [18, 12, 35], [19, 11, 36], [20, 11, 36], [21, 11, 26], [22, 11, 21], [23, 11, 16], [21, 33, 36], [22, 34, 36], [23, 34, 36], [24, 35, 36]], hair);
+  for (const [x, y] of [[23, 16], [24, 16], [25, 17], [16, 18], [17, 18]]) g.set(x, y, '#9a6a46'); // riflesso della brillantina
+  for (let y = 37; y <= 47; y++) for (let x = 9; x <= 39; x++) {
+    if (!inside(t, x, y)) continue;
+    const half = Math.abs(x - 24), open = 5 - (y - 37) * .85;
+    g.set(x, y, half < open ? WHITE : half < open + 1.2 ? '#4a62b3' : lit(x, y, 18, 40, ['#1d2748', '#2b3a67', '#3d5190']));
+  }
+  paint(g, [[37, 23, 25], [38, 24, 24], [39, 23, 25], [40, 23, 25], [41, 23, 25], [42, 24, 24]], '#c8323c'); // cravatta
+  g.set(23, 37, '#e8606a'); g.set(23, 39, '#e8606a'); g.set(25, 41, '#8e1f2a');
+  paint(g, [[40, 31, 33]], WHITE); g.set(32, 39, WHITE); // pochette
+  g.set(24, 44, '#11182e'); g.set(24, 46, '#11182e');
+}
+
+// Fotografo (Punti di vista): coppola di tweed, gilet a tasche e reflex appesa al collo.
+function photographerOutfit(g, t) {
+  const tweed = (x, y) => (x * 3 + y) % 7 === 0 ? '#5d5a46' : lit(x, y, 23, 16, ['#66634d', '#86826a', '#a8a48a']);
+  paint(g, [[14, 19, 29], [15, 16, 32], [16, 14, 34], [17, 13, 35], [18, 12, 36], [19, 12, 36], [20, 13, 35]], tweed);
+  paint(g, [[21, 13, 35], [22, 15, 33]], (x, y) => y === 21 ? '#4a4838' : '#3a3829'); // visiera
+  g.set(24, 13, '#4a4838');
+  for (let y = 37; y <= 47; y++) for (let x = 9; x <= 39; x++)
+    if (inside(t, x, y) && Math.abs(x - 24) > 4 + (47 - y) * .25) g.set(x, y, lit(x, y, 16, 40, ['#6f6339', '#958655', '#b3a570']));
+  for (const px of [12, 31]) { paint(g, [[42, px, px + 5]], '#6f6339'); paint(g, [[43, px, px + 5], [44, px, px + 5]], '#b3a570'); }
+  line([14, 37], [19, 41], (x, y) => g.set(x, y, '#2a2a33')); line([34, 37], [29, 41], (x, y) => g.set(x, y, '#2a2a33')); // cinghia
+  paint(g, [[39, 21, 27], [40, 17, 31], [46, 17, 31]], INK); paint(g, [[41, 17, 31], [42, 17, 31], [43, 17, 31], [44, 17, 31], [45, 17, 31]], INK);
+  paint(g, [[40, 22, 26]], '#3a3a46'); paint(g, [[41, 18, 30]], '#c3c7d3'); paint(g, [[42, 18, 30], [43, 18, 30], [44, 18, 30], [45, 18, 30]], '#2f2f3a');
+  g.set(19, 42, '#e04a3d'); g.set(29, 42, '#c3c7d3'); // pulsante di scatto e mirino
+  for (let y = 41; y <= 47; y++) for (let x = 20; x <= 28; x++) {
+    const d = Math.hypot(x + .5 - 24.5, y + .5 - 44);
+    if (d <= 3.2) g.set(x, y, d > 2.3 ? '#6c7080' : d > 1.3 ? '#1a1a22' : '#5fa8d3');
+  }
+  g.set(23, 43, WHITE);
+}
+
+// DJ (Moooseca!): cuffie giganti fucsia con l'archetto sopra la testa (gli occhiali scuri li mette createSprite).
+function djOutfit(g) {
+  for (let y = 9; y <= 24; y++) for (let x = 6; x < 42; x++) {
+    const d = Math.hypot(x + .5 - 24, y + .5 - 26);
+    if (d >= 13 && d <= 15.2) g.set(x, y, d < 13.9 ? '#5a5a6a' : '#2a2a33');
+  }
+  for (const cx of [9, 39]) paint(g, [[22, cx - 2, cx + 2], [23, cx - 3, cx + 3], [24, cx - 3, cx + 3], [25, cx - 3, cx + 3], [26, cx - 3, cx + 3], [27, cx - 3, cx + 3], [28, cx - 3, cx + 3], [29, cx - 3, cx + 3], [30, cx - 3, cx + 3], [31, cx - 2, cx + 2]],
+    (x, y) => Math.abs(x - cx) <= 1 && y >= 25 && y <= 28 ? '#ffd34d' : lit(x, y, cx, 26, ['#a82a5a', '#e0457b', '#ff86ad'], 1.6));
+}
+
+// Casco coloniale dell'esploratore (Atlante di Biscotto): cupola, fascia rossa, tesa larga.
 function explorerHelmet(g) {
   // calzato sulla testa: la tesa (righe 22-23) copre la cima del biscotto
   const dome = [[15, 20, 28], [16, 17, 31], [17, 15, 33], [18, 14, 34], [19, 13, 35], [20, 13, 35]];
@@ -123,6 +213,7 @@ function gardenerOutfit(g, t) {
 function tailorOutfit(g, t) {
   for (let x = 17; x <= 31; x++) g.set(x, 37, x % 3 ? '#f2d04a' : '#8a6d1a');
   for (const x of [21, 22, 26, 27]) for (let y = 38; y <= 45; y++) if (inside(t, x, y)) g.set(x, y, y % 3 ? '#f2d04a' : '#8a6d1a');
+  paint(g, [[19, 34, 35], [20, 34, 37], [21, 35, 38], [22, 36, 38]], (x, y) => x + y < 56 ? '#8fb8ff' : '#4a72c8'); // gessetto sul bordo
 }
 
 // Scienziato pazzo (Cronologia): parrucca bianca sparata e occhialini da laboratorio sulla fronte.
@@ -277,6 +368,73 @@ export function createSprite(kind, opts = {}) {
     if (on) for (const [x, y] of [[33, 5], [34, 6], [39, 1], [39, 2], [44, 5], [45, 4]]) put(YELLOW)(x, y);
   }
 
+  // Mano i (0 sinistra, 1 destra) nella posa q, in pixel interi
+  function handAt(q, i) {
+    const side = i ? 1 : -1, [sx, sy] = t.shoulders[i], { a, swing } = q.arms[i], rad = a * Math.PI / 180;
+    return [Math.round(sx + side * Math.sin(rad) * 8 + swing), Math.round(sy + q.bob + Math.cos(rad) * 8 - Math.abs(swing) * .3)];
+  }
+  function lens(q) {
+    const [hx, hy] = handAt(q, 1);
+    const lx = Math.min(hx + 3, W - 5), ly = hy - 7; // dentro la tela: a destra la lente veniva tagliata
+    line([hx, hy], [lx, ly + 3], thick(INK));
+    disk(lx, ly, 3.4, INK); disk(lx, ly, 2.4, '#bfe3e6'); put(WHITE)(lx - 1, ly - 1);
+  }
+  // Oggetti in mano (e occhiali sopra gli occhi) dei costumi: si disegnano dopo braccia e faccia
+  const PROPS = {
+    explorer: lens,
+    detective: lens,
+    gardener(q) {
+      // annaffiatoio appeso alla mano destra, beccuccio verso l'esterno
+      const [x, hy] = handAt(q, 1), hx = Math.min(x, W - 7);
+      rect(hx - 4, hy + 1, 8, 7, INK); rect(hx - 3, hy + 2, 6, 5, '#6fa9c4'); rect(hx - 3, hy + 2, 6, 1, '#a9d7e8');
+      line([hx + 3, hy + 4], [hx + 6, hy + 1], thick(INK)); put('#a9d7e8')(hx + 5, hy + 1);
+      glove(hx, hy);
+    },
+    critic(q) {
+      // tavolozza nella sinistra, pennello intinto di rosso nella destra
+      const [lx, ly] = handAt(q, 0), px = Math.max(lx, 6), py = ly + 3;
+      rect(px - 5, py - 2, 11, 5, INK); rect(px - 4, py - 3, 9, 7, INK);
+      rect(px - 4, py - 2, 9, 5, '#d9a35f'); rect(px - 4, py + 2, 9, 1, '#a8733a'); rect(px - 4, py - 2, 3, 1, '#f0c58a');
+      for (const [dx, dy, c] of [[-3, 0, '#e04a3d'], [-1, 1, '#3f7fd6'], [2, 1, YELLOW], [3, -1, '#58b368']]) put(c)(px + dx, py + dy);
+      glove(lx, ly);
+      const [hx, hy] = handAt(q, 1), bx = Math.min(hx + 4, W - 3), by = hy - 10;
+      line([hx - 1, hy + 2], [bx, by + 2], thick(INK)); line([hx - 1, hy + 2], [bx, by + 2], put('#c98a4b'));
+      rect(bx - 1, by - 2, 3, 4, INK); put('#b8bcc8')(bx, by + 1); put('#e04a3d')(bx, by); put('#e04a3d')(bx, by - 1);
+      glove(hx, hy);
+    },
+    tailor(q) {
+      // occhialini a mezzaluna sotto gli occhi e uno spillo in bocca
+      const y = t.face + q.bob + 3;
+      for (const ex of [17, 27]) { rect(ex, y, 5, 1, '#b08a3a'); rect(ex, y + 1, 1, 1, '#b08a3a'); rect(ex + 4, y + 1, 1, 1, '#b08a3a'); rect(ex + 1, y + 2, 3, 1, '#b08a3a'); rect(ex + 1, y + 1, 3, 1, '#d8eef0'); }
+      rect(22, y, 5, 1, '#b08a3a');
+      rect(26, y + 4, 4, 1, '#c3c7d3'); put('#e04a3d')(30, y + 4);
+      // puntaspilli a pomodoro al polso sinistro
+      const [hx, hy] = handAt(q, 0), cx = Math.max(hx + 1, 4), cy = hy - 3;
+      disk(cx, cy, 3.4, INK); disk(cx, cy, 2.4, '#e0443a'); put('#ff8a7a')(cx - 1, cy - 1);
+      put('#4f9a4c')(cx, cy - 3); put('#4f9a4c')(cx - 1, cy - 3); put('#4f9a4c')(cx + 1, cy - 3);
+      for (const [dx, dy, c] of [[-2, -4, '#3f7fd6'], [2, -4, YELLOW], [3, -2, WHITE]]) put(c)(cx + dx, cy + dy);
+    },
+    anchor(q) {
+      // fogli del telegiornale nella sinistra
+      const [hx, hy] = handAt(q, 0), x = Math.max(hx - 3, 1), y = hy - 8;
+      rect(x, y, 7, 9, INK); rect(x + 1, y + 1, 5, 7, WHITE); rect(x + 5, y + 1, 1, 7, WHITE_SHADE);
+      for (const ly of [2, 4, 6]) rect(x + 2, y + ly, 3, 1, '#9aa0b5');
+      glove(hx, hy);
+    },
+    dj(q) {
+      // occhiali da sole sopra gli occhi
+      const y = t.face + q.bob - 1;
+      // montatura in EYE e non INK: la luce di contorno non schiarisce le lenti
+      for (const ex of [16, 27]) { rect(ex, y, 7, 4, EYE); rect(ex + 1, y + 4, 5, 1, EYE); rect(ex + 1, y + 1, 5, 3, '#3b2c5c'); put('#8fe3ff')(ex + 1, y + 1); put('#8fe3ff')(ex + 2, y + 1); put('#c7f3ff')(ex + 1, y + 2); }
+      rect(23, y + 1, 4, 1, EYE);
+      // vinile nella sinistra
+      const [hx, hy] = handAt(q, 0), cx = Math.max(hx, 5), cy = hy - 4;
+      disk(cx, cy, 4.4, INK); disk(cx, cy, 3.5, '#1a1014'); put('#4a4058')(cx - 2, cy - 2); put('#4a4058')(cx - 1, cy - 3);
+      disk(cx, cy, 1.5, '#e04a3d'); put(INK)(cx, cy);
+      glove(hx, hy);
+    },
+  };
+
   function draw(p) {
     const q = pose(t, p);
     ctx.clearRect(0, 0, W, H);
@@ -297,27 +455,11 @@ export function createSprite(kind, opts = {}) {
       rect(tx - 1, 19 + q.bob, 3, 5, INK); rect(tx, 20 + q.bob, 1, 3, YELLOW); put(YELLOW_DARK)(tx, 22 + q.bob);
     }
     q.arms.forEach((arm, i) => {
-      const side = i ? 1 : -1, [sx, sy] = t.shoulders[i], rad = arm.a * Math.PI / 180;
-      const hand = [sx + side * Math.sin(rad) * 8 + arm.swing, sy + q.bob + Math.cos(rad) * 8 - Math.abs(arm.swing) * .3];
-      limb([sx, sy + q.bob], hand);
-      glove(Math.round(hand[0]), Math.round(hand[1]));
+      const hand = handAt(q, i);
+      limb([t.shoulders[i][0], t.shoulders[i][1] + q.bob], hand);
+      glove(...hand);
     });
-    if (t.outfit === 'explorer') {
-      // lente d'ingrandimento nella mano destra
-      const [sx, sy] = t.shoulders[1], rad = q.arms[1].a * Math.PI / 180;
-      const hx = Math.round(sx + Math.sin(rad) * 8 + q.arms[1].swing), hy = Math.round(sy + q.bob + Math.cos(rad) * 8);
-      const lx = Math.min(hx + 3, W - 5), ly = hy - 7; // dentro la tela: a destra la lente veniva tagliata
-      line([hx, hy], [lx, ly + 3], thick(INK));
-      disk(lx, ly, 3.4, INK); disk(lx, ly, 2.4, '#bfe3e6'); put(WHITE)(lx - 1, ly - 1);
-    }
-    if (t.outfit === 'gardener') {
-      // annaffiatoio appeso alla mano destra, beccuccio verso l'esterno
-      const [sx, sy] = t.shoulders[1], rad = q.arms[1].a * Math.PI / 180;
-      const hx = Math.min(Math.round(sx + Math.sin(rad) * 8 + q.arms[1].swing), W - 7), hy = Math.round(sy + q.bob + Math.cos(rad) * 8);
-      rect(hx - 4, hy + 1, 8, 7, INK); rect(hx - 3, hy + 2, 6, 5, '#6fa9c4'); rect(hx - 3, hy + 2, 6, 1, '#a9d7e8');
-      line([hx + 3, hy + 4], [hx + 6, hy + 1], thick(INK)); put('#a9d7e8')(hx + 5, hy + 1);
-      glove(hx, hy);
-    }
+    PROPS[t.outfit]?.(q);
     if (q.bulb && t === TYPES.cervello) bulb(p.time || 0);
     rimLight();
   }

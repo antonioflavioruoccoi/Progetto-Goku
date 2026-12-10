@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/play/"><title>Prova Prato fiorito</title></head><body>
+<!-- Prova grafica del Prato con dati finti: ?long=1 (citazioni), ?state=picked|reveal|boom, ?host=1 -->
+<script type="module">
+const q = new URLSearchParams(location.search);
+const html = new DOMParser().parseFromString(await (await fetch('/play/index.html')).text(), 'text/html');
+for (const l of html.querySelectorAll('link[rel=stylesheet]')) { const c = l.cloneNode(); if (c.href.endsWith('prato.css')) c.href += '?v=' + Date.now(); document.head.append(c); }
+html.querySelectorAll('script').forEach(s => s.remove());
+document.body.append(...html.body.childNodes);
+await new Promise(r => { const s = document.createElement('script'); s.src = '/assets/vendor/gsap.min.js'; s.onload = r; document.head.append(s); });
+const host = q.has('host'), state = q.get('state') || 'question';
+document.body.className = `${host ? 'host' : 'player'} question culture-quiz atlas chronology-quiz meadow-quiz`;
+document.getElementById('room').hidden = false;
+document.getElementById('room-code').textContent = '123456';
+document.getElementById('round').textContent = 'Round 2/5';
+const $ = id => document.getElementById('meadow-' + id);
+$('stage').hidden = false;
+$('stage').dataset.phase = state === 'question' || state === 'picked' ? 'question' : 'reveal';
+$('category').textContent = q.has('long') ? 'Frasi davvero dette da chi le firma' : 'Ha vinto il Mondiale 1982 con l’Italia';
+$('instruction').textContent = 'Una è una mina: se la prendi, il round vale 0. Tutte e 5 giuste per primo: +40.';
+$('round').textContent = '2/5';
+$('seconds').textContent = '17';
+$('progress').firstElementChild.style.transform = 'scaleX(.4)';
+$('status').textContent = 'Tocca le risposte giuste, poi invia';
+const names = q.has('long')
+  ? ['“Ogni persona che incontri sta combattendo una battaglia di cui non sai nulla. Sii gentile. Sempre.” — Platone', '“Follia è fare sempre la stessa cosa e aspettarsi ogni volta un risultato diverso.” — Albert Einstein', '“Il tuo tempo è limitato, quindi non sprecarlo vivendo la vita di qualcun altro.” — Steve Jobs', '“Coloro che sognano di giorno sanno molte cose che sfuggono a chi sogna soltanto di notte.” — Edgar Allan Poe', '“Non preoccuparti di fallire. Preoccupati di non averci provato.” — Michael Jordan', '“Il paradiso lo preferisco per il clima, l’inferno per la compagnia.” — Mark Twain']
+  : ['Dino Zoff', 'Giuseppe Bergomi', 'Agostino Di Bartolomei', 'Paolo Rossi', 'Alessandro Altobelli', 'Marco Tardelli'];
+const NS = 'http://www.w3.org/2000/svg';
+const n = (t, a) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+const span = (c, t) => Object.assign(document.createElement('span'), { className: c, textContent: t ?? '' });
+function flower() { // copia di bn() in src/04
+  const s = n('svg', { viewBox: '-20 -20 40 40', 'aria-hidden': 'true', class: 'meadow-flower meadow-option-flower' });
+  for (let o = 0; o < 6; o++) { const g = n('g', { transform: `rotate(${o * 60})` }), p = n('ellipse', { class: 'meadow-petal', cx: 0, cy: -8.5, rx: 4.6, ry: 8.2 }); p.style.setProperty('--k', o); g.append(p); s.append(g); }
+  s.append(n('circle', { class: 'meadow-bud-core', r: 7.5 }), n('circle', { class: 'meadow-heart', r: 4.4 }), n('path', { class: 'meadow-burst', d: 'M0-18 4-7 15-12 8-2 18 4 6 6 7 17 0 9-8 16-6 5-18 3-8-3-14-13-4-7z' }));
+  const m = n('g', { class: 'meadow-mine' });
+  for (let k = 0; k < 8; k++) m.append(n('rect', { class: 'meadow-mine-spike', x: -1.6, y: -12, width: 3.2, height: 5, rx: 1, transform: `rotate(${k * 45})` }));
+  m.append(n('circle', { class: 'meadow-mine-body', r: 8.5 }), n('circle', { class: 'meadow-mine-shine', cx: -3, cy: -3, r: 2.2 }), n('circle', { class: 'meadow-mine-light', cy: -1, r: 2.4 }));
+  s.append(m);
+  return s;
+}
+const picked = state === 'question' ? [] : [0, 3, 4, ...(state === 'boom' ? [2] : [])];
+$('options').replaceChildren(...names.map((name, i) => {
+  const b = document.createElement(host ? 'li' : 'button');
+  if (!host) b.type = 'button';
+  b.className = 'meadow-option'; b.dataset.option = i; b.style.setProperty('--i', i);
+  b.toggleAttribute('data-long', name.length > 36);
+  const face = span('meadow-face'); face.append(flower(), span('meadow-name', name), span('meadow-detail'));
+  b.append(span('meadow-tuft a'), span('meadow-tuft b'), face, span('meadow-cliff'));
+  const p = picked.includes(i), bomb = i === 2;
+  b.setAttribute('aria-pressed', String(p));
+  if (state !== 'question' && state !== 'picked') {
+    b.dataset.result = bomb ? 'bomb' : 'safe'; b.toggleAttribute('data-picked', p);
+    b.querySelector('.meadow-flower').toggleAttribute('data-open', host ? !bomb : p && !bomb);
+    b.querySelector('.meadow-flower').toggleAttribute('data-boom', bomb);
+    b.querySelector('.meadow-detail').textContent = bomb ? 'Mina' : p && state !== 'boom' ? '+40' : '';
+  } else if (p) b.querySelector('.meadow-flower').toggleAttribute('data-open', true);
+  return b;
+}));
+if (state === 'picked') [0, 3].forEach(i => { const b = $('options').children[i]; b.setAttribute('aria-pressed', 'true'); b.querySelector('.meadow-flower').toggleAttribute('data-open', true); });
+document.getElementById('meadow-ground').replaceChildren();
+await import('/prato.js?v=' + Date.now());
+</script></body></html>
