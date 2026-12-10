@@ -66,6 +66,90 @@ function endConduct() {
   window.gsap.to(box, { opacity: 0, duration: .25, onComplete: () => box.remove() });
 }
 
+/* ---------- Biscotto DJ: sempre dietro la consolle, balla a tempo e reagisce (host e telefono) ---------- */
+const BEAT = 60 / 112; // shortcut: tempo fisso 112 BPM, le canzoni non dichiarano il loro; da cambiare se arriva un BPM per brano
+const LINES = {
+  cheer: ["Che orecchio!", "Hit centrata!", "Drop perfetto!", "Bis, bis!"],
+  sad: ["Nota falsa…", "Fuori tempo!", "Stonati!", "Mi cadono le cuffie"],
+  go: ["Si parte!", "Volume su!", "Dai il ritmo!"],
+  reveal: ["Ecco il disco!", "Applausi al DJ!"],
+};
+const pickLine = (k) => LINES[k][Math.floor(Math.random() * LINES[k].length)];
+let dj = null;
+
+function djBuild() {
+  const box = make("div", "mu-dj"), say = make("p", "mu-dj-say"), desk = make("div", "mu-desk");
+  desk.innerHTML = '<i class="mu-dk"></i><span class="mu-mix"><b></b><b></b><b></b><b></b></span><i class="mu-dk"></i>';
+  const sprite = createSprite("biscotto", { outfit: "dj" });
+  box.setAttribute("aria-hidden", "true");
+  box.append(say, sprite.canvas, desk);
+  stage.append(box);
+  const gs = window.gsap;
+  dj = { box, say, sprite, cur: "", base: "idle", busy: false, tl: null, leds: desk.querySelectorAll(".mu-mix b"), spin: gs?.to(desk.querySelectorAll(".mu-dk"), { rotation: "+=360", duration: 1.8, ease: "none", repeat: -1, paused: true }) };
+  new IntersectionObserver(([e]) => { // fuori schermo (altra manche): tutto fermo
+    if (!e.isIntersecting) { dj.tl?.pause(); dj.spin?.pause(); } else if (dj.cur) djPlay(dj.cur);
+  }).observe(stage);
+}
+
+function djSay(kind) {
+  const gs = window.gsap, say = dj.say;
+  say.textContent = pickLine(kind);
+  if (!gs || calm()) { say.style.opacity = 1; setTimeout(() => (say.style.opacity = 0), 1800); return; }
+  gs.killTweensOf(say);
+  gs.timeline().fromTo(say, { scale: .5, opacity: 0, transformOrigin: "0% 100%" }, { scale: 1, opacity: 1, duration: .3, ease: "back.out(2.2)" })
+    .to(say, { opacity: 0, duration: .25 }, "+=1.4");
+}
+
+// mood: idle | dance | cheer | sad. Solo transform: la tela si ridisegna ad ogni battito, non ad ogni fotogramma.
+function djPlay(mood) {
+  const gs = window.gsap, cv = dj.sprite.canvas, draw = (state, beat = 0, mouth) => dj.sprite.draw({ state, beat, time: 0, mouth });
+  dj.cur = mood;
+  dj.tl?.kill();
+  if (!gs || calm()) { draw(mood === "cheer" ? "cheer" : mood === "sad" ? "land" : "idle", 0, mood === "sad" ? "o" : undefined); return; }
+  gs.set(cv, { x: 0, y: 0, rotation: 0, transformOrigin: "50% 100%" });
+  const back = () => { dj.busy = false; djPlay(dj.base); };
+  const tl = (dj.tl = gs.timeline());
+  dj.spin?.paused(mood !== "dance");
+  if (mood === "dance") {
+    tl.repeat(-1).call(draw, ["count", 1]).to(cv, { y: -7, rotation: -3, duration: BEAT / 2, ease: "power2.out" }, 0)
+      .to(dj.leds, { scaleY: 1, duration: BEAT / 2, stagger: .04, ease: "power2.out" }, 0)
+      .call(draw, ["count", 0], null, BEAT / 2).to(cv, { y: 0, rotation: 3, duration: BEAT / 2, ease: "power2.in" }, BEAT / 2)
+      .to(dj.leds, { scaleY: .3, duration: BEAT / 2, stagger: .04, ease: "power2.in" }, BEAT / 2);
+  } else if (mood === "cheer") {
+    tl.repeat(2).call(draw, ["cheer"]).to(cv, { y: -14, duration: .2, ease: "power2.out" }).to(cv, { y: 0, duration: .4, ease: "bounce.out" })
+      .eventCallback("onComplete", back);
+  } else if (mood === "sad") {
+    tl.call(draw, ["land", 0, "o"]).fromTo(cv, { x: -4, rotation: -5 }, { x: 4, rotation: 5, duration: .13, ease: "sine.inOut", repeat: 7, yoyo: true })
+      .to(cv, { x: 0, rotation: 0, duration: .15 }).eventCallback("onComplete", back);
+  } else {
+    tl.repeat(-1).call(draw, ["idle"]).to(cv, { y: -2, duration: 1, yoyo: true, repeat: 1, ease: "sine.inOut" });
+  }
+}
+
+function djBase(mood) {
+  if (!dj) djBuild();
+  dj.base = mood;
+  if (!dj.busy && dj.cur !== mood) djPlay(mood);
+}
+
+function djReact(mood, line) {
+  if (!dj) return;
+  dj.busy = mood === "cheer" || mood === "sad";
+  if (dj.busy) djPlay(mood);
+  djSay(line);
+}
+
+// Una volta per momento: chi ha indovinato dà la reazione (maxischermo: qualcuno ha preso lo strumento; telefono: il suo risultato)
+function djOnMoment(w) {
+  const me = state.me;
+  if (w.kind === "play" && w.go) djReact("none", "go");
+  else if (w.kind === "reveal") djReact(host || me?.step ? "cheer" : "sad", host || me?.step ? "reveal" : "sad");
+  else if (w.kind === "result") {
+    const ok = host || !me ? Object.values(x().answered).some((a) => a.step === w.step) : me.guesses?.[w.step];
+    if (host || me) djReact(ok ? "cheer" : "sad", ok ? "cheer" : "sad");
+  }
+}
+
 // Dove siamo nella canzone: giro, ascolto / scrittura / risultati / 3-2-1, millisecondi rimasti
 function where(remaining, untilStart) {
   const m = x();
@@ -238,6 +322,7 @@ function phoneReveal(me) {
 // Effetti una volta sola quando si entra in un momento nuovo (vibrazione, note che volano, popup)
 function enter(w) {
   const me = state.me;
+  djOnMoment(w);
   if (host) {
     if (w.kind === "result") showFire(w);
     return;
@@ -385,6 +470,7 @@ window.goMusicTick = (s, remaining, untilStart) => {
   renderLayers(w.kind === "reveal" ? x().layers.length : w.step, w.kind === "play" && !paused);
   renderTime(w);
   tt.classList.toggle("on", (w.kind === "play" || w.kind === "reveal") && !paused);
+  djBase((w.kind === "play" || w.kind === "reveal") && !paused ? "dance" : "idle");
   if (w.kind === "intro") conduct(s.room.round);
   else endConduct();
   countBig(host && w.kind === "intro" || host && w.kind === "count" ? String(w.n) : host && w.go ? "VIA!" : "", !!w.go);

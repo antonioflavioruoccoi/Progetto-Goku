@@ -28,8 +28,8 @@ var SUSHI_TABLES = [
 var SUSHI_ROUNDS = 3;
 var SUSHI_DURATION = 4e4;
 // Presentazione: regole di Biscotto (solo 1ª ondata), un tavolo annunciato alla volta, conto alla rovescia
-var SUSHI_RULES_MS = 3e4;
-var SUSHI_TABLE_MS = 2200;
+var SUSHI_RULES_MS = 2.2e4;
+var SUSHI_TABLE_MS = 1800;
 var SUSHI_COUNT_MS = 3e3;
 var SUSHI_INTRO = 3 * SUSHI_TABLE_MS + SUSHI_COUNT_MS;
 var SUSHI_INTRO_FIRST = SUSHI_RULES_MS + SUSHI_INTRO;

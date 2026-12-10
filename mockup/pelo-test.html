@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova · Per un pelo</title>
+<!-- Prova visiva: ?role=player|host &beat=announcement|play|hold|rain|solution|podium -->
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../app.css"><link rel="stylesheet" href="../pelo.css">
+<script defer src="../assets/vendor/gsap.min.js"></script>
+</head>
+<body>
+<main id="app"><section id="room"></section></main>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const role = q.get("role") || "player", beat = q.get("beat") || "play";
+const host = role === "host";
+document.body.className = `culture-quiz vault-quiz ${role}`;
+const page = new DOMParser().parseFromString(await (await fetch("../play/index.html")).text(), "text/html");
+const room = document.getElementById("room");
+room.hidden = false;
+room.append(page.getElementById("vault-stage"));
+const $ = (id) => document.getElementById(id);
+const stage = $("vault-stage");
+stage.hidden = false;
+stage.dataset.role = role;
+stage.dataset.beat = beat === "hold" ? "play" : beat;
+stage.style.setProperty("--vault-delay", "0ms");
+const show = (...ids) => ids.forEach((id) => ($(id).hidden = false));
+const hide = (...ids) => ids.forEach((id) => ($(id).hidden = true));
+hide("vault-entry", "vault-hold", "vault-answer", "vault-scale", "vault-ranking", "vault-art", "vault-opening");
+$("vault-round").textContent = "Domanda 3 di 6";
+$("vault-category").textContent = "Geografia";
+$("vault-question").textContent = "Quanti chilometri è lunga la Grande Muraglia cinese, contando tutte le sue sezioni?";
+$("vault-unit").textContent = "chilometri";
+$("vault-seconds").textContent = "17";
+$("vault-phase").textContent = { rain: "Pioggia delle stime", solution: "Soluzione", podium: "Podio della domanda" }[beat] || "";
+$("vault-presence").textContent = "7/8 risposte";
+const solution = 21196, guesses = [[3000, 1], [8800, 2], [15000, 1], [20000, 2], [21196, 1], [35000, 1], [60000, 1]];
+
+if (beat === "announcement") { show("vault-opening"); $("vault-opening-rule").textContent = "6 stime. Fino a 200 punti a domanda."; $("vault-clock").hidden = true; }
+if (beat === "play" && !host) {
+  show("vault-entry");
+  $("vault-number").textContent = "18.500"; $("vault-display-unit").textContent = "km";
+  for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"]) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.key = k;
+    b.textContent = k === "clear" ? "Cancella" : k === "back" ? "⌫" : k; $("vault-keypad").append(b);
+  }
+}
+if (beat === "play" && host) { $("vault-art").hidden = false; $("vault-art").innerHTML = '<svg viewBox="0 0 320 200"><rect x="40" y="70" width="240" height="60" fill="#b9a57c"/></svg>'; }
+if (beat === "hold") { show("vault-hold"); $("vault-hold-value").textContent = "18.500 km"; $("vault-hold-status").textContent = "RISPOSTA BLOCCATA"; $("vault-hold-joke").textContent = "Il sarto ha preso le misure."; }
+if (["solution", "podium"].includes(beat)) {
+  show("vault-answer");
+  $("vault-popup").textContent = host ? "LE STIME SONO OVUNQUE!" : "Quasi su misura!";
+  $("vault-solution").textContent = "21.196"; $("vault-solution-unit").textContent = "km";
+  $("vault-explanation").textContent = "Misura ufficiale del 2012: muri, trincee e barriere naturali dalla Corea al deserto del Gobi.";
+  const src = $("vault-source"); src.hidden = false; src.href = "#";
+  if (!host) $("vault-personal").innerHTML = "<span><small>La tua stima</small><strong>18.500 km</strong></span><span><small>Punti</small><strong>+142</strong></span>";
+}
+if (host && ["rain", "solution", "podium"].includes(beat)) show("vault-scale");
+if (beat === "podium") {
+  show("vault-ranking");
+  $("vault-podium").innerHTML = '<li data-rank="1"><span>Giulia</span><strong>200</strong></li><li data-rank="2"><span>Marco</span><strong>171</strong></li><li data-rank="3"><span>Bea</span><strong>150</strong></li>';
+  $("vault-leaders").innerHTML = '<li><span>1. Giulia</span><strong>1.240</strong></li><li><span>2. Marco</span><strong>1.105</strong></li><li><span>3. Bea</span><strong>990</strong></li>';
+  if (!host) { $("vault-podium").hidden = true; $("vault-leaders").hidden = true; $("vault-total").textContent = "2° nella domanda · 3° in classifica · 990 punti totali"; }
+  if (host) stage.dataset.ranked = "";
+}
+// copia ridotta dell'asse di app.js (Er): metro logaritmico, gruppi di spilli, filo d'oro
+const axis = $("vault-axis"), NS = "http://www.w3.org/2000/svg";
+const el = (t, a = {}, txt) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (txt) n.textContent = txt; return n; };
+if (!$("vault-scale").hidden) {
+  const w = Math.max(240, Math.round(axis.clientWidth)), lo = Math.log10(3000), hi = Math.log10(60000);
+  const x = (v) => 54 + ((Math.log10(v) - lo) / (hi - lo)) * (w - 108);
+  axis.setAttribute("viewBox", `0 0 ${w} 98`);
+  $("vault-scale-label").textContent = "Scala logaritmica · km";
+  const defs = el("defs"); defs.append(el("circle", { id: "vault-dot", r: 5 }));
+  const marks = el("g", { class: "vault-ticks" }), dots = el("g", { class: "vault-dots" }), gold = el("g", { class: "vault-true" });
+  marks.append(el("path", { d: `M54 70H${w - 54}` }));
+  for (const t of [3000, 8100, 22000, 60000]) marks.append(el("path", { d: `M${x(t)} 66v8` }), el("text", { x: x(t), y: 92, "text-anchor": "middle" }, t.toLocaleString("it-IT")));
+  const lanes = [0, 0, 0, 0];
+  guesses.forEach(([v, n], i) => {
+    const g = el("g", { class: "vault-position" }), d = el("g", { class: "vault-drop", style: `--i:${i}` });
+    d.append(el("use", { href: "#vault-dot" })); g.append(d, el("text", { y: -9, "text-anchor": "middle" }, n > 1 ? `×${n}` : ""));
+    const px = x(v); let lane = lanes.findIndex((p) => px - p >= 16); lane = lane < 0 ? 3 : lane; lanes[lane] = px;
+    g.style.transform = `translate(${px}px,${60 - lane * 14}px)`; dots.append(g);
+  });
+  if (beat !== "rain") gold.append(el("path", { d: `M54 70H${x(solution)}V12` }), el("circle", { cx: x(solution), cy: 70, r: 6 }));
+  axis.append(defs, marks, dots, gold);
+}
+await import("../pelo.js");
+const s = { vault: { unit: "km" }, vault_result: ["solution", "podium"].includes(beat) ? { solution, podium: [{ players: [{ nickname: "Giulia", choice: 21196 }] }] } : null,
+  duration_ms: 20000, room: { id: "prova", round: 3 }, me: { done: true, choice: 18500 } };
+setInterval(() => window.goPeloTick(s, 10000), 100);
+</script>
+</body>
+</html>

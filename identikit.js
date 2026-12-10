@@ -47,7 +47,7 @@ nameBox.append(nameLead, nameBig);
 const bis = h("div", "ik-biscotto");
 const bubble = h("p", "ik-bubble");
 bubble.setAttribute("aria-live", "polite");
-const sprite = createSprite("biscotto");
+const sprite = createSprite("biscotto", { outfit: "detective" });
 sprite.canvas.className = "ik-sprite";
 sprite.canvas.setAttribute("role", "img");
 sprite.canvas.setAttribute("aria-label", "Biscotto, il detective");

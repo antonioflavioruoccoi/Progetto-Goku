@@ -188,3 +188,18 @@ if (stage && gsap) {
   // nuova domanda: le carte vengono ricreate, il contatore dei tick riparte
   new MutationObserver(() => { if (stage.dataset.phase === "question") step = 0; }).observe(stage, { attributes: true, attributeFilter: ["data-phase"] });
 }
+
+// "Ci scommetto": src/03 aggiorna aria-pressed solo al rendering successivo, quindi lo accendo subito (spia, etichetta, tick) e lascio la vibrazione a src
+if (stage) {
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(".chronology-bet");
+    if (!b || b.disabled) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", String(on));
+    if (!still.matches) tone(on ? 740 : 440, .08, { type: "triangle" });
+  });
+  new MutationObserver(() => {
+    const b = $(".chronology-bet"), text = b?.getAttribute("aria-pressed") === "true" ? "Piazzata x2" : "Ci scommetto x2";
+    if (b && b.textContent !== text) b.textContent = text;
+  }).observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
+}

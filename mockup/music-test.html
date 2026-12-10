@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova · Moooseca (Biscotto DJ)</title>
+<!-- Prova visiva con dati finti: ?role=player|host &t=ms (secondi dall'inizio del giro; 22500 = risultati, 27000 = 3-2-1) &ok=0 (nessuno indovina) &reveal=1 &w=390 (larghezza forzata: la finestra headless non scende sotto 500) -->
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../app.css"><link rel="stylesheet" href="../music.css">
+<script defer src="../assets/vendor/gsap.min.js"></script>
+</head>
+<body>
+<main id="app"><section id="room"></section></main>
+<script type="module">
+const q = new URLSearchParams(location.search), role = q.get("role") || "player", host = role === "host";
+if (q.get("w")) document.body.style.cssText = `width:${q.get("w")}px;overflow:hidden`;
+document.body.className = `culture-quiz music-quiz ${role}`;
+const page = new DOMParser().parseFromString(await (await fetch("../play/index.html")).text(), "text/html");
+const room = document.getElementById("room");
+room.hidden = false;
+const stage = page.getElementById("music-stage");
+stage.hidden = false;
+room.append(stage);
+await import("../music.js");
+const t0 = performance.now() - Number(q.get("t") || 3000), ok = q.get("ok") !== "0", reveal = q.get("reveal") === "1";
+const music = { layers: ["Batteria", "Basso", "Chitarra", "Tastiere", "Voce"], step_ms: 25000, play_ms: 10000, write_ms: 10000, total: 6, answered: ok ? { u1: { step: 1, last: 1 } } : {}, title: reveal ? "Canzone finta" : "", artist: "Gli Esempi", cover: "" };
+const s = { room: { id: "x", round: 2, manche: 11, manche_total: 11, phase: "play" }, duration_ms: 125000, music, can_control: true,
+  players: [{ user_id: "u1", nickname: "Aurora", score: 300 }, { user_id: "u2", nickname: "Biagio", score: 0 }],
+  me: host ? null : { score: 300, points: 0, step: ok ? 1 : 0, guesses: { 1: ok } } };
+window.goMusic(s, host, {});
+setInterval(() => window.goMusicTick(s, s.duration_ms - (performance.now() - t0), 0), 100);
+</script>
+</body>
+</html>

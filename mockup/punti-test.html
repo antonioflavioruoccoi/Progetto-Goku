@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prova · Punti di vista</title>
+<!-- Prova visiva con dati finti: ?role=player|host &beat=intro|question|done|reveal &tier=gold|ok|miss|none -->
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../app.css"><link rel="stylesheet" href="../punti.css" id="css">
+<style>html, body { margin: 0; height: 100%; } #app { width: auto; height: 100svh; padding: 12px; box-sizing: border-box; } #room { height: 100%; display: grid; grid-template: "stage" minmax(0, 1fr) / minmax(0, 1fr); }</style>
+<script defer src="../assets/vendor/gsap.min.js"></script>
+<script src="../punti-di-vista/pdv-lib.js"></script>
+</head>
+<body>
+<main id="app"><section id="room"></section></main>
+<input id="volume" type="hidden" value="70">
+<script type="module">
+document.getElementById("css").href += `?v=${Date.now()}`;
+const q = new URLSearchParams(location.search);
+const role = q.get("role") || "player", beat = q.get("beat") || "question", tier = q.get("tier") || "ok";
+const host = role === "host";
+document.body.className = `culture-quiz punti-quiz ${role}`;
+const page = new DOMParser().parseFromString(await (await fetch("../play/index.html")).text(), "text/html");
+const stage = page.getElementById("punti-stage");
+stage.hidden = false;
+document.getElementById("room").append(stage);
+const data = (await (await fetch("../punti-di-vista/paragoni.json")).json()).sagome;
+const truth = data.trex.m, revealed = beat === "reveal";
+const choice = { gold: truth * 1.005, ok: truth * 1.18, miss: truth * 2.4, none: null }[tier];
+const pts = choice ? window.PDV.scoreFor(choice, truth).pts : 0;
+const picks = [["Giulia", 1.005, "u1"], ["Marco", 1.18, "u2"], ["Sara", .7, "u3"], ["Luca", 2.4, "u4"]]
+  .map(([nickname, k, user_id]) => ({ nickname, user_id, m: truth * k, points: window.PDV.scoreFor(truth * k, truth).pts }));
+const s = {
+  room: { id: "r1", round: 3, manche: 9, manche_total: 11, phase: revealed ? "reveal" : "question" },
+  players: picks, received: 3, duration_ms: 45000, can_control: host,
+  me: host ? null : { done: beat === "done" || revealed, choice: revealed ? choice : undefined, points: pts },
+  punti: {
+    total: 6, ref: { key: "giraffa", ...data.giraffa }, tgt: { key: "trex", ...data.trex, m: revealed ? truth : undefined },
+    range: window.PDV.makeRange(truth), picks: revealed ? picks : [], nota: data.trex.nota,
+  },
+};
+const api = { rpc: async () => {}, refresh: async () => {}, error: (m) => console.error(m) };
+await import(`../punti.js?v=${Date.now()}`); // niente cache durante le prove
+window.goPunti(s, host, api);
+setTimeout(() => window.goPuntiTick(s, beat === "intro" ? 45000 : 27000, beat === "intro" ? 2400 : 0), 300);
+</script>
+</body>
+</html>

@@ -10,8 +10,39 @@ const INKS = ["#b3261e", "#1f4e79", "#2e6b3a", "#8a4b0f", "#5b3a8c", "#0f6b6b", 
 
 let state = null, api = null, roundKey = "", touched = false, sending = false, pending = null, autoSent = "", shownKey = "", verdictKey = "";
 
-// Biscotto in redazione, solo sul maxischermo
-const biscotto = createPresenter({ boxClass: "fb-host", sayClass: "fb-say" });
+// Biscotto conduttore del TG dentro una vecchia TV: posto fisso, solo micro-reazioni
+const TV = '<span class="fb-crt-ant"></span><div class="fb-crt-cab"><div class="fb-crt-screen"><div class="fb-crt-studio"></div><div class="fb-crt-desk"></div>'
+  + '<p class="fb-crt-lower"><b>TG Biscotto</b><span>Edizione straordinaria</span></p><i class="fb-crt-line"></i></div><div class="fb-crt-panel"><i></i><i></i><u></u></div></div>';
+const biscotto = createPresenter({
+  outfit: "anchor", boxClass: "fb-host", sayClass: "fb-say",
+  layout: (parent, box, canvas, bubble) => {
+    const tv = make("div", "fb-crt");
+    tv.setAttribute("aria-hidden", "true");
+    tv.innerHTML = TV;
+    tv.querySelector(".fb-crt-studio").append(canvas);
+    box.append(tv, bubble);
+  },
+});
+const gsapOn = () => window.gsap && !calm() && biscotto.box?.isConnected;
+// Cambio notizia: la TV si riaccende con la riga bianca
+function tvFlash() {
+  if (!gsapOn()) return;
+  const box = biscotto.box;
+  window.gsap.timeline()
+    .fromTo(box.querySelector(".fb-crt-line"), { opacity: 1, scaleX: .05 }, { scaleX: 1, duration: .18, ease: "power2.out" })
+    .fromTo(box.querySelector(".fb-crt-studio"), { scaleY: .02 }, { scaleY: 1, duration: .45, ease: "expo.out" }, ">-.04")
+    .to(box.querySelector(".fb-crt-line"), { opacity: 0, duration: .25 }, "<");
+}
+// Scoop: annuisce sorridendo. Bufala: scuote la testa.
+function react(kind) {
+  if (!kind) return;
+  biscotto.begin(`${roundKey}/${kind}`, kind === "scoop" ? "wave" : "land", 1800);
+  if (!gsapOn()) return;
+  const head = biscotto.sprite.canvas;
+  window.gsap.killTweensOf(head);
+  if (kind === "scoop") window.gsap.fromTo(head, { y: 0 }, { y: 3, duration: .16, repeat: 5, yoyo: true, ease: "sine.inOut" });
+  else window.gsap.fromTo(head, { rotation: 0 }, { keyframes: { rotation: [-6, 6, -5, 5, -2, 0] }, duration: .7, ease: "none", transformOrigin: "50% 40%" });
+}
 const ASKS = ["In diretta dalla redazione: che anno era?", "Occhio alla data, colleghi.", "Le fonti tacciono. Andate a naso.", "Si va in stampa: mi serve l'anno!"];
 
 const year = () => +range.value;
@@ -151,7 +182,9 @@ function verdict(s, player) {
   setText(el("fb-year-slot"), String(x.year));
   setText(el("fb-date"), x.date);
   if (!player) {
+    const offs = x.picks.map((p) => Math.abs(p.year - x.year));
     biscotto.say(flashbackVerdict(x.picks, x.year));
+    react(Math.min(...offs) <= 5 ? "scoop" : Math.max(...offs) >= 50 ? "fake" : "");
     return renderBoard(s);
   }
   const mine = me.choice;
@@ -167,6 +200,8 @@ function verdict(s, player) {
     stamp("fake", "Bufala");
     vibrate([80, 50, 80]);
   } else vibrate(40);
+  biscotto.say(diff === null ? "Niente anno? Linea alla pubblicità." : diff === 0 ? "Scoop! Anno in pieno." : diff <= 5 ? "Notizia verificata, bravo." : diff >= 50 ? "Bufala! Smentita in diretta." : "Fonte così così…");
+  react(diff !== null && diff <= 5 ? "scoop" : diff === null || diff >= 50 ? "fake" : "");
   setText(el("fb-result"), mine === null || mine === undefined ? `Era il ${x.year}. Nessun anno inviato · 0 punti`
     : diff === 0 ? `Era proprio il ${x.year}! +${me.points} punti`
     : `Era il ${x.year}, tu hai detto ${mine}: ${diff} ${diff === 1 ? "anno" : "anni"} di scarto · +${me.points} punti`);
@@ -176,17 +211,16 @@ function reveal(s, player) {
   if (verdictKey === roundKey) return player ? undefined : renderBoard(s);
   if (shownKey === roundKey) return;
   const key = shownKey = roundKey, x = s.flashback, n = x.picks.length;
+  biscotto.begin(`${key}/reveal`, "point", showMs(n));
+  biscotto.say("Controllo le fonti…");
   if (player) setText(el("fb-result"), "Controllo le fonti…");
   else {
     renderTimeline(x, s);
-    biscotto.begin(`${key}/reveal`, "point", showMs(n));
-    biscotto.say("Controllo le fonti…");
     drumroll(n, x);
   }
   setTimeout(() => {
     if (key !== roundKey || !state.flashback) return;
     verdictKey = key;
-    if (!player) biscotto.begin(`${key}/verdict`, "cheer", 1600);
     verdict(state, player);
   }, showMs(n));
 }
@@ -206,9 +240,10 @@ window.goFlashback = (s, host, tools) => {
     el("fb-count").dataset.count = count;
     el("fb-count").replaceChildren(make("b", "", count), s.players.length === 1 ? " ha risposto" : " hanno risposto");
   }
-  if (!player) {
-    biscotto.show(el("fb-side"));
-    if (!revealed && biscotto.begin(`${roundKey}/question`, "wave", 1600)) biscotto.say(biscotto.pick(ASKS));
+  biscotto.show(stage);
+  if (!revealed && biscotto.begin(`${roundKey}/question`, "idle", 0)) {
+    biscotto.say(biscotto.pick(ASKS));
+    tvFlash();
   }
   if (revealed) {
     stage.setAttribute("data-revealed", "");

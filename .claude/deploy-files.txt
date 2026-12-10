@@ -747,6 +747,7 @@ music.js
 musica.js
 pbl.085.fomantis.png
 pelo-verdict.js
+pelo.css
 pelo.js
 play/index.html
 pokeball.webp
