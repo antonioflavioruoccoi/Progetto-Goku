@@ -5,7 +5,8 @@ import { createSprite } from './mascot.js';
 import { h, reduce, vibrateIfActive } from './round-kit.js';
 import { playSigla, stopSigla, SLOW } from './sigla-audio.js';
 
-const END = 18.4; // durata in tempo-timeline; a schermo dura END * SLOW secondi
+// durata in tempo-timeline (a schermo × SLOW): cresce con il numero di manche, una carta ogni .8
+const endOf = (n) => 23 + n * .8;
 const st = { key: '', root: null, tl: null, raf: 0, sprite: null, poses: [], talks: [], counts: [] };
 
 // ---------- scena ----------
@@ -72,48 +73,48 @@ function scene1(tl, d, cue, L) {
   tl.fromTo(d.cam, { autoAlpha: 0 }, { autoAlpha: 1, duration: .5, ease: 'steps(5)' }, 0);
   tl.to('.sg-left', { xPercent: -88, scaleX: .35, duration: 1.1, ease: 'back.inOut(1.4)' }, .4)
     .to('.sg-right', { xPercent: 88, scaleX: .35, duration: 1.1, ease: 'back.inOut(1.4)' }, .4);
-  cue(.3, 'music', { until: 13.2 }); cue(.4, 'swoosh');
+  cue(.4, 'swoosh');
   const letters = d.logo.children;
   tl.fromTo(letters, { y: -L.H * .4, rotation: i => (i % 2 ? 14 : -10), autoAlpha: 0 },
     { y: 0, rotation: 0, autoAlpha: 1, duration: .5, ease: 'back.out(2.4)', stagger: .07 }, 1);
   [...letters].forEach((_, i) => cue(1.25 + i * .07, 'pop'));
   // salto d'ingresso da destra: in aria allungato, all'atterraggio schiacciato, poi si ricompone
-  tl.fromTo(d.host, { x: L.W * .7, y: -L.H * .35, scaleX: .85, scaleY: 1.2 }, { x: 0, duration: .6, ease: 'power1.out' }, 1.6)
-    .to(d.host, { y: -L.H * .5, duration: .3, ease: 'power2.out' }, 1.6)
-    .to(d.host, { y: 0, duration: .3, ease: 'power2.in' }, 1.9)
-    .to(d.host, { scaleX: 1.3, scaleY: .7, duration: .08, ease: 'power2.out' }, 2.2)
-    .to(d.host, { scaleX: 1, scaleY: 1, duration: .6, ease: 'elastic.out(1.1, .35)' }, 2.28)
-    .fromTo(d.host.querySelector('.sg-puff'), { scale: .2, autoAlpha: .9 }, { scale: 1.6, autoAlpha: 0, duration: .5, ease: 'power2.out', immediateRender: false }, 2.2)
-    .to(d.host, { scaleY: 1.07, duration: .18, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 2.6);
-  cue(1.6, 'boing'); cue(2.2, 'thud'); cue(2.25, 'cymbal');
-  st.poses.push([0, 'idle'], [1.6, 'cheer'], [2.2, 'land'], [2.5, 'idle']);
-  talk(tl, d, 2.8, 'Signore e signori… benvenuti a Bisquiz!', 1.9, cue);
+  tl.fromTo(d.host, { x: L.W * .7, y: -L.H * .35, scaleX: .85, scaleY: 1.2 }, { x: 0, duration: .6, ease: 'power1.out' }, 2.4)
+    .to(d.host, { y: -L.H * .5, duration: .3, ease: 'power2.out' }, 2.4)
+    .to(d.host, { y: 0, duration: .3, ease: 'power2.in' }, 2.7)
+    .to(d.host, { scaleX: 1.3, scaleY: .7, duration: .08, ease: 'power2.out' }, 3.0)
+    .to(d.host, { scaleX: 1, scaleY: 1, duration: .6, ease: 'elastic.out(1.1, .35)' }, 3.08)
+    .fromTo(d.host.querySelector('.sg-puff'), { scale: .2, autoAlpha: .9 }, { scale: 1.6, autoAlpha: 0, duration: .5, ease: 'power2.out', immediateRender: false }, 3.0)
+    .to(d.host, { scaleY: 1.07, duration: .18, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 3.4);
+  cue(2.4, 'boing'); cue(3.0, 'thud'); cue(3.05, 'cymbal');
+  st.poses.push([0, 'idle'], [2.4, 'cheer'], [3.0, 'land'], [3.3, 'idle']);
+  talk(tl, d, 3.6, 'Signore e signori… benvenuti a Bisquiz!', 2.8, cue);
   // alla parola "Bisquiz" indica il logo, che risponde con un'onda
-  st.poses.push([3.6, 'point'], [4.5, 'idle']);
-  tl.to(letters, { y: -L.H * .025, duration: .14, yoyo: true, repeat: 1, ease: 'power1.out', stagger: .05 }, 3.7);
+  st.poses.push([4.8, 'point'], [5.7, 'idle']);
+  tl.to(letters, { y: -L.H * .025, duration: .14, yoyo: true, repeat: 1, ease: 'power1.out', stagger: .05 }, 4.9);
 }
 
 function scene2(tl, d, cue, L) {
-  tl.to(d.cam, { scale: 1.3, y: -L.H * .08, duration: .9, ease: 'power2.inOut' }, 4.8)
-    .to(d.host, { y: -L.H * .06, duration: .16, yoyo: true, repeat: 1, ease: 'power1.out' }, 4.9);
-  st.poses.push([4.9, 'wave'], [6.1, 'bow'], [6.8, 'idle']);
-  talk(tl, d, 5.0, 'Io sono Biscotto, il vostro presentatore…', 1.7, cue);
+  tl.to(d.cam, { scale: 1.3, y: -L.H * .08, duration: .9, ease: 'power2.inOut' }, 6.4)
+    .to(d.host, { y: -L.H * .06, duration: .16, yoyo: true, repeat: 1, ease: 'power1.out' }, 6.5);
+  st.poses.push([6.5, 'wave'], [8.8, 'bow'], [9.5, 'idle']);
+  talk(tl, d, 6.6, 'Io sono Biscotto, il vostro presentatore…', 2.8, cue);
   // inchino: scende, si schiaccia, risale con un rimbalzo
-  tl.to(d.host, { y: L.H * .03, scaleY: .84, scaleX: 1.08, duration: .28, ease: 'power2.out' }, 6.1)
-    .to(d.host, { y: 0, scaleY: 1, scaleX: 1, duration: .5, ease: 'back.out(3)' }, 6.55);
-  talk(tl, d, 6.9, '…e oggi ho preparato qualcosa di speciale!', 1.4, cue);
-  st.poses.push([7.5, 'point'], [8.2, 'idle']);
+  tl.to(d.host, { y: L.H * .03, scaleY: .84, scaleX: 1.08, duration: .28, ease: 'power2.out' }, 8.8)
+    .to(d.host, { y: 0, scaleY: 1, scaleX: 1, duration: .5, ease: 'back.out(3)' }, 9.25);
+  talk(tl, d, 9.6, '…e oggi ho preparato qualcosa di speciale!', 3.2, cue);
+  st.poses.push([10.4, 'point'], [11.2, 'idle']);
   // la camera si allarga, il logo sale e lascia il palco al mazzo
-  tl.to(d.cam, { scale: 1, y: 0, duration: .8, ease: 'power3.inOut' }, 7.8)
-    .to(d.logo, { y: L.logoY, scale: .55, duration: .6, ease: 'power3.inOut' }, 7.8)
-    .to(d.host, { x: L.hostX, scale: L.hostS, duration: .6, ease: 'power3.inOut' }, 7.9);
+  tl.to(d.cam, { scale: 1, y: 0, duration: .8, ease: 'power3.inOut' }, 11.6)
+    .to(d.logo, { y: L.logoY, scale: .55, duration: .6, ease: 'power3.inOut' }, 11.6)
+    .to(d.host, { x: L.hostX, scale: L.hostS, duration: .6, ease: 'power3.inOut' }, 11.7);
   tl.fromTo(d.cards, { x: L.W * 1.2, y: L.deckY, rotation: i => (i % 3 - 1) * 4, scale: L.deckS },
-    { x: (i) => L.deckX - i * 1.5, duration: .5, ease: 'back.out(1.6)', stagger: .02 }, 7.5);
+    { x: (i) => L.deckX - i * 1.5, duration: .5, ease: 'back.out(1.6)', stagger: .02 }, 12.8);
 }
 
 function scene3(tl, d, cue, L) {
-  const n = d.cards.length, dt = Math.min(.7, Math.max(.38, 4.2 / n)), t0 = 8.6;
-  talk(tl, d, 8.3, `Ci aspettano ${n} manche, tra sfide, intuizioni e qualche bella sorpresa!`, 2.1, cue);
+  const n = d.cards.length, dt = .8, t0 = 15.2;
+  talk(tl, d, 12.8, `Ci aspettano ${n} manche!`, 2.0, cue);
   const react = ['point', 'cheer', 'wave', 'land'];
   d.cards.forEach((c, i) => {
     const t = t0 + i * dt, inner = c.firstChild, b = d.banners[i];
@@ -127,7 +128,7 @@ function scene3(tl, d, cue, L) {
     cue(t + dt * .1, 'flip');
     st.poses.push([t + dt * .15, react[i % react.length]], [t + dt * .9, 'idle']);
   });
-  return t0 + n * dt + dt * .8;
+  return t0 + n * dt + 1.6; // ventaglio completo fermo un attimo
 }
 
 function scene4(tl, d, cue, L, t) {
@@ -135,7 +136,7 @@ function scene4(tl, d, cue, L, t) {
   tl.to([...d.cards, d.logo], { autoAlpha: 0, y: '-=30', duration: .4, ease: 'power2.in' }, t) // palco vuoto per il 3-2-1
     .to(d.host, { x: 0, scale: 1.08, rotation: 0, duration: .5, ease: 'power3.inOut' }, t)
     .to(d.cam, { scale: 1.12, duration: 1, ease: 'power2.inOut' }, t);
-  talk(tl, d, t + .25, 'Ci siamo?', .8, cue);
+  talk(tl, d, t + .25, 'Ci siamo?', 1.3, cue);
   st.poses.push([t, 'idle']);
   const burst = d.cam.querySelector('.sg-burst');
   const enter = [ // ogni numero entra a modo suo: cade, sbatte, gira
@@ -144,7 +145,7 @@ function scene4(tl, d, cue, L, t) {
     { from: { rotation: -200, scale: .2 }, ease: 'back.out(2)', dur: .38 },
   ];
   d.count.forEach((num, i) => {
-    const at = t + 1.2 + i * .8, e = enter[i];
+    const at = t + 1.6 + i * .8, e = enter[i];
     tl.fromTo(num, { autoAlpha: 1, ...e.from }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: e.dur, ease: e.ease, immediateRender: false }, at)
       .fromTo(burst, { scale: .6, rotation: i * 15, autoAlpha: 1 }, { scale: 1.05, rotation: i * 15 + 20, duration: .5, ease: 'power3.out', immediateRender: false }, at)
       .to(d.cam, { keyframes: { x: [8, -7, 4, 0] }, duration: .24, ease: 'none' }, at + .05)
@@ -153,12 +154,12 @@ function scene4(tl, d, cue, L, t) {
     st.counts.push(at);
     st.poses.push([at, 'count']);
   });
-  tl.to(burst, { autoAlpha: 0, duration: .2 }, t + 3.6);
-  return t + 3.6;
+  tl.to(burst, { autoAlpha: 0, duration: .2 }, t + 4.0);
+  return t + 4.0;
 }
 
 function scene5(tl, d, cue, L, t) {
-  talk(tl, d, t, 'SI COMINCIA!', .9, cue, true);
+  talk(tl, d, t, 'SI COMINCIA!', 1.0, cue, true);
   cue(t, 'go');
   st.poses.push([t, 'cheer']);
   // carica (si schiaccia) e schizza fuori dall'alto
@@ -234,9 +235,10 @@ function open(snap, isHost, tools, from) {
   const tl = gsap.timeline({ paused: true, onComplete: close }).timeScale(1 / SLOW);
   scene1(tl, d, cue, L);
   scene2(tl, d, cue, L);
-  const t4 = scene4(tl, d, cue, L, scene3(tl, d, cue, L));
+  const t3 = scene3(tl, d, cue, L), t4 = scene4(tl, d, cue, L, t3);
+  cue(.4, 'music', { until: t3 });
   scene5(tl, d, cue, L, t4 + .2);
-  tl.to({}, { duration: .01 }, END);
+  tl.to({}, { duration: .01 }, endOf(manche.length));
   st.root = d.root;
   st.tl = tl;
   st.poses.sort((a, b) => a[0] - b[0]);
@@ -258,5 +260,5 @@ window.goSigla = (snap, isHost, tools) => {
   close();
   const offset = (snap.server_now ? new Date(snap.server_now).getTime() : Date.now()) - Date.now();
   const from = (Date.now() + offset - new Date(room.sigla_at).getTime()) / 1000;
-  if (from > -2 && from < END * SLOW - .5) open(snap, isHost, tools, Math.max(0, from));
+  if (from > -2 && from < endOf(room.sigla.length) * SLOW - .5) open(snap, isHost, tools, Math.max(0, from));
 };

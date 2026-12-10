@@ -18,6 +18,7 @@ Quiz multiplayer online con licenza. Repo `antonioflavioruoccoi/Progetto-Goku`, 
 - **UI/UX (ogni modifica di grafica, layout, animazioni)**: prima `unslop` (via l'effetto “fatto dall'AI”), poi `impeccable`, `better-interface` / `interface-review`, `better-typography`, `better-colors`, `better-layout`, `better-motion`, `better-accessibility`; animazioni: `animate`, `improve-animations`, `emil-design-eng`, `animation-performance`; mobile: `mobile-native`. Fine lavoro: `interface-review` + un solo screenshot.
 - **Codice**: dopo aver scritto codice, `deslop`; per cambi grandi o dopo una sessione lunga, `thermo-nuclear-code-quality-review`.
 - **Verifica**: `create-verification-skill` per creare un controllo ripetibile di una parte (es. una manche); `verification-before-completion` prima di dire “fatto”.
+- **Sigla / video introduttivo** ([docs/sigla.md](docs/sigla.md)): `motion-art-direction` (ritmo e coerenza), `animation-principles` (12 principi, easing), `beat-sync-editing` (stacchi a tempo di musica), `logo-animation` (logo Bisquiz), `kinetic-typography` (3-2-1, "SI COMINCIA!"), `soundtrack` (musica WebAudio legata ai tagli). Sempre insieme alle skill GSAP.
 - **Animazioni (obbligatorio, sempre)**: ogni volta che si fanno animazioni, usare le skill `gsap-core`, `gsap-timeline`, `gsap-plugins`, `gsap-performance` di GreenSock. Non scrivere animazioni senza averle lette. Skill per video (HyperFrames), React, scroll e lint sono in `.claude/skills-archivio/` (spostale in `skills/` solo se servono).
 
 ## Mappa (dettagli in docs/)
