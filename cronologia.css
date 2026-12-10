@@ -31,6 +31,12 @@
 #chronology-stage[data-category-only] #chronology-board .chronology-heading {
   transform: translateY(clamp(50px, 16svh, 180px));
 }
+/* intro: il titolo scende al centro; tutto ciò che starebbe sotto sparisce, così non lo copre mai */
+#chronology-stage .chronology-items, #chronology-stage .chrono-machine, #chronology-stage .chrono-biscotto { transition: opacity .3s ease-out; }
+#chronology-stage[data-category-only] :is(.chronology-items, .chrono-machine, .chrono-biscotto) { opacity: 0; pointer-events: none; }
+body.atlas #chronology-board .chronology-heading { transition: none; }
+body.atlas #chronology-stage:not([data-category-only]) .chronology-heading { animation: chrono-title-in .35s var(--motion); }
+body.atlas.player #chronology-stage[data-category-only] .chronology-heading { grid-column: 1 / -1; text-align: center; }
 /* il titolo scende sopra il pannello delle carte: deve restare davanti */
 #chronology-board .chronology-heading { position: relative; z-index: 2; }
 #chronology-stage[data-intro] :is(#chronology-clock, #chronology-progress, #chronology-actions),
@@ -532,19 +538,35 @@ body.atlas.player #chronology-stage .chronology-board {
 body.atlas.player #chronology-stage .chrono-machine { width: clamp(64px, 14svh, 124px); }
 /* il pannello riempie tutta la sua cella: PRIMA e DOPO restano ai capi del righello */
 body.atlas.player #chronology-stage .chronology-items { align-self: stretch; }
+/* telefono, più arioso: stato a voce (la posizione è già sulle capsule), righello senza tacche minori, più respiro */
+@media (max-width: 899px) {
+  body.atlas.player #chronology-stage { gap: clamp(10px, 2svh, 18px); }
+  body.atlas.player #chronology-stage .chronology-board { row-gap: clamp(10px, 2svh, 18px); }
+  body.atlas.player #chronology-stage .chronology-items {
+    gap: clamp(8px, 1.6svh, 14px);
+    background:
+      linear-gradient(#5fd4d680, #5fd4d680) 19.5px 18px / 1px calc(100% - 36px) no-repeat,
+      repeating-linear-gradient(#5fd4d6b3 0 1px, transparent 1px 40px) 9px 18px / 10px calc(100% - 36px) no-repeat,
+      linear-gradient(180deg, #0e1724cc, #0a1019e6);
+  }
+  body.atlas.player #chronology-stage #chronology-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* col fiato corto del pulsante di scommessa, il fumetto non ci sta: tace finché la scommessa è disponibile */
+  body.atlas.player #chronology-stage #chronology-actions:has(.chronology-bet:not([hidden])) .chrono-say { display: none; }
+}
 /* telefono: il quadrante d'ambiente finirebbe dietro fumetto e Invia */
 @media (max-width: 899px) { body.culture-quiz.atlas.player:has(#chronology-stage:not([hidden]))::before { content: none; } }
 body.atlas.player #chronology-stage .chronology-heading { text-align: left; }
 body.atlas.player #chronology-stage .chronology-heading h2 { font-size: clamp(1.5rem, 7vw, 2.4rem); }
 body.atlas.player #chronology-stage #chronology-actions {
-  grid-template: "status" auto "bisc" auto "bet" auto "send" auto / minmax(0, 1fr);
-  gap: 6px;
+  grid-template: "bisc bet" auto "send send" auto "status status" auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
 }
 body.atlas.player #chronology-stage #chronology-status { grid-area: status; }
 body.atlas.player #chronology-stage #chronology-status:empty { display: none; }
 body.atlas.player #chronology-stage #chronology-send { grid-area: send; }
 body.atlas.player #chronology-stage .chrono-biscotto { grid-area: bisc; }
-body.atlas.player #chronology-stage .chrono-biscotto > canvas { width: 40px; }
+body.atlas.player #chronology-stage .chrono-biscotto > canvas { width: 46px; }
 
 /* ---------- Schermo grande: titolo sopra; a sinistra Biscotto e fumetto sopra il nucleo; a destra l'asse ---------- */
 body.atlas.host #chronology-stage .chronology-board {
@@ -575,11 +597,12 @@ body.atlas.host #chronology-stage .chronology-position { width: 1.7em; font-size
   body.atlas.player #chronology-stage .chrono-machine svg { width: auto; max-width: 100%; max-height: 46svh; }
   body.atlas.player #chronology-stage .chronology-heading { text-align: center; }
   body.atlas.player #chronology-stage .chronology-card { font-size: clamp(1rem, 2.6svh, 1.6rem); }
-  body.atlas.player #chronology-stage #chronology-actions { grid-template: "status status" auto "bisc bet send" auto / minmax(0, 1fr) auto auto; align-items: center; }
+  body.atlas.player #chronology-stage #chronology-actions { grid-template: "status status status" auto "bisc bet send" auto / minmax(0, 1fr) auto auto; align-items: center; }
   body.atlas.player #chronology-stage .chrono-biscotto > canvas { width: 52px; }
 }
 
 @keyframes chrono-dial { to { rotate: 360deg; } }
+@keyframes chrono-title-in { from { opacity: 0; translate: 0 -8px; } }
 @keyframes chrono-dust { from { transform: translateY(4vh); opacity: 0; } 20%, 75% { opacity: .22; } to { transform: translateY(-10vh); opacity: 0; } }
 @keyframes chrono-breathe { from { opacity: .2; } to { opacity: .75; } }
 @keyframes chrono-pulse { from { transform: scaleY(0); opacity: 1; } 80% { transform: scaleY(1); opacity: 1; } to { transform: scaleY(1); opacity: 0; } }
@@ -658,14 +681,40 @@ body:has(#chronology-stage:not([hidden])) .atlas-reward[data-bad] .atlas-stamp {
 .musica-muto[aria-pressed="true"] { opacity: .6; }
 
 /* ---------- "Ci scommetto!" (telefono) e fiche sul grande schermo ---------- */
-.chronology-bet { grid-area: bet; min-height: 44px; padding: 8px 14px; border: 2px solid var(--atlas-ink); border-radius: 10px; background: var(--atlas-sheet); color: var(--atlas-ink); font: 700 .95rem "Space Mono", monospace; text-wrap: balance; box-shadow: 0 3px 0 var(--atlas-ink); touch-action: manipulation; }
-.chronology-bet[aria-pressed="true"] { background: var(--atlas-red); color: var(--atlas-sheet); transform: translateY(2px); box-shadow: 0 1px 0 var(--atlas-ink); }
+.chronology-bet {
+  grid-area: bet;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px 8px 12px;
+  border: 1px solid var(--chrono-amber);
+  border-radius: 10px;
+  background: var(--cg-panel-2);
+  color: var(--chrono-amber);
+  font: 700 .8rem/1 var(--atlas-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 3px #f3b24a14;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s, color .15s, box-shadow .2s, scale .12s ease-out;
+}
+.chronology-bet[hidden] { display: none; }
+/* spia come quelle della macchina: spenta, poi accesa */
+.chronology-bet::before { content: ''; flex: none; width: 10px; height: 10px; border: 1.5px solid currentColor; border-radius: 50%; transition: background-color .15s, box-shadow .2s; }
+.chronology-bet:active:enabled { scale: .96; }
+.chronology-bet[aria-pressed="true"] { background: var(--chrono-amber); color: #1a1204; box-shadow: 0 0 0 4px #f3b24a26, 0 10px 24px -10px #f3b24acc; animation: chrono-bet-on .35s cubic-bezier(.2, 1.4, .4, 1); }
+.chronology-bet[aria-pressed="true"]::before { background: currentColor; box-shadow: 0 0 8px 1px #fff7; }
 .chronology-bet:disabled { opacity: .5; }
+@media (hover: hover) { .chronology-bet[aria-pressed="false"]:hover:enabled { background: #1c2a3a; } }
+@keyframes chrono-bet-on { from { scale: .92; } }
 .chronology-bets { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 0; }
 .chronology-bets:empty { display: none; }
-.chronology-chip { padding: 2px 10px; border: 2px solid var(--atlas-ink); border-radius: 999px; background: var(--atlas-red); color: var(--atlas-sheet); font: 700 clamp(.75rem, 2svh, 1.1rem) "Space Mono", monospace; overflow-wrap: anywhere; animation: chrono-chip .35s cubic-bezier(.2, 0, 0, 1) backwards; }
+.chronology-chip { padding: 2px 10px; border: 2px solid var(--chrono-amber); border-radius: 999px; background: var(--chrono-amber); color: #1a1204; font: 700 clamp(.75rem, 2svh, 1.1rem) "Space Mono", monospace; overflow-wrap: anywhere; animation: chrono-chip .35s cubic-bezier(.2, 0, 0, 1) backwards; }
 @keyframes chrono-chip { from { scale: .4; opacity: 0; } }
 /* soluzione a passi: la carta resta in ombra finché non tocca a lei (data-shown arriva da src/03-cronologia.js) */
 #chronology-stage[data-phase="reveal"] .chronology-card:not([data-shown]) { opacity: .35; }
 #chronology-stage[data-phase="reveal"] .chronology-card:not([data-shown]) :is(.chronology-year, .chronology-detail, .chronology-position) { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .chronology-chip { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chronology-chip, .chronology-bet, body.atlas #chronology-stage .chronology-heading { animation: none !important; } .chronology-bet:active:enabled { scale: none; } }

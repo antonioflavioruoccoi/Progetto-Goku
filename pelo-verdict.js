@@ -21,3 +21,18 @@ export function peloVerdict(guess, solution, seed = 0, who = "") {
   const line = pick(BANDS.find(([limit]) => ratio <= limit)[1], seed);
   return who ? `${who}: ${line}` : line;
 }
+
+// Lo scarto in centimetri su un metro da sarta: 1% fuori = 1 cm (esatto = 0). NaN se manca la stima.
+export function peloCentimetri(guess, solution) {
+  if (!Number.isFinite(guess) || !Number.isFinite(solution) || guess < 1 || solution < 1) return NaN;
+  return (peloRatio(guess, solution) - 1) * 100;
+}
+
+// La scritta a gesso sotto il metro: "Su misura!", "Per un pelo: 0,4 cm", "A 12 cm dalla misura", "Fuori metro: 340 cm".
+export function peloCmLabel(cm) {
+  if (cm === 0) return "Su misura! 0 cm";
+  const n = cm < 10 ? Math.round(cm * 10) / 10 : Math.round(cm);
+  const txt = `${n.toLocaleString("it-IT")} cm`;
+  if (cm < 1) return `Per un pelo: ${txt}`;
+  return cm > 100 ? `Fuori metro: ${txt}` : `A ${txt} dalla misura`;
+}

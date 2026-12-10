@@ -16,7 +16,6 @@ body {
 }
 main { width: min(100% - 28px, 550px); margin: auto; padding: 22px 0; text-align: center; }
 .audio-control { position: absolute; top: 18px; right: 20px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 18px; border-radius: 24px; }
-#volume { width: 100px; flex: none; padding: 0; accent-color: var(--frame); cursor: pointer; }
 h1 {
   margin: 0;
   font-family: 'Arial Black', 'Arial Rounded MT Bold', Arial, sans-serif;

@@ -36,3 +36,10 @@ credentials/
 *.mp4
 *.otf
 *.zip
+
+# Copie, archivi e file generati (il grafo deve vedere solo il codice vero)
+.claude/
+archivio/
+backup-*/
+mockup/
+app.js

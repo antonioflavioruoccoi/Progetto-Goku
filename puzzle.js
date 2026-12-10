@@ -22,7 +22,7 @@ let state = null, api = null, roundKey = "", opened = 0, sending = false, reward
 const guide = { sprite: null, bubble: null, typing: 0, talkUntil: 0 };
 function buildGuide() {
   if (guide.sprite) return;
-  guide.sprite = createSprite("biscotto");
+  guide.sprite = createSprite("biscotto", { outfit: "critic" });
   guide.bubble = make("p", "puzzle-bubble");
   el("puzzle-guide").append(guide.bubble, guide.sprite.canvas);
 }

@@ -1,4 +1,4 @@
-// Prato fiorito "Il giardino pericoloso": fondale animato, Biscotto giardiniere che parla
+// Prato fiorito "Il giardino pericoloso": aiuole (stile in prato.css), fondale animato, Biscotto giardiniere che parla
 // e premi (scavo, petali, esplosione, vibrazione). Guarda #meadow-stage: i punti del server non cambiano.
 import { createPresenter } from './presenter.js';
 import { reduce } from './round-kit.js';
@@ -141,6 +141,8 @@ document.getElementById('meadow-options')?.addEventListener('click', e => {
   burst(flower, 'dirt', planted ? 8 : 3, .7);
   burst(flower, 'leaf', planted ? 3 : 2, .6);
   gsap.fromTo(flower, { scale: planted ? .6 : 1.15 }, { scale: 1, duration: .45, ease: 'back.out(3)', clearProps: 'transform' });
+  // l'aiuola si schiaccia sotto la paletta e torna su
+  gsap.fromTo(option, { scaleY: .93, scaleX: 1.02, transformOrigin: '50% 100%' }, { scaleY: 1, scaleX: 1, duration: .4, ease: 'back.out(4)', clearProps: 'transform' });
 });
 
 /* ---------- Biscotto giardiniere ---------- */
@@ -239,6 +241,9 @@ function reward(v, key) {
   const isHost = body.classList.contains('host');
   // la mina salta dopo che i fiori sono sbocciati (stesso ritardo del CSS)
   const later = (ms, fn) => setTimeout(() => active() && fn(), ms);
+  // ogni aiuola giusta fa un saltello quando l'erba la ricopre (stesso ritmo di --i nel CSS)
+  if (motion()) stage.querySelectorAll('#meadow-options [data-result="safe"]').forEach(o => later(Number(o.style.getPropertyValue('--i')) * 110 + 300, () =>
+    gsap.fromTo(o, { scaleY: .9, transformOrigin: '50% 100%' }, { scaleY: 1, duration: .5, ease: 'elastic.out(1.1, .45)', clearProps: 'transform' })));
   if (isHost) {
     stage.querySelectorAll('#meadow-options [data-result="safe"] .meadow-flower').forEach((f, i) => later(i * 120, () => burst(f, 'petal', 6)));
     later(800, () => { burst(mine, 'dirt', 14, 1.3); burst(mine, 'smoke', 5); shake(); });
@@ -267,7 +272,7 @@ function shake() {
   gsap.fromTo('#meadow-board', { x: 0 }, { x: 7, duration: .05, repeat: 7, yoyo: true, ease: 'sine.inOut', clearProps: 'transform' });
 }
 
-/* ---------- Uscita dei gradoni: uno al secondo, bloccati finché non ci sono tutti ---------- */
+/* ---------- Uscita delle aiuole: una al secondo, bloccati finché non ci sono tutti ---------- */
 const optionsBox = document.getElementById('meadow-options');
 let staged = null, stageTl = null;
 function showAll() {

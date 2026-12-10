@@ -98,6 +98,22 @@ const SFX = {
     [53, 65, 69, 72, 77].forEach((m) => brass(m, t + 0.3, 0.9, 0.1));
   },
   iris: (t) => tone("sine", 1800, t, 0.5, 0.2, { to: 500, vib: true }),
+  // il proiettore parte: scatti di pellicola che rallentano e si spengono
+  projector: (t) => { for (let i = 0; i < 22; i++) noise(t + i * 0.042, 0.018, "highpass", 2500, 2500, 0.14 * (1 - i / 26), 0.002); },
+  // applauso: tanti battiti di mani brevi, sparsi e sempre più radi
+  applause: (t) => {
+    for (let i = 0; i < 90; i++) {
+      const x = Math.random();
+      noise(t + x * 1.8, 0.03, "bandpass", 1200 + Math.random() * 2600, 1500 + Math.random() * 2000, 0.09 * (1 - x) ** 1.5, 0.002, 2);
+    }
+  },
+  // occhio di bue: il "clonk" dell'interruttore e il ronzio della lampada
+  spot: (t) => { noise(t, 0.05, "bandpass", 900, 600, 0.35, 0.002, 3); tone("sine", 60, t, 0.8, 0.06); },
+  // rullo di tamburi sempre più forte
+  roll: (t, c) => {
+    const n = Math.round(c.dur / 0.035);
+    for (let i = 0; i < n; i++) noise(t + i * 0.035, 0.04, "bandpass", 1800, 2200, 0.04 + 0.16 * (i / n), 0.002);
+  },
 };
 
 // Sedi dei 4 battuti: accordi di 2 tempi, 8 per frase (F D7 Gm C7 F Bb C7 F)

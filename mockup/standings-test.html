@@ -1,9 +1,12 @@
 <!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/standings.css"></head><body>
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/standings.css"><script defer src="/assets/vendor/gsap.min.js"></script></head><body>
+<!-- Prova: ?n=12 giocatori, &phone = vista del giocatore, &pause = in pausa -->
 <script type="module">
 import "/standings.js";
-const n = Number(new URLSearchParams(location.search).get("n") || 8);
-const players = Array.from({ length: n }, (_, i) => ({ user_id: "u" + i, nickname: "Giocatore " + (i + 1), score: 900 - i * 60, gain: 120 - i * 10, move: i % 3 - 1, rank: i + 1, avatar: "ciocco" }));
+const q = new URLSearchParams(location.search), n = Number(q.get("n") || 8);
+const AV = ["beat", "bianca", "bruto", "ciocco", "crumb", "doppio", "fondente", "frollo", "pepito", "vaniglio"];
+const NAMES = ["Giulia", "Marco", "Sara", "Luca", "Anna", "Pietro", "Elena", "Davide", "Chiara", "Massimiliano Bartolomei", "Ugo", "Bea", "Nico", "Ada", "Leo", "Zoe"];
+const players = Array.from({ length: n }, (_, i) => ({ user_id: "u" + i, nickname: NAMES[i % NAMES.length], score: 2140 - i * 85, gain: i === 4 ? 0 : 320 - i * 25, move: [2, -1, 0, 3, -2, 0, 1, -1][i % 8], rank: i + 1, avatar: AV[i % AV.length] }));
 window.goStandings({ room: { id: "r1", manche_total: 11 }, me: { user_id: "u2" },
-  standings: { manche: 3, name: "Il Museo", players, per_page: 15, remaining_ms: 600000, ms: 600000, page_ms: 600000 } }, !location.search.includes("phone"), {});
+  standings: { manche: 3, name: "Il Museo", players, per_page: 15, paused: q.has("pause"), remaining_ms: 600000, ms: 600000, page_ms: 600000 } }, !q.has("phone"), {});
 </script></body></html>

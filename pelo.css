@@ -1,0 +1,363 @@
+/* Per un pelo · "banco del sarto": banco in noce, tappetino da taglio, carta modelli, metro giallo,
+   spilli a testa colorata, filo rosso e gesso. Sovrascrive lo stile vault di app.css (caricato prima).
+   .culture-quiz #app #vault-stage = .culture-quiz #app #vault-stage (specificità sopra le regole vault di app.css). */
+@font-face { font-family: 'Pelo Serif'; font-style: normal; font-weight: 500 800; font-display: swap; src: url('/assets/fonts/fraunces-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Pelo Chalk'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/assets/fonts/caveat-latin.woff2') format('woff2'); }
+
+body.culture-quiz.vault-quiz {
+  --pelo-wood: #4a2d1b;
+  --pelo-wood-dark: #22150c;
+  --pelo-mat: #1c4135;
+  --pelo-paper: #eee2c6;
+  --pelo-paper-shade: #d9c8a2;
+  --pelo-tape: #f2c23a;
+  --pelo-tape-edge: #b8891b;
+  --pelo-ink: #24190f;
+  --pelo-ink-soft: #5d4a35;
+  --pelo-red: #b3271d;
+  --pelo-chalk: #f4efe3;
+  --pelo-chalk-dim: #cdbfa7;
+  --pelo-brass: #d2ab5c;
+  --pelo-serif: 'Pelo Serif', Georgia, serif;
+  --pelo-chalk-font: 'Pelo Chalk', 'Bradley Hand', cursive;
+  --pelo-spring: cubic-bezier(.34, 1.56, .64, 1);
+  /* accento e testi della manche (usati da app.css) */
+  --vault-gold: var(--pelo-tape);
+  --vault-aqua: var(--pelo-tape);
+  --cg-accent: var(--pelo-tape);
+  --cg-accent-ink: var(--pelo-ink);
+  --cg-ink: var(--pelo-chalk);
+  --cg-muted: var(--pelo-chalk-dim);
+  --cg-line: #7a5538;
+  --cg-panel: #3a2416;
+  --cg-panel-2: #553722;
+  --cg-off-bg: #3a2a1d;
+  --cg-off-ink: #8f7a62;
+  background-color: var(--pelo-wood);
+  background-image:
+    radial-gradient(130% 90% at 35% -10%, #ffcf8a2e, transparent 60%),
+    radial-gradient(160% 120% at 50% 45%, transparent 50%, #0000008c),
+    repeating-linear-gradient(180deg, transparent 0 calc(20vh - 2px), #0000004d calc(20vh - 2px) 20vh),
+    repeating-linear-gradient(178.8deg, #ffe2b40a 0 1px, transparent 1px 7px, #0000000f 7px 9px, transparent 9px 17px, #ffe2b408 17px 18px, transparent 18px 31px);
+}
+body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabled) { background: #3a2416; border-color: #7a5538; }
+
+/* ---------- Superficie: tappetino da taglio (maxischermo) e banco (telefono) ---------- */
+.culture-quiz #app #vault-stage[data-role="host"] {
+  border: 0;
+  border-radius: clamp(10px, 1.4vw, 18px);
+  background-color: var(--pelo-mat);
+  background-image:
+    radial-gradient(110% 80% at 30% 0%, #fff3d61f, transparent 65%),
+    linear-gradient(#f4ecd52b 1.5px, transparent 1.5px),
+    linear-gradient(90deg, #f4ecd52b 1.5px, transparent 1.5px),
+    linear-gradient(#f4ecd512 1px, transparent 1px),
+    linear-gradient(90deg, #f4ecd512 1px, transparent 1px);
+  background-size: 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+  box-shadow: 0 0 0 clamp(5px, .6vw, 9px) #2c1a0f, 0 18px 40px #0000008a, inset 0 0 60px #00000059;
+  color: var(--pelo-chalk);
+}
+.culture-quiz #app #vault-stage[data-beat="announcement"] { background-color: var(--pelo-mat); }
+.culture-quiz #app #vault-stage[data-role="player"] { color: var(--pelo-chalk); }
+
+/* ---------- Intestazione e cronometro (rocchetto di filo) ---------- */
+.culture-quiz #app #vault-stage .vault-brand strong { font-family: var(--pelo-chalk-font); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 2.6rem); letter-spacing: 0; color: var(--pelo-chalk); }
+.culture-quiz #app #vault-stage #vault-round { color: var(--pelo-tape); font-weight: 700; }
+.culture-quiz #app #vault-stage #vault-clock {
+  color: var(--pelo-ink);
+  background: radial-gradient(circle, #ecd3a6 0 56%, #9c6e3f 57% 63%, transparent 64%);
+  filter: drop-shadow(0 3px 4px #0000006b);
+}
+.culture-quiz #app #vault-stage #vault-clock svg { stroke-width: 4; stroke: #00000038; }
+.culture-quiz #app #vault-stage #vault-clock circle + circle { stroke: var(--pelo-red); stroke-linecap: butt; }
+.culture-quiz #app #vault-stage[data-urgent] #vault-clock { color: var(--pelo-chalk); background: radial-gradient(circle, var(--pelo-red) 0 56%, #6d140e 57% 63%, transparent 64%); }
+.culture-quiz #app #vault-stage[data-urgent] #vault-clock circle + circle { stroke: var(--pelo-tape); }
+.culture-quiz #app #vault-stage #vault-band { color: var(--pelo-chalk-dim); font-family: var(--pelo-chalk-font); font-size: clamp(1.05rem, 1.7vw, 1.6rem); }
+.culture-quiz #app #vault-stage #vault-phase { color: var(--pelo-chalk); font-weight: 700; }
+
+/* ---------- Apertura: il metro nella sua custodia ---------- */
+.culture-quiz #app #vault-stage #vault-opening h2 { font-family: var(--pelo-serif); font-weight: 700; letter-spacing: -.03em; color: var(--pelo-chalk); }
+.culture-quiz #app #vault-stage #vault-opening-rule { font-family: var(--pelo-chalk-font); font-size: clamp(1.3rem, 3.2vw, 2.1rem); color: var(--pelo-chalk-dim); }
+.culture-quiz #app #vault-stage .vault-opening-dial {
+  border: 0;
+  width: clamp(64px, 15dvh, 132px);
+  background: radial-gradient(circle at 50% 50%, #e9e2d2 0 9%, #8d8574 10% 13%, var(--pelo-tape) 14% 66%, var(--pelo-tape-edge) 67% 72%, #6d4f12 73%);
+  box-shadow: inset 0 -6px 10px #0000003d, 0 8px 18px #0000006b;
+  animation: pelo-reel .9s var(--pelo-spring) var(--vault-delay) both;
+}
+.culture-quiz #app #vault-stage .vault-opening-dial::before {
+  position: absolute; left: 96%; top: 58%;
+  width: clamp(70px, 22vw, 240px); height: 22%;
+  border: 0; border-radius: 0 2px 2px 0;
+  background: repeating-linear-gradient(90deg, var(--pelo-ink) 0 1px, transparent 1px 6px) top / 100% 30% no-repeat, var(--pelo-tape);
+  box-shadow: 0 3px 4px #00000059;
+  transform-origin: left center;
+  animation: pelo-unroll .8s cubic-bezier(.2, .72, .3, 1) calc(var(--vault-delay) + .35s) both;
+}
+.culture-quiz #app #vault-stage .vault-opening-dial::after { top: 50%; width: 9%; height: auto; aspect-ratio: 1; border-radius: 50%; translate: 0 -50%; background: #4a4337; }
+@keyframes pelo-reel { from { transform: rotate(-200deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pelo-unroll { from { transform: scaleX(0); } to { transform: none; } }
+
+/* ---------- Domanda: foglio di carta modelli appuntato ---------- */
+.culture-quiz #app #vault-stage .vault-prompt { position: relative; }
+.culture-quiz #app #vault-stage[data-role="host"]:not([data-beat="rain"]) .vault-prompt,
+.culture-quiz #app #vault-stage[data-role="player"] .vault-prompt {
+  padding: clamp(14px, 2.6dvh, 34px) clamp(16px, 2.4vw, 40px);
+  color: var(--pelo-ink);
+  background-color: var(--pelo-paper);
+  background-image:
+    radial-gradient(circle, #8a6e4733 1px, transparent 1.4px),
+    linear-gradient(170deg, #ffffff40, transparent 40%, #0000000d);
+  background-size: 18px 18px, 100% 100%;
+  border-radius: 2px;
+  box-shadow: 0 1px 0 #fff8 inset, 0 12px 26px #00000066, 0 2px 4px #0000004d;
+  rotate: -.6deg;
+}
+/* due spilli agli angoli del foglio */
+.culture-quiz #app #vault-stage[data-role="host"]:not([data-beat="rain"]) .vault-prompt::before,
+.culture-quiz #app #vault-stage[data-role="host"]:not([data-beat="rain"]) .vault-prompt::after,
+.culture-quiz #app #vault-stage[data-role="player"] .vault-prompt::before {
+  content: ''; position: absolute; top: -7px; width: 15px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff9 0 18%, transparent 24%), var(--pelo-red);
+  box-shadow: 0 3px 3px #00000066;
+}
+.culture-quiz #app #vault-stage .vault-prompt::before { left: 14px; }
+.culture-quiz #app #vault-stage .vault-prompt::after { right: 14px; background: radial-gradient(circle at 35% 32%, #fff9 0 18%, transparent 24%), #2f6fb0 !important; }
+.culture-quiz #app #vault-stage #vault-category { color: var(--pelo-red); font-family: var(--pelo-chalk-font); font-size: clamp(1.1rem, 1.8vw, 1.6rem); font-weight: 700; }
+.culture-quiz #app #vault-stage #vault-question { margin-block: .18em .26em; font-family: var(--pelo-serif); font-weight: 650; letter-spacing: -.015em; line-height: 1.08; color: var(--pelo-ink); }
+.culture-quiz #app #vault-stage #vault-unit { color: var(--pelo-ink-soft); }
+.culture-quiz #app #vault-stage[data-role="host"][data-beat="rain"] #vault-question,
+.culture-quiz #app #vault-stage[data-role="host"][data-beat="verify"] .vault-prompt { color: var(--pelo-chalk); }
+.culture-quiz #app #vault-stage[data-role="host"][data-beat="rain"] #vault-question { color: var(--pelo-chalk); }
+.culture-quiz #app #vault-stage[data-role="host"][data-beat="rain"] #vault-category { color: var(--pelo-tape); }
+.culture-quiz #app #vault-stage #vault-art svg { filter: drop-shadow(0 10px 14px #00000073); }
+
+/* ---------- Telefono: domanda in alto, metro come display, bottoni come tasti ---------- */
+.culture-quiz #app #vault-stage[data-role="player"] .vault-prompt { padding: 12px 14px 10px; margin: 6px 4px 4px; }
+.culture-quiz #app #vault-stage[data-role="player"] #vault-question { font-size: clamp(1.08rem, 4.8vw, 1.45rem); line-height: 1.16; }
+.culture-quiz #app #vault-stage .vault-display {
+  position: relative;
+  border: 0;
+  border-radius: 3px;
+  padding: 14px 8px 4px 12px;
+  color: var(--pelo-ink);
+  background:
+    repeating-linear-gradient(90deg, var(--pelo-ink) 0 1px, transparent 1px 5px) 0 0 / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, var(--pelo-red) 0 1.5px, transparent 1.5px 50px) 0 0 / 100% 12px no-repeat,
+    linear-gradient(180deg, #fff3 0 2px, transparent 2px calc(100% - 3px), #0000001f calc(100% - 3px)),
+    var(--pelo-tape);
+  box-shadow: 0 6px 12px #00000066, 0 1px 0 var(--pelo-tape-edge);
+}
+.culture-quiz #app #vault-stage #vault-number { color: var(--pelo-ink); line-height: 1; }
+.culture-quiz #app #vault-stage #vault-display-unit { color: var(--pelo-ink-soft); }
+.culture-quiz #app #vault-stage #vault-assist { color: var(--pelo-ink); background: transparent; border-color: #24190f40; }
+.culture-quiz #app #vault-stage #vault-assisted { color: var(--pelo-ink); background: #fff6dd; border-color: var(--pelo-tape-edge); }
+.culture-quiz #app #vault-stage #vault-status { color: var(--pelo-chalk-dim); font-family: var(--pelo-chalk-font); font-size: 1.05rem; line-height: 1.1; text-align: center; }
+.culture-quiz #app #vault-stage #vault-keypad { gap: clamp(6px, 1.2dvh, 12px) clamp(8px, 2.4vw, 16px); }
+.culture-quiz #app #vault-stage #vault-keypad button {
+  border: 0;
+  border-radius: 999px;
+  color: var(--pelo-ink);
+  font-family: 'Bricolage Grotesque', var(--cg-text);
+  font-weight: 700;
+  background: radial-gradient(120% 100% at 40% 25%, #fbf3e2, #dcc8a3 70%, #c9b089);
+  box-shadow: inset 0 0 0 5px #ffffff38, inset 0 0 0 6px #6b4a2a33, 0 4px 0 #7d5c37, 0 8px 12px #0000005c;
+  transition: transform .12s ease, box-shadow .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.culture-quiz #app #vault-stage #vault-keypad button:active:enabled { transform: translateY(3px); box-shadow: inset 0 0 0 5px #ffffff38, inset 0 0 0 6px #6b4a2a33, 0 1px 0 #7d5c37, 0 3px 6px #0000005c; }
+@media (hover: hover) { .culture-quiz #app #vault-stage  #vault-keypad button:hover:enabled { background: radial-gradient(120% 100% at 40% 25%, #fffaf0, #e4d2b0 70%, #cfb791); } }
+.culture-quiz #app #vault-stage #vault-keypad button:is([data-key="clear"], [data-key="back"]) {
+  color: var(--pelo-chalk);
+  background: radial-gradient(120% 100% at 40% 25%, #7a5236, #4c2f1d 75%);
+  box-shadow: inset 0 0 0 5px #ffffff14, 0 4px 0 #22150c, 0 8px 12px #0000005c;
+}
+.culture-quiz #app #vault-stage #vault-keypad button:disabled { opacity: .45; }
+.culture-quiz #app #vault-stage #vault-send {
+  position: relative;
+  border: 0;
+  border-radius: 10px;
+  color: #fff6ea;
+  font-weight: 800;
+  font-size: 1.1rem;
+  background: linear-gradient(180deg, #c8352a, var(--pelo-red) 60%, #8f1d15);
+  box-shadow: 0 4px 0 #5e120c, 0 8px 14px #00000066;
+}
+.culture-quiz #app #vault-stage #vault-send::after { content: ''; position: absolute; inset: 5px; border: 1.5px dashed #ffe9d18c; border-radius: 6px; pointer-events: none; }
+.culture-quiz #app #vault-stage #vault-send:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #5e120c, 0 3px 6px #00000066; }
+.culture-quiz #app #vault-stage #vault-send:disabled { color: var(--cg-off-ink); background: var(--cg-off-bg); box-shadow: none; }
+.culture-quiz #app #vault-stage #vault-send:disabled::after { border-color: #8f7a6233; }
+
+/* ---------- Attesa: lo spillo si pianta nel puntaspilli ---------- */
+.culture-quiz #app #vault-stage .vault-lock {
+  width: 76px; height: 58px; margin: 34px auto 10px; border: 0; border-radius: 50% 50% 44% 44%;
+  background:
+    radial-gradient(circle at 36% 30%, #ffffff47 0 14%, transparent 30%),
+    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 40deg, #00000026 40deg 43deg),
+    radial-gradient(circle, #d8473a, #8f1d15 80%);
+  box-shadow: 0 8px 14px #0000006b;
+}
+.culture-quiz #app #vault-stage .vault-lock::before {
+  z-index: 1; top: -30px; left: 32px; width: 3px; height: 44px; border: 0; border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, #8a8f97, #eef1f5, #8a8f97);
+  rotate: 14deg;
+}
+.culture-quiz #app #vault-stage .vault-lock::after {
+  content: ''; position: absolute; z-index: 2; top: -38px; left: 30px; width: 16px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fffc 0 16%, transparent 24%), var(--pelo-tape);
+  box-shadow: 0 2px 3px #00000066;
+}
+.culture-quiz #app #vault-stage[data-sealing] .vault-lock::before, .culture-quiz #app #vault-stage[data-sealing] .vault-lock::after { animation: pelo-plant .42s var(--pelo-spring); }
+@keyframes pelo-plant { from { translate: -8px -26px; } }
+.culture-quiz #app #vault-stage #vault-hold-value { color: var(--pelo-chalk); font-family: 'Bricolage Grotesque', var(--cg-text); }
+.culture-quiz #app #vault-stage #vault-hold-status { color: var(--pelo-tape); letter-spacing: .02em; }
+.culture-quiz #app #vault-stage #vault-hold-joke { font-family: var(--pelo-chalk-font); font-size: 1.25rem; font-weight: 600; color: var(--pelo-chalk-dim); }
+
+/* ---------- Rivelazione: gesso sul tappetino ---------- */
+.culture-quiz #app #vault-stage #vault-popup { font-family: var(--pelo-chalk-font); font-weight: 700; letter-spacing: .01em; font-size: clamp(1.3rem, 2.2vw, 2rem); color: var(--pelo-tape); }
+.culture-quiz #app #vault-stage .vault-solution { color: var(--pelo-chalk); }
+.culture-quiz #app #vault-stage #vault-solution { text-shadow: 0 3px 0 #00000059; }
+.culture-quiz #app #vault-stage #vault-solution-unit { font-family: var(--pelo-chalk-font); font-size: clamp(1.3rem, 2.4vw, 2.1rem); color: var(--pelo-chalk-dim); }
+.culture-quiz #app #vault-stage #vault-explanation { color: var(--pelo-chalk-dim); line-height: 1.35; }
+.culture-quiz #app #vault-stage #vault-source { color: var(--pelo-chalk-dim); }
+
+/* ---------- Metro della distribuzione: stime = spilli, soluzione = filo rosso ---------- */
+.culture-quiz #app #vault-stage #vault-scale { color: var(--pelo-chalk-dim); }
+.culture-quiz #app #vault-stage #vault-scale-label { font-family: var(--pelo-chalk-font); font-size: 1.15rem; }
+.culture-quiz #app #vault-stage .vault-ticks > path:first-child { stroke: var(--pelo-tape); stroke-width: 26; filter: drop-shadow(0 4px 3px #00000066); }
+.culture-quiz #app #vault-stage .vault-ticks path { stroke: var(--pelo-red); stroke-width: 2; }
+.culture-quiz #app #vault-stage .vault-ticks path.pelo-grad { stroke: var(--pelo-ink); stroke-width: 6; stroke-dasharray: 1 5; transform: translateY(-10px); filter: none; }
+.culture-quiz #app #vault-stage .vault-ticks path.pelo-grad-10 { stroke-width: 10; stroke-dasharray: 1.4 28.6; transform: translateY(-8px); }
+.culture-quiz #app #vault-stage .vault-ticks path:not(:first-child):not(.pelo-grad) { transform: translateY(-9px); }
+.culture-quiz #app #vault-stage #vault-axis .vault-ticks text { fill: var(--pelo-ink); font-family: 'Bricolage Grotesque', var(--cg-text); font-weight: 800; font-size: 12px; transform: translateY(-12px); }
+.culture-quiz #app #vault-stage .vault-dots { transform: translateY(-8px); }
+.culture-quiz #app #vault-stage #vault-axis .vault-dots text { fill: var(--pelo-chalk); font-family: var(--pelo-chalk-font); font-size: 17px; font-weight: 700; }
+.culture-quiz #app #vault-stage .pelo-needle { stroke: #d9dde3; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(1px 1px 0 #0006); }
+.culture-quiz #app #vault-stage .pelo-shine { fill: #fff; opacity: .75; }
+.culture-quiz #app #vault-stage #vault-dot { r: 6.5px; }
+.culture-quiz #app #vault-stage .vault-position use { stroke: #0000004d; stroke-width: 1; }
+.culture-quiz #app #vault-stage .vault-position:nth-child(6n+1) use { fill: #d8463a; }
+.culture-quiz #app #vault-stage .vault-position:nth-child(6n+2) use { fill: #2f74c0; }
+.culture-quiz #app #vault-stage .vault-position:nth-child(6n+3) use { fill: #f3f0e8; }
+.culture-quiz #app #vault-stage .vault-position:nth-child(6n+4) use { fill: #3aa070; }
+.culture-quiz #app #vault-stage .vault-position:nth-child(6n+5) use { fill: #f0a32a; }
+.culture-quiz #app #vault-stage .vault-position:nth-child(6n) use { fill: #8b56c2; }
+.culture-quiz #app #vault-stage .vault-true path { stroke: var(--pelo-red); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 2px 1px #00000073); }
+.culture-quiz #app #vault-stage .vault-true circle { fill: #6b4226; stroke: #2a180c; stroke-width: 1.5; r: 7px; }
+.culture-quiz #app #vault-stage .vault-true circle.pelo-hole { fill: var(--pelo-tape); stroke: none; r: 1.1px; }
+.culture-quiz #app #vault-stage[data-beat="rain"] .vault-drop { animation: pelo-pin-drop .55s cubic-bezier(.5, 0, .75, 0) calc(var(--vault-delay) + var(--i) * 55ms) both; }
+@keyframes pelo-pin-drop { 0% { opacity: 0; transform: translateY(-46px); } 70% { opacity: 1; transform: translateY(2px); } 85% { transform: translateY(-1px); } 100% { transform: none; } }
+.culture-quiz #app #vault-stage[data-beat="solution"] .vault-true { animation: none; }
+.culture-quiz #app #vault-stage[data-beat="solution"] .vault-true path { stroke-dasharray: 1; animation: pelo-thread 1.1s cubic-bezier(.65, 0, .35, 1) var(--vault-delay) both; }
+.culture-quiz #app #vault-stage[data-beat="solution"] .vault-true circle { transform-box: fill-box; transform-origin: center; animation: pelo-sew .45s var(--pelo-spring) calc(var(--vault-delay) + 1s) both; }
+@keyframes pelo-thread { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pelo-sew { from { transform: scale(0); } }
+
+/* ---------- Classifiche: etichette cucite (podio) e gesso (generale) ---------- */
+.culture-quiz #app #vault-stage #vault-ranking li {
+  position: relative;
+  border: 0;
+  border-radius: 3px;
+  color: var(--pelo-ink);
+  background: linear-gradient(180deg, #fff6, transparent 50%), var(--pelo-paper);
+  box-shadow: 0 4px 8px #00000059;
+  outline: 1.5px dashed #8a6e4773;
+  outline-offset: -5px;
+  padding-inline: 12px;
+}
+.culture-quiz #app #vault-stage #vault-ranking li strong { color: var(--pelo-red); }
+.culture-quiz #app #vault-stage #vault-ranking li[data-rank="1"] { color: #fff3e2; background: linear-gradient(180deg, #fff2, transparent 50%), var(--pelo-red); outline-color: #ffe7c78c; }
+.culture-quiz #app #vault-stage #vault-ranking li[data-rank="1"] strong { color: var(--pelo-tape); }
+.culture-quiz #app #vault-stage #vault-leaders li { color: var(--pelo-chalk); background: none; box-shadow: none; outline: 0; border-bottom: 1px dashed #f4efe340; border-radius: 0; }
+.culture-quiz #app #vault-stage #vault-leaders li strong { color: var(--pelo-tape); }
+.culture-quiz #app #vault-stage #vault-total { color: var(--pelo-tape); }
+
+/* Telefono: la tua stima e i punti come cartellini da sarto */
+.culture-quiz #app #vault-stage #vault-personal span {
+  position: relative;
+  border: 0;
+  border-radius: 3px 10px 10px 3px;
+  padding: 10px 12px 10px 26px;
+  color: var(--pelo-ink);
+  background: radial-gradient(circle at 12px 50%, var(--pelo-wood) 0 4px, #9c7b4f 4.5px 5.5px, transparent 6px), linear-gradient(180deg, #fff5, transparent 50%), var(--pelo-paper);
+  box-shadow: 0 5px 10px #00000066;
+}
+.culture-quiz #app #vault-stage #vault-personal span:first-child { rotate: -1.2deg; }
+.culture-quiz #app #vault-stage #vault-personal span + span { rotate: 1.4deg; background-color: var(--pelo-tape); background-image: radial-gradient(circle at 12px 50%, var(--pelo-wood) 0 4px, #8a6a1c 4.5px 5.5px, transparent 6px), linear-gradient(180deg, #fff5, transparent 50%); }
+.culture-quiz #app #vault-stage #vault-personal small { color: var(--pelo-ink-soft); }
+.culture-quiz #app #vault-stage #vault-personal strong,
+.culture-quiz #app #vault-stage #vault-personal span + span strong { color: var(--pelo-ink); }
+.culture-quiz #app #vault-stage[data-role="player"] #vault-total { border: 0; background: none; color: var(--pelo-chalk); font-family: var(--pelo-chalk-font); font-size: 1.35rem; font-weight: 700; padding: 0; }
+.culture-quiz #app #vault-stage[data-exact] #vault-personal::before { content: none; }
+
+/* ---------- Il metro dello scarto (telefono): 1% = 1 cm ---------- */
+.pelo-gap { order: 3; display: grid; gap: 6px; padding-inline: 6px; }
+.pelo-gap-label { margin: 0; text-align: center; font-family: var(--pelo-chalk-font); font-size: clamp(1.4rem, 6vw, 1.8rem); font-weight: 700; line-height: 1; color: var(--pelo-chalk); }
+.pelo-gap[data-exact] .pelo-gap-label { color: var(--pelo-tape); }
+.pelo-gap-tape {
+  position: relative;
+  height: 40px;
+  margin-top: 16px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(90deg, var(--pelo-ink) 0 1px, transparent 1px 1%) 0 0 / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, var(--pelo-ink) 0 1px, transparent 1px 5%) 0 0 / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--pelo-red) 0 1.5px, transparent 1.5px 10%) 0 0 / 100% 15px no-repeat,
+    linear-gradient(180deg, #fff3 0 2px, transparent 2px calc(100% - 3px), #00000024 calc(100% - 3px)),
+    var(--pelo-tape);
+  box-shadow: 0 6px 12px #00000066;
+}
+.pelo-gap-tape > span[style] {
+  position: absolute; bottom: 4px; left: calc(var(--n) * 1%); translate: -50% 0;
+  font: 800 .78rem/1 'Bricolage Grotesque', system-ui, sans-serif; color: var(--pelo-ink);
+}
+.pelo-gap-tape > span[style="--n:0"] { translate: 2px 0; }
+.pelo-gap-tape > span[style="--n:100"] { translate: calc(-100% - 2px) 0; }
+.pelo-gap-thread {
+  position: absolute; left: 0; top: 21px; height: 3px; width: calc(var(--at) * 1%);
+  border-radius: 2px; background: var(--pelo-red); box-shadow: 0 1px 1px #0006; transform-origin: 0 50%;
+}
+.pelo-gap-pin {
+  position: absolute; left: calc(var(--at) * 1%); bottom: 18px; width: 3px; height: 30px; translate: -50% 0;
+  background: linear-gradient(90deg, #8a8f97, #eef1f5, #8a8f97);
+  border-radius: 0 0 2px 2px;
+}
+.pelo-gap-pin::before {
+  content: ''; position: absolute; left: 50%; top: -12px; width: 17px; aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fffc 0 16%, transparent 24%), var(--pelo-red);
+  box-shadow: 0 3px 3px #00000073;
+}
+.pelo-gap[data-exact] .pelo-gap-pin::before { background: radial-gradient(circle at 35% 32%, #fffc 0 16%, transparent 24%), var(--pelo-brass); }
+
+/* ---------- Biscotto sarto ---------- */
+.pelo-sarto { order: 6; grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; }
+.pelo-sarto canvas { flex: none; width: clamp(48px, 9dvh, 84px); height: auto; image-rendering: pixelated; filter: drop-shadow(0 5px 4px #00000073); }
+.pelo-say {
+  position: relative; margin: 0; padding: 9px 14px; min-width: 0; border-radius: 4px 14px 14px 14px;
+  background: linear-gradient(180deg, #fff6, transparent 60%), var(--pelo-paper, #f4ead2);
+  color: var(--pelo-ink, #2b2113);
+  font-weight: 800; font-size: clamp(.88rem, 1.5vw, 1.2rem); line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere;
+  box-shadow: 0 5px 12px #00000059;
+}
+.pelo-say::before { content: ""; position: absolute; right: 100%; top: 50%; margin-top: -7px; border: 7px solid transparent; border-right-color: var(--pelo-paper, #f4ead2); border-left: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .culture-quiz #app #vault-stage .vault-opening-dial, .culture-quiz #app #vault-stage .vault-opening-dial::before { animation: none !important; }
+}
+
+/* Telefoni bassi: la rivelazione deve stare tutta in uno schermo */
+@media (max-height: 720px) {
+  .culture-quiz #app #vault-stage[data-role="player"]:is([data-beat="solution"], [data-beat="podium"], [data-beat="summary"]) .vault-main { gap: 8px; padding-top: 4px; }
+  .culture-quiz #app #vault-stage[data-role="player"] #vault-solution { font-size: clamp(2.4rem, 13vw, 3.4rem); }
+  .culture-quiz #app #vault-stage[data-role="player"] #vault-solution-unit { margin-top: 0; }
+  .culture-quiz #app #vault-stage[data-role="player"] #vault-explanation { font-size: .86rem; line-height: 1.25; }
+  .culture-quiz #app #vault-stage[data-role="player"] #vault-source { min-height: 32px; }
+  .culture-quiz #app #vault-stage[data-role="player"] #vault-total { font-size: 1.15rem; }
+  .pelo-gap-tape { height: 32px; margin-top: 12px; }
+  .pelo-gap-thread { top: 17px; }
+  .pelo-gap-pin { bottom: 14px; height: 24px; }
+  .pelo-gap-label { font-size: 1.3rem; }
+  .pelo-sarto canvas { width: 44px; }
+  .pelo-say { padding: 6px 10px; font-size: .82rem; }
+}

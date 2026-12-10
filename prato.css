@@ -77,104 +77,144 @@ body.meadow-quiz #meadow-stage[data-urgent] #meadow-progress span { background: 
 body.meadow-quiz #meadow-clock { color: var(--g-deep); text-shadow: 0 1px 0 #fff8; }
 body.meadow-quiz #meadow-stage[data-urgent] #meadow-clock { color: var(--atlas-red); }
 
-/* ---------- Le risposte: gradoni di terreno (stile "A Short Hike") ---------- */
+/* ---------- Le risposte: aiuole rialzate su un prato rasato ----------
+   bottone .meadow-option = aiuola: .meadow-tuft ×2 (erba oltre il bordo), .meadow-face (cornice di legno,
+   terra, fiore, risposta, cartellino punti) e .meadow-cliff (asse frontale). Struttura costruita in src/04.
+   Stati: coperta = terra con germoglio · scelta = cornice dorata + segnalino · giusta = erba brillante
+   · giusta non scelta = muschio · mina = terra bruciata e crepata. */
 body.meadow-quiz {
-  --top: #7cc46a; --top-hi: #b9e88f; --top-lo: #529a4f;
-  --dirt1: #d39a62; --dirt2: #b47647; --dirt3: #8d5533; --dirt4: #6a3d25;
+  --ink: #3a2416;
+  --wood: #c98a4b; --wood-hi: #e7b574; --wood-lo: #8f5a31;
+  --soil: #6b4329;
+  --fl: 30px; --bw: 5px;
 }
-/* spazio sopra per ciuffi e oggettini, ai lati per il contorno */
-body.meadow-quiz #meadow-options { padding: 20px 4px 8px; gap: clamp(12px, 1.8svh, 18px); }
-body.meadow-quiz.host #meadow-options { gap: clamp(22px, 3svh, 34px) clamp(14px, 2vw, 28px); padding-top: 24px; }
-/* il bottone è lo "slot": contorno scuro pixel che segue gli scalini */
+body.meadow-quiz.host { --fl: clamp(34px, 5.4svh, 62px); --bw: 6px; }
+/* il prato: strisce di tosaerba, bordo scuro, i fiori possono sporgere in alto */
+body.meadow-quiz #meadow-options {
+  grid-template: repeat(3, minmax(min-content, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3svh, 26px) clamp(10px, 3vw, 16px);
+  padding: calc(var(--fl) * .62 + var(--bw) + 4px) clamp(8px, 2.6vw, 14px) 12px;
+  border-radius: 14px;
+  background:
+    linear-gradient(#ffffff26, transparent 40%),
+    repeating-linear-gradient(90deg, #79b86a 0 34px, #86c476 34px 68px);
+  box-shadow: inset 0 0 0 2px var(--g-deep), inset 0 -5px 0 #5f9a5c, 0 4px 0 #315c4333;
+}
+body.meadow-quiz.player #meadow-options { width: min(100%, 720px); justify-self: center; }
+/* citazioni lunghe sul telefono: aiuole più asciutte, tutto lo spazio al testo */
+body.meadow-quiz.player #meadow-options:has(> [data-long]) { --fl: 24px; --bw: 4px; row-gap: 16px; }
+body.meadow-quiz.player #meadow-options:has(> [data-long]) .meadow-face { padding: 6px 4px 5px; }
+body.meadow-quiz.player #meadow-options:has(> [data-long]) .meadow-name { line-height: 1.06; }
+body.meadow-quiz.host #meadow-options { gap: clamp(22px, 3.4svh, 40px) clamp(16px, 2vw, 30px); padding-inline: clamp(14px, 1.6vw, 24px); }
 body.meadow-quiz #meadow-options > .meadow-option {
   --petal: var(--g-rosa);
-  --notch: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% 100%, 0 100%);
   position: relative;
   display: grid;
-  grid-template: minmax(0, 1fr) 14px / minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) calc(var(--bw) * 2) / minmax(0, 1fr);
+  align-items: stretch;
   gap: 0;
-  min-height: 58px;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none !important;
   box-shadow: none;
   animation: none;
-  color: var(--g-deep);
-  filter: drop-shadow(2px 0 0 var(--g-deep)) drop-shadow(-2px 0 0 var(--g-deep)) drop-shadow(0 2px 0 var(--g-deep)) drop-shadow(0 -2px 0 var(--g-deep)) drop-shadow(0 6px 0 #26352b40);
+  color: var(--g-crema);
+  text-align: center;
   transition: transform .12s cubic-bezier(.2, 0, 0, 1);
 }
-/* la buca che tiene il posto finché il gradone non esce */
+/* il segno nel prato che tiene il posto finché l'aiuola non spunta */
 body.meadow-quiz .meadow-option::before {
   content: '';
   position: absolute;
-  inset: auto 8px 2px;
-  height: 10px;
-  background: var(--dirt4);
-  opacity: .35;
-  clip-path: polygon(0 50%, 4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%);
+  inset: 6px 4px 2px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(#5c3826 0 6px, #4a2c1d 6px 8px);
+  opacity: 0;
+  transition: opacity .3s;
 }
-body.meadow-quiz .meadow-option[data-out]::before { opacity: 0; transition: opacity .3s; }
-/* prima dell'uscita: si vede solo la buca (prato.js mette data-out a ogni gradone che spunta) */
+body.meadow-quiz #meadow-stage[data-intro] .meadow-option:not([data-out])::before { opacity: .4; }
 body.meadow-quiz #meadow-stage[data-intro] #meadow-options { visibility: visible; }
 body.meadow-quiz #meadow-stage[data-intro] .meadow-option:not([data-out]) > *, body.meadow-quiz #meadow-stage[data-intro] .meadow-option:not([data-out])::after { visibility: hidden; }
-/* la cima: erba con riga di luce, puntinatura e bordo in ombra */
+/* la cima: cornice di assi (luce sopra, ombra sotto) e terra rastrellata */
 .meadow-face {
   position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
+  place-items: center;
   min-width: 0;
-  padding: 2px 14px 0 8px;
-  clip-path: var(--notch);
+  min-height: 0;
+  padding: calc(var(--fl) * .42) 7px 9px;
+  border: var(--bw) solid var(--wood);
+  border-top-color: var(--wood-hi);
+  border-bottom-color: var(--wood-lo);
+  border-radius: 3px;
   background:
-    linear-gradient(var(--top-hi) 0 4px, transparent 4px),
-    linear-gradient(transparent calc(100% - 4px), var(--top-lo) calc(100% - 4px)),
-    conic-gradient(#ffffff1c 25%, transparent 0 50%, #ffffff1c 0 75%, transparent 0) 0 0 / 4px 4px,
-    var(--top);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath d='M3 4h2v2H3zM15 9h2v2h-2zM8 17h3v2H8zM20 19h2v2h-2z' fill='%2380553a'/%3E%3Cpath d='M11 3h2v2h-2zM4 12h2v2H4zM18 14h2v1h-2z' fill='%234f3020'/%3E%3Cpath d='M21 5h1v1h-1z' fill='%23d8b48a'/%3E%3C/svg%3E") 0 0 / 24px 24px,
+    linear-gradient(#00000038, transparent 8px),
+    repeating-linear-gradient(transparent 0 9px, #0000001f 9px 11px),
+    var(--soil);
+  box-shadow: 0 0 0 2px var(--ink);
+  transition: border-color .25s, background-color .25s;
 }
-/* il fianco: strati di terra con gocce d'erba e sassolini */
+/* erba che ricopre la terra quando la risposta è giusta (sale dal basso) */
+.meadow-face::before, .meadow-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.meadow-face::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h1v3H2zM9 1h1v3H9zM13 7h1v3h-1zM5 8h1v3H5z' fill='%23ffffff40'/%3E%3Cpath d='M3 4h1v2H3zM10 2h1v2h-1zM6 9h1v2H6z' fill='%2300000022'/%3E%3C/svg%3E") 0 0 / 16px 12px,
+    var(--grass, #7cc965);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform .5s cubic-bezier(.2, .9, .3, 1.15) calc(var(--i) * 110ms + .15s);
+}
+.meadow-face::after { opacity: 0; }
+/* l'asse frontale dell'aiuola: tavole con giunti */
 .meadow-cliff {
-  margin-inline: 3px;
+  margin-inline: 2px;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 6' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h26v2H22v2h-3V2H11v3H8V2H4v2H1V2H0z' fill='%23529a4f'/%3E%3C/svg%3E") 0 0 / 26px 6px repeat-x,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14' shape-rendering='crispEdges'%3E%3Cpath d='M6 7h2v2H6zM27 10h3v2h-3zM17 4h2v2h-2z' fill='%23f2d4a9'/%3E%3Cpath d='M33 6h2v2h-2zM12 11h2v2h-2z' fill='%23472816'/%3E%3C/svg%3E") 0 0 / 40px 14px,
-    linear-gradient(var(--dirt1) 0 4px, var(--dirt2) 4px 8px, var(--dirt3) 8px 11px, var(--dirt4) 11px);
+    linear-gradient(var(--wood-hi) 0 2px, transparent 2px),
+    repeating-linear-gradient(90deg, transparent 0 40px, var(--ink) 40px 42px),
+    linear-gradient(transparent 55%, #0000002e 55%),
+    var(--wood-lo);
+  box-shadow: 0 0 0 2px var(--ink), 0 5px 0 #26352b38;
+  transition: background-color .25s;
 }
-/* ciuffi d'erba a blocchetti sulla cima */
+/* ciuffi d'erba che spuntano oltre la cornice */
 .meadow-tuft {
   position: absolute;
-  z-index: 1;
-  top: -13px;
-  width: 33px;
-  height: 15px;
+  z-index: 2;
+  top: -9px;
+  width: 27px;
+  height: 12px;
   pointer-events: none;
   transform-origin: 50% 100%;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 5' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h1v4H1zM3 0h1v5H3zM6 2h1v3H6zM8 1h1v4H8z' fill='%237cc46a'/%3E%3Cpath d='M2 2h1v3H2zM5 1h1v4H5zM9 3h1v2H9z' fill='%23529a4f'/%3E%3C/svg%3E") center / 100% 100%;
   image-rendering: pixelated;
 }
-.meadow-tuft.a { left: 18%; }
-.meadow-tuft.b { left: 58%; top: -8px; width: 22px; height: 10px; }
-/* un oggettino diverso per gradone: fungo, sasso, fiorellino, coccinella, foglia, tronchetto */
+.meadow-tuft.a { left: 46%; }
+.meadow-tuft.b { right: 12%; top: -6px; width: 18px; height: 8px; }
+/* segnalino piantato nell'aiuola scelta: paletto con bandierina gialla */
 body.meadow-quiz .meadow-option::after {
   content: '';
   position: absolute;
-  z-index: 1;
-  top: -18px;
-  right: 18px;
-  width: 25px;
-  height: 20px;
-  background: no-repeat center / contain;
+  z-index: 3;
+  top: calc(var(--fl) * -.5);
+  right: 10px;
+  width: calc(var(--fl) * .6);
+  aspect-ratio: 7 / 10;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v10H1z' fill='%233a2416'/%3E%3Cpath d='M2 0h4v1h1v3H6v1H2z' fill='%233a2416'/%3E%3Cpath d='M2 1h4v3H2z' fill='%23f6d76b'/%3E%3Cpath d='M2 1h2v1H2z' fill='%23fff3c0'/%3E%3C/svg%3E") center / 100% 100%;
   image-rendering: pixelated;
-  pointer-events: none;
+  transform-origin: 20% 100%;
+  scale: 0;
+  transition: scale .14s ease-in;
 }
-body.meadow-quiz .meadow-option:nth-child(6n + 1)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h4v1h1v2H2V1h1z' fill='%23d6453a'/%3E%3Cpath d='M4 1h1v1H4zM6 2h1v1H6z' fill='%23fffaf0'/%3E%3Cpath d='M4 3h2v5H4z' fill='%23fff3d9'/%3E%3C/svg%3E"); }
-body.meadow-quiz .meadow-option:nth-child(6n + 2)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 4h5v1h1v3H0V5h1z' fill='%23a9a397'/%3E%3Cpath d='M2 4h3v1H2z' fill='%23d8d3c6'/%3E%3Cpath d='M7 6h3v2H7z' fill='%23c9c2b3'/%3E%3C/svg%3E"); }
-body.meadow-quiz .meadow-option:nth-child(6n + 3)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'%3E%3Cpath d='M4 4h1v4H4z' fill='%23529a4f'/%3E%3Cpath d='M3 1h3v3H3z' fill='%23fffaf0'/%3E%3Cpath d='M4 2h1v1H4z' fill='%23f6d76b'/%3E%3Cpath d='M1 5h3v1H1z' fill='%237cc46a'/%3E%3C/svg%3E"); }
-body.meadow-quiz .meadow-option:nth-child(6n + 4)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 5h6v1h1v2H1V6h1z' fill='%23d6453a'/%3E%3Cpath d='M3 6h1v1H3zM6 6h1v1H6z' fill='%2326352b'/%3E%3Cpath d='M5 5h1v3H5z' fill='%2326352b'/%3E%3C/svg%3E"); }
-body.meadow-quiz .meadow-option:nth-child(6n + 5)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h2v2H2zM5 2h2v2H5zM3 5h2v2H3z' fill='%237cc46a'/%3E%3Cpath d='M4 6h1v2H4z' fill='%23529a4f'/%3E%3C/svg%3E"); }
-body.meadow-quiz .meadow-option:nth-child(6n + 6)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' shape-rendering='crispEdges'%3E%3Cpath d='M1 7h8v1H1zM3 3h2v4H3zM5 4h2v3H5z' fill='%23b47647'/%3E%3Cpath d='M4 2h2v1H4z' fill='%23d39a62'/%3E%3C/svg%3E"); }
+body.meadow-quiz .meadow-option[aria-pressed="true"]::after { scale: 1; transition: scale .4s cubic-bezier(.3, 1.8, .5, 1); }
 body.meadow-quiz .meadow-option:nth-child(6n + 2) { --petal: #fffaf0; }
 body.meadow-quiz .meadow-option:nth-child(6n + 3) { --petal: var(--g-primula); }
 body.meadow-quiz .meadow-option:nth-child(6n + 4) { --petal: var(--g-cielo); }
@@ -183,51 +223,65 @@ body.meadow-quiz .meadow-option:nth-child(6n + 6) { --petal: #cdb6e6; }
 
 /* testo: un'unica grandezza per tutte le risposte, calcolata da prato.js (--fit) */
 body.meadow-quiz #meadow-options .meadow-name {
+  position: relative;
   min-width: 0;
+  max-width: 100%;
+  color: var(--g-crema);
   font: 750 var(--fit, 1rem)/1.12 var(--live-font);
   overflow-wrap: normal;
-  text-shadow: 0 1px 0 #ffffff55;
+  text-shadow: 0 1px 0 #00000055;
   text-wrap: balance;
+  transition: color .3s calc(var(--i) * 110ms + .3s);
 }
 body.meadow-quiz #meadow-options[data-squeeze] .meadow-name { overflow-wrap: anywhere; }
+/* cartellino dei punti appeso all'asse frontale */
 body.meadow-quiz .meadow-option .meadow-detail {
-  padding: 2px 7px;
-  border-radius: 4px;
+  position: absolute;
+  z-index: 3;
+  right: 6px;
+  bottom: calc(var(--bw) * -2 - 4px);
+  padding: 1px 7px;
+  border-radius: 3px;
   background: var(--g-crema);
-  box-shadow: 0 0 0 2px var(--g-deep);
-  color: var(--g-deep);
+  box-shadow: 0 0 0 2px var(--ink), 0 3px 0 #0003;
+  color: var(--ink);
   font-size: 13px;
+  text-shadow: none;
 }
 body.meadow-quiz .meadow-option .meadow-detail:empty { display: none; }
-/* il fiore sta nella cima del gradone */
-body.meadow-quiz .meadow-option-flower { width: 38px; justify-self: center; }
-body.meadow-quiz .meadow-petal { fill: var(--petal); stroke: var(--g-deep); stroke-width: 1; }
+/* il fiore spunta dall'angolo dell'aiuola: germoglio chiuso, sboccia quando si apre */
+body.meadow-quiz .meadow-option-flower {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--fl) * -.62 - var(--bw));
+  left: 2px;
+  width: var(--fl);
+  filter: drop-shadow(0 2px 0 #0000004d);
+}
+body.meadow-quiz .meadow-petal { fill: var(--petal); stroke: var(--ink); stroke-width: 1; }
 body.meadow-quiz .meadow-heart { fill: var(--g-primula); stroke: #8a6a12; }
-body.meadow-quiz .meadow-bud-core { fill: var(--top-lo); stroke: var(--g-deep); }
+body.meadow-quiz .meadow-bud-core { fill: #7cc46a; stroke: var(--ink); }
+.host .meadow-option .meadow-detail { font-size: clamp(13px, 2.2svh, 22px); }
 
-/* stati: scelta = cima gialla, giusta = erba brillante, mina = terra crepata senza erba */
+/* stati */
 @media (hover: hover) {
   body.meadow-quiz.player #meadow-options > .meadow-option:enabled:hover { transform: translateY(-2px); }
 }
 body.meadow-quiz.player #meadow-options > .meadow-option:enabled:active { transform: translateY(2px); }
-body.meadow-quiz #meadow-options > .meadow-option[aria-pressed="true"] { --top: #f3cf55; --top-hi: #fff0a8; --top-lo: #c9a227; }
-body.meadow-quiz #meadow-options > .meadow-option[aria-pressed="true"] .meadow-face { color: #2c2208; }
-body.meadow-quiz #meadow-options > .meadow-option[data-result="safe"]:is(.host *, [data-picked]) { --top: #6fd06a; --top-hi: #c4f59c; --top-lo: #3e9a49; }
-body.meadow-quiz #meadow-options > .meadow-option[data-result="safe"]:is(.host *, [data-picked]) .meadow-face { color: #13301c; }
-body.meadow-quiz.player #meadow-stage[data-phase="reveal"] .meadow-option:not([data-picked]):not([data-result="bomb"]) .meadow-face { color: #3f5a47; }
-body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] { --top: #9a6244; --top-hi: #b98059; --top-lo: #5c3420; --dirt1: #6a3d25; --dirt2: #523021; --dirt3: #3e2417; --dirt4: #2a160c; }
-body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] .meadow-face {
-  color: var(--g-crema);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 16' shape-rendering='crispEdges'%3E%3Cpath d='M14 0h2v4h3v3h2v4h-2v5h-2v-6h-2V6h-1V3h-1z' fill='%232a160c'/%3E%3C/svg%3E"),
-    linear-gradient(var(--top-hi) 0 4px, transparent 4px),
-    linear-gradient(transparent calc(100% - 4px), var(--top-lo) calc(100% - 4px));
-  background-repeat: no-repeat;
-  background-position: 62% 0, 0 0, 0 0;
-  background-size: auto 100%, auto, auto;
+body.meadow-quiz #meadow-options > .meadow-option[aria-pressed="true"] { --wood: #e8b93c; --wood-hi: #fbe08a; --wood-lo: #b8861d; }
+body.meadow-quiz #meadow-options > .meadow-option[data-result="safe"]:is(.host *, [data-picked]) .meadow-face::before { transform: none; }
+body.meadow-quiz #meadow-options > .meadow-option[data-result="safe"]:is(.host *, [data-picked]) .meadow-name { color: #15331c; text-shadow: 0 1px 0 #ffffff55; }
+/* giusta ma non scelta: muschio scuro, il testo resta chiaro */
+body.meadow-quiz.player #meadow-options > .meadow-option[data-result="safe"]:not([data-picked]) { --grass: #3f7338; }
+body.meadow-quiz.player #meadow-options > .meadow-option[data-result="safe"]:not([data-picked]) .meadow-face::before { transform: none; }
+body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] { --soil: #3b2418; --wood: #7a3b2a; --wood-hi: #9a5238; --wood-lo: #4e2418; }
+body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] .meadow-face::after {
+  opacity: .6;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M20 0h1v4h2v3h2v4h-1v4h-1v5h-1v-6h-1v-3h-2V8h1V4h2z' fill='%23150a05'/%3E%3Cpath d='M26 10h6v1h5v1h-5v-1h-6zM15 12H9v1H4v1h6v-1h5z' fill='%23150a05'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  transition: opacity .2s .8s;
 }
-body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] .meadow-name { text-shadow: none; }
-body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] .meadow-tuft, body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"]::after { visibility: hidden; }
+body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"][data-picked] .meadow-face { box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px #e2563f; }
+body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] .meadow-tuft { visibility: hidden; }
 body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] .meadow-detail { background: #ffd2c2; color: #5c1d14; }
 
 /* la mina: compare quando la zolla salta */

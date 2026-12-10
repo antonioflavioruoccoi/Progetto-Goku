@@ -287,6 +287,57 @@ ue("enable-audio", async () => {
 w("volume").addEventListener("input", () => {
   $ && Un();
 });
+// Pulsante Audio: altoparlante + cursore verticale (#volume resta l'input 0-100 letto dal resto del gioco)
+{
+  const v = w("volume"),
+    box = w("vol"),
+    btn = w("vol-btn"),
+    store = (k, x) => {
+      try {
+        return x === undefined ? localStorage.getItem(k) : localStorage.setItem(k, x);
+      } catch {}
+    };
+  let prev = Number(store("goku-volume-prev")) || 70,
+    touch = false,
+    idle = 0;
+  const paint = () => {
+      const n = Number(v.value);
+      box.dataset.level = n ? (n < 34 ? 1 : n < 67 ? 2 : 3) : 0;
+      v.style.setProperty("--v", n + "%");
+      v.setAttribute("aria-valuetext", n ? n + "%" : "muto");
+      btn.setAttribute("aria-label", n ? "Silenzia audio" : "Riattiva audio");
+      btn.setAttribute("aria-pressed", String(!n));
+    },
+    set = (n) => {
+      v.value = Math.max(0, Math.min(100, n));
+      v.dispatchEvent(new Event("input", { bubbles: true }));
+    },
+    close = () => box.classList.remove("open"),
+    poke = () => {
+      clearTimeout(idle);
+      idle = setTimeout(close, 3500);
+    };
+  v.addEventListener("input", () => {
+    paint();
+    store("goku-volume", v.value);
+    if (Number(v.value)) (prev = Number(v.value)), store("goku-volume-prev", prev);
+    if (box.classList.contains("open")) poke();
+  });
+  btn.addEventListener("pointerdown", (e) => (touch = e.pointerType !== "mouse"));
+  btn.addEventListener("click", () => {
+    if (touch && !box.classList.contains("open")) (box.classList.add("open"), poke());
+    else set(Number(v.value) ? 0 : prev);
+    touch = false;
+  });
+  btn.addEventListener("keydown", (e) => {
+    const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key];
+    if (d) (e.preventDefault(), set(Number(v.value) + d));
+  });
+  document.addEventListener("pointerdown", (e) => box.contains(e.target) || close());
+  const saved = store("goku-volume");
+  if (saved !== null && saved !== "") set(Number(saved));
+  else paint();
+}
 window.addEventListener("pagehide", () => {
   (w("music").pause(), Je());
 });
