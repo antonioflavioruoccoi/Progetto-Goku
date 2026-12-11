@@ -651,17 +651,6 @@ body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #chronology-progres
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-row { border-color: var(--cg-line); background: var(--atlas-sheet); }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-row[aria-current] { border-color: var(--atlas-teal); }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-delta { color: var(--chrono-amber); }
-body:has(#chronology-stage:not([hidden])) .atlas-stamp {
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  background: #070b12e6;
-  color: var(--atlas-teal);
-  box-shadow: 0 0 0 4px #5fd4d61a, 0 0 32px -6px currentColor;
-  font-family: var(--bq-font-title);
-  rotate: 0deg;
-}
-body:has(#chronology-stage:not([hidden])) .atlas-reward[data-bad] .atlas-stamp { color: var(--atlas-red); rotate: 0deg; }
-
 /* Musica della manche (musica.js): pulsante muto, solo sull'host */
 .musica-muto {
   position: fixed;

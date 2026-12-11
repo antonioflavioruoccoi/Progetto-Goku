@@ -51,3 +51,31 @@ export const BQ_MOTION = {
   base: bqSec("--bq-dur-base", .24),
   slow: bqSec("--bq-dur-slow", .48),
 };
+
+// Premi uguali in ogni manche (solo grafica: i punti li decide il server). Stile in brand.css (.bq-reward).
+// kind: "esatto" | "quasi" | "mancato"; points: "+N" se > 0; streak: giuste di fila; mascot: canvas di Biscotto (facoltativo)
+export const BQ_VIBE = { esatto: [30, 40, 30], quasi: [30, 60], mancato: [160] };
+const STAMP = { esatto: "Esatto", quasi: "Quasi", mancato: "Mancato" };
+export function bqReward({ kind = "esatto", points = 0, streak = 0, mascot = null } = {}) {
+  vibrate(BQ_VIBE[kind]);
+  if (kind === "mancato") tone(196, .28, { type: "triangle", to: 147 });
+  else { tone(660, .09); tone(kind === "quasi" ? 784 : 990, .14, { at: .08 }); }
+  const box = h("div", "bq-reward");
+  box.setAttribute("aria-hidden", "true");
+  const stamp = h("p", "bq-stamp", STAMP[kind]);
+  stamp.dataset.kind = kind;
+  if (streak > 1) stamp.append(h("small", "", `${streak} di fila`));
+  const plus = points > 0 ? h("p", "bq-points", `+${points}`) : null;
+  box.append(...[mascot, stamp, plus].filter(Boolean));
+  document.body.append(box);
+  const done = () => box.remove();
+  setTimeout(done, 3200); // anche se la scheda è in secondo piano e GSAP è fermo
+  if (!globalThis.gsap || calm()) return box;
+  const { ease, pop, slow } = BQ_MOTION;
+  const tl = gsap.timeline({ defaults: { ease }, onComplete: done })
+    .from(box, { y: 16, opacity: 0, duration: slow * .5 })
+    .from(stamp, { scale: 2.2, opacity: 0, duration: slow, ease: pop }, "<");
+  if (plus) tl.from(plus, { y: 20, opacity: 0, duration: slow * .6 }, "<.15");
+  tl.to(box, { opacity: 0, duration: slow * .6 }, "+=1.4");
+  return box;
+}

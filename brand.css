@@ -249,3 +249,22 @@ body.culture-quiz.player #room > .scoreboard .scoreboard-pin { display: none; }
 .bq-stacco .bq-title { font-size: clamp(3rem, 16vw, 8rem); -webkit-text-stroke-width: 8px; }
 .bq-stacco p { margin: 0; font: 700 clamp(1rem, 3.6vw, 1.6rem)/1.2 var(--bq-font-text); color: var(--bq-text-muted); font-variant-numeric: tabular-nums; }
 .bq-stacco h2 { margin: 0; font: 400 clamp(2rem, 9vw, 4.5rem)/1.05 var(--bq-font-title); color: var(--bq-text); max-width: 16ch; text-wrap: balance; }
+
+/* ---------- Premi: timbro + "+punti" + Biscotto, uguali in ogni manche (round-kit.js → bqReward) ---------- */
+.bq-reward {
+  position: fixed;
+  inset: max(56px, calc(env(safe-area-inset-top) + 48px)) 0 auto 0; /* sotto la cornice; in basso c'è la classifica */
+  z-index: 60;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  pointer-events: none;
+}
+.bq-reward canvas { flex: none; width: 72px; height: 93px; image-rendering: pixelated; }
+.bq-points {
+  margin: 0;
+  font: 400 clamp(2rem, 10vw, 3.4rem)/1 var(--bq-font-title);
+  font-variant-numeric: tabular-nums;
+  color: var(--bq-accent);
+  -webkit-text-stroke: 6px var(--bq-stroke-color);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 var(--bq-stroke-color);
+}

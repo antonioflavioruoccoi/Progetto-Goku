@@ -99,7 +99,7 @@ body.atlas.population-quiz #population-match .population-name { font-size: max(1
 body.atlas.population-quiz #population-match .population-value { font-size: max(11px, 2.4cqw); }
 body.atlas.population-quiz #population-compare { display: none; }
 /* il Biscotto della ricompensa resterebbe doppio: qui parla già il presentatore */
-body.atlas.population-quiz .atlas-reward canvas { display: none; }
+body.atlas.population-quiz .bq-reward canvas { display: none; }
 body.atlas .pop-worldmap { position: absolute; inset: 8% 0 auto; z-index: -1; width: 100%; fill: var(--atlas-ink); opacity: .06; pointer-events: none; }
 body.atlas .pop-globe { position: absolute; left: 2%; top: 10%; z-index: -1; width: min(10vw, 15svh); aspect-ratio: 1; pointer-events: none; }
 /* il titolo lascia spazio al globo su entrambi i lati (resta centrato) */
@@ -159,41 +159,10 @@ body.atlas .population-name { font-family: var(--cg-title); font-weight: 800; co
 body.atlas .population-value:not(:empty) { display: inline-block; overflow: hidden; animation: atlas-odometer .9s steps(9, end) backwards; }
 
 /* ---------- Premi: timbro, serie di risposte giuste, Biscotto esploratore ---------- */
-.atlas-reward {
-  position: fixed;
-  /* in alto: in basso c'è la classifica del round */
-  inset: max(8px, env(safe-area-inset-top)) 0 auto 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  pointer-events: none;
-  animation: atlas-fade 2.6s ease forwards;
-}
-.atlas-reward canvas { width: 72px; height: 93px; image-rendering: pixelated; flex: none; }
-.atlas-stamp {
-  margin: 0;
-  padding: 6px 14px;
-  border: 4px double currentColor;
-  border-radius: 10px;
-  background: #fffaf0e6;
-  color: #2f6f73;
-  font: 800 clamp(1.6rem, 8vw, 2.4rem)/1 var(--bq-font-title);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  rotate: -8deg;
-  animation: atlas-stamp .5s cubic-bezier(.2, 1.4, .4, 1) backwards;
-}
-.atlas-stamp small { display: block; margin-top: 4px; font: 700 1.3rem/1 var(--bq-font-text); letter-spacing: 0; text-transform: none; text-align: center; }
-.atlas-reward[data-bad] .atlas-stamp { color: #c0392f; rotate: 6deg; }
-
 @keyframes atlas-odometer { from { clip-path: inset(0 100% 0 0); } }
-@keyframes atlas-stamp { from { opacity: 0; transform: scale(2.4); } 70% { opacity: 1; transform: scale(.94); } }
 @keyframes atlas-shake { 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
-@keyframes atlas-fade { 0% { opacity: 0; transform: translateY(16px); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  body.atlas *, .atlas-reward, .atlas-reward * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  body.atlas * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
 /* Popolazione: badge "Contro il branco!" (popolazione.js) */
