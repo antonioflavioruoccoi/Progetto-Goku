@@ -13,7 +13,13 @@ function loadTone() {
   toneLoad ??= new Promise((ok, ko) => {
     const s = document.createElement('script');
     s.src = TONE_URL;
-    s.onload = () => ok(globalThis.Tone);
+    s.onload = () => {
+      // il browser accende l'audio solo dentro un gesto: riprovo a ogni tocco/clic/tasto finché non è acceso
+      // (su iPhone/iPad il pointerdown non basta, serve pointerup/touchend; dopo una lunga attesa il browser può sospenderlo)
+      const unlock = () => { const c = globalThis.Tone.getContext(); if (c.state !== 'running') c.resume(); };
+      for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, unlock, { capture: true });
+      ok(globalThis.Tone);
+    };
     s.onerror = () => { toneLoad = null; ko(new Error('tone.min.js non caricato')); };
     document.head.append(s);
   });
@@ -238,9 +244,9 @@ function music(b, cue, from, now, push) {
 export function stopSigla() {
   token++;
   if (!run) return;
-  const { out, rev, parts, timer } = run, T = globalThis.Tone;
+  const { ctx, out, rev, parts, timer } = run, T = globalThis.Tone;
   run = null;
-  clearInterval(timer);
+  ctx.clearInterval(timer);
   for (const g of [out, rev]) { g.gain.cancelScheduledValues(T.immediate()); g.gain.rampTo(0, .08); }
   setTimeout(() => [...parts, out, rev].forEach((n) => n.dispose()), 200);
 }
@@ -268,8 +274,6 @@ export function prepareSigla() {
       else if (n instanceof T.PolySynth) n.triggerAttackRelease(chord, .05, t);
       else if (n.triggerAttackRelease) n.triggerAttackRelease(220, .05, t);
     }
-    // il browser accende l'audio solo dopo un tocco: lo sblocco al primo tocco/tasto sulla pagina
-    for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => T.getContext().resume(), { once: true, capture: true });
   }, (err) => console.warn(err.message));
 }
 
@@ -300,12 +304,14 @@ export async function playSigla(cues, from = 0) {
   }
   queue.sort((p, q) => p[0] - q[0]);
   let i = 0;
-  const pump = (until) => {
+  const pump = (until, max = Infinity) => {
     const skip = T.immediate(); // una nota già passata (scheda in pausa, blocco) si salta, non si accavalla
-    for (; i < queue.length && queue[i][0] < until; i++) if (queue[i][0] >= skip) queue[i][1]();
+    for (let n = 0; i < queue.length && queue[i][0] < until && n < max; i++) if (queue[i][0] >= skip) { queue[i][1](); n++; }
   };
   if (T.getContext().isOffline) return pump(Infinity); // registrazione di prova: tutto subito
-  // poche note per volta (finestra di mezzo secondo, ogni 100 ms): niente picchi di lavoro che fanno scattare l'animazione
-  pump(T.immediate() + .5);
-  run.timer = setInterval(() => pump(T.immediate() + .5), 100);
+  // poche note per volta (al massimo 40 ogni 100 ms) con 1 s di anticipo: niente picchi che fanno scattare
+  // l'animazione e niente buchi se il telefono/TV è lento. L'orologio di Tone gira in un worker: non rallenta
+  // come setInterval quando la pagina è occupata o in secondo piano
+  pump(T.immediate() + .4);
+  run.timer = r.ctx.setInterval(() => pump(T.immediate() + 1, 40), .1);
 }
