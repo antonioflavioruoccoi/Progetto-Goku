@@ -1976,7 +1976,12 @@ body.culture-quiz #culture-opening {
 }
 body.culture-quiz #culture-opening h2 {
   margin: 0;
-  color: var(--cg-ink);
+  font-family: var(--bq-font-title);
+  font-weight: 400;
+  color: var(--bq-accent); /* come la scritta BisQuiz: miele con contorno prugna */
+  -webkit-text-stroke: .09em var(--bq-stroke-color);
+  paint-order: stroke fill;
+  text-shadow: 0 .06em 0 var(--bq-stroke-color);
   font-size: max(2.2rem, min(8vw, 8.5dvh));
   line-height: 1;
   text-wrap: balance;
@@ -1994,9 +1999,10 @@ body.culture-quiz #culture-opening-rules {
 }
 body.culture-quiz #culture-opening-rules li {
   padding: clamp(10px, 1.8dvh, 18px) clamp(14px, 2.4vw, 24px);
-  border: 1px solid var(--cg-line-soft);
-  border-radius: 12px;
-  background: var(--cg-panel);
+  border: var(--bq-stroke) solid var(--bq-stroke-color); /* bordo spesso: la scheda si stacca dal fondo crema */
+  border-radius: var(--bq-radius-m);
+  background: var(--bq-surface-2);
+  box-shadow: var(--bq-shadow-pop);
   color: var(--cg-ink);
   font-size: clamp(.95rem, min(2.4vw, 2.6dvh), max(1.5rem, 2.2dvh));
   line-height: 1.3;
@@ -2008,15 +2014,17 @@ body.culture-quiz .culture-opening-icon {
   place-items: center;
   width: max(52px, 9.5dvh);
   aspect-ratio: 1;
-  border: 2px solid var(--cg-accent);
+  border: var(--bq-stroke) solid var(--bq-stroke-color);
   border-radius: 50%;
+  background: var(--bq-accent);
+  box-shadow: var(--bq-shadow-pop);
   animation: vault-dial-lock .7s var(--cg-motion) both;
 }
 body.culture-quiz .culture-opening-icon::before {
   content: '';
   width: 48%;
   height: 48%;
-  background: var(--cg-accent);
+  background: var(--bq-stroke-color);
   mask: var(--opening-icon) center / contain no-repeat;
 }
 body.culture-quiz[data-opening] :is(#question, #chronology-stage, #meadow-stage, #vault-stage, #results) { display: none !important; }

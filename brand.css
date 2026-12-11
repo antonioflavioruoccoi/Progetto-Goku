@@ -255,9 +255,9 @@ body.culture-quiz.player #room > .scoreboard .scoreboard-pin { display: none; }
   text-align: center;
   pointer-events: none;
 }
-.bq-stacco .bq-title { font-size: clamp(3rem, 16vw, 8rem); -webkit-text-stroke-width: 8px; }
-.bq-stacco p { margin: 0; font: 700 clamp(1rem, 3.6vw, 1.6rem)/1.2 var(--bq-font-text); color: var(--bq-text-muted); font-variant-numeric: tabular-nums; }
-.bq-stacco h2 { margin: 0; font: 400 clamp(2rem, 9vw, 4.5rem)/1.05 var(--bq-font-title); color: var(--bq-text); max-width: 16ch; text-wrap: balance; }
+.bq-stacco .bq-title { margin: 0; font-size: clamp(3rem, 16vw, 8rem); -webkit-text-stroke-width: 8px; }
+.bq-stacco p:not(.bq-title) { margin: 0; font: 700 clamp(1rem, 3.6vw, 1.6rem)/1.2 var(--bq-font-text); color: var(--bq-text-muted); font-variant-numeric: tabular-nums; }
+.bq-stacco h2 { margin: 0; font: 400 clamp(2rem, 9vw, 4.5rem)/1.05 var(--bq-font-title); color: var(--bq-accent); -webkit-text-stroke: 6px var(--bq-stroke-color); paint-order: stroke fill; text-shadow: 0 .06em 0 var(--bq-stroke-color); max-width: 16ch; text-wrap: balance; } /* nome della manche come la scritta BisQuiz */
 
 /* ---------- Premi: timbro + "+punti" + Biscotto, uguali in ogni manche (round-kit.js → bqReward) ---------- */
 .bq-reward {

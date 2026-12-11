@@ -1,7 +1,7 @@
 /* Manche 11 "Cartolina dal passato": globo "atlante notturno", cartolina color crema, rotella degli anni. Logica in cartolina.js. */
 #cartolina-stage {
   /* interfaccia dai token di brand.css; il blu notte del globo è l'unico colore proprio, la cartolina è scenografia */
-  --scene-accent: #0f1629;
+  --scene-accent: var(--bq-cream); /* cartina color carta: solo colori del logo, mai sfondi scuri */
   --bg: var(--bq-surface); --panel: var(--bq-surface-2); --panel-2: var(--bq-surface-3); --line: var(--bq-line-soft); --ink: var(--bq-text); --muted: var(--bq-text-muted);
   --gold: var(--bq-accent); --gold-ink: var(--bq-accent-ink); --bad: var(--bq-wrong); --ok: var(--bq-correct);
   --paper: #f4ead5; --paper-ink: #26304d; --red: #c0392f; --hand: Caveat, "Bradley Hand", cursive;
@@ -39,7 +39,7 @@ html:has(body.cartolina-quiz.player), body.cartolina-quiz.player { overflow: hid
 #ct-map { position: absolute; inset: 0; }
 #ct-table {
   position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .7s var(--ease);
-  background: radial-gradient(ellipse 70% 60% at 50% 48%, #1d2a50 0%, #0f1629 62%, #070b16 100%);
+  background: radial-gradient(ellipse 70% 60% at 50% 48%, var(--bq-cream-2) 0%, var(--bq-cream) 62%, color-mix(in srgb, var(--bq-honey) 30%, var(--bq-cream)) 100%);
 }
 #ct-table.clear { opacity: 0; }
 #ct-count3 { position: absolute; inset: 0; z-index: 8; display: none; place-items: center; margin: 0; pointer-events: none; font: 800 clamp(90px, 22vmin, 200px)/1 var(--cg-title, system-ui); color: var(--bq-text); text-shadow: 0 10px 40px rgb(0 0 0 / .6); }
@@ -227,7 +227,7 @@ html:has(body.cartolina-quiz.player), body.cartolina-quiz.player { overflow: hid
 .ct-photo-btn { position: absolute; left: 8px; bottom: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border: var(--bq-stroke-thin) solid var(--bq-stroke-color); border-radius: 99px; background: var(--bq-surface-2); color: var(--bq-text); font: 800 .85rem/1 var(--cg-text, system-ui); }
 .ct-photo-btn:active { transform: scale(.96); }
 .ct-photo-btn:focus-visible, .ct-zoom-x:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.ct-zoom { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 8px; background: rgb(5 8 18 / .96); }
+.ct-zoom { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 8px; background: rgb(251 239 212 / .96); }
 .ct-zoom img { max-width: 100%; max-height: calc(100svh - 16px); object-fit: contain; border: 8px solid var(--paper); border-radius: 3px; box-sizing: border-box; }
 .ct-zoom-x { position: absolute; top: 8px; right: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--gold); color: var(--gold-ink); font: 800 .9rem/1 var(--cg-text, system-ui); }
 .ct-zoom[hidden], .ct-postino[hidden] { display: none; }

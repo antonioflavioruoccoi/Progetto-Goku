@@ -1,7 +1,7 @@
 /* Manche 3 "Il Museo": sala di velluto bordeaux, cornice dorata barocca, faretto, targa e cordoni.
    Sul telefono il quadro non si vede: c'e' la biglietteria (timbri, medaglia, grado, collezione). Logica in puzzle.js. */
 body.culture-quiz.puzzle-quiz {
-  --scene-accent: #7d1b2e; /* velluto bordeaux: l'unico colore proprio della sala, il resto viene da brand.css */
+  --scene-accent: var(--bq-honey); /* parete giallina: solo colori del logo (mai prugna come sfondo) */
   --gold: linear-gradient(135deg, #5e400f, #f6dc84 16%, #a77a22 31%, #fff3bf 46%, #b8862b 61%, #f0cf6c 77%, #5e400f);
   --brass: linear-gradient(180deg, #f6e3a1, #d2a94a 45%, #a47a2a 56%, #e2c06c);
 }
@@ -48,10 +48,10 @@ body.culture-quiz.puzzle-quiz {
   border: var(--bq-stroke) solid var(--bq-stroke-color);
   border-radius: var(--bq-radius-l);
   box-shadow: var(--bq-shadow-pop-lg);
-  /* la sala di velluto è un quadro di scena sul fondo crema */
+  /* parete di carta da parati giallina a righe, sul fondo crema */
   background:
-    repeating-linear-gradient(90deg, #ffffff07 0, #0000 16px, #0000002e 34px, #0000 50px, #ffffff07 64px),
-    radial-gradient(130% 90% at 50% 8%, var(--scene-accent), color-mix(in srgb, var(--scene-accent) 60%, #000) 55%, color-mix(in srgb, var(--scene-accent) 25%, #000));
+    repeating-linear-gradient(90deg, #ffffff59 0 18px, #0000 18px 36px),
+    radial-gradient(130% 90% at 50% 8%, var(--bq-cream-2), color-mix(in srgb, var(--scene-accent) 60%, var(--bq-cream)));
 }
 #puzzle-hall > * { --fw: clamp(10px, 4.2cqmin, 44px); --plaque: clamp(46px, 11cqh, 96px); --rope: clamp(20px, 6cqh, 56px); --top: calc(var(--fw) * 1.1); --gap: clamp(6px, 2cqh, 18px); }
 /* Faretto: alone caldo sulla parete quando si gira la prima tessera */
@@ -123,7 +123,7 @@ body.culture-quiz.puzzle-quiz {
   aspect-ratio: var(--ratio, 1);
   width: min(calc(100cqw - 2 * var(--fw) - 36px), calc((100cqh - 2 * var(--fw) - var(--top) - var(--plaque) - var(--rope) * .35 - var(--gap)) * var(--ratio, 1)));
   overflow: hidden;
-  background: #1d0810;
+  background: var(--bq-cream-line);
   box-shadow: 0 0 0 2px #3d2a08, 0 0 0 4px #f3d77a99;
 }
 #puzzle-board::after {
@@ -142,8 +142,8 @@ body.culture-quiz.puzzle-quiz {
 .puzzle-tile[data-open] { transform: perspective(700px) rotateY(180deg); }
 .puzzle-tile::before, .puzzle-tile::after { content: ""; position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .puzzle-tile::before {
-  background: repeating-linear-gradient(45deg, #ffffff09 0 2px, #0000 2px 5px), repeating-linear-gradient(-45deg, #00000026 0 2px, #0000 2px 5px), #4a1a28;
-  inset: 2px; box-shadow: inset 0 0 0 1px #e8cb7766, inset 0 0 10px #0008;
+  background: repeating-linear-gradient(45deg, #ffffff09 0 2px, #0000 2px 5px), repeating-linear-gradient(-45deg, #00000026 0 2px, #0000 2px 5px), color-mix(in srgb, var(--bq-honey) 45%, var(--bq-cream));
+  inset: 2px; box-shadow: inset 0 0 0 1px var(--bq-stroke-color), inset 0 0 8px #3a0f1c33;
 }
 .puzzle-tile::after { transform: rotateY(180deg); background-image: var(--src); background-position: var(--pos); background-size: var(--size); background-repeat: no-repeat; }
 #puzzle-board[data-done] .puzzle-tile { opacity: 0; }
@@ -260,16 +260,16 @@ body.culture-quiz.puzzle-quiz {
   transition: box-shadow .5s;
 }
 /* Fori del biglietto */
-.player #puzzle-ticket::before, .player #puzzle-ticket::after { content: ""; position: absolute; top: calc(50% - 11px); width: 22px; height: 22px; border-radius: 50%; background: #3a0a14; box-shadow: inset 0 2px 4px #000a; }
+.player #puzzle-ticket::before, .player #puzzle-ticket::after { content: ""; position: absolute; top: calc(50% - 11px); width: 22px; height: 22px; border-radius: 50%; background: var(--bq-surface); box-shadow: inset 0 2px 4px #000a; }
 .player #puzzle-ticket::before { left: -11px; }
 .player #puzzle-ticket::after { right: -11px; }
 #puzzle-ticket p { margin: 0; }
 #puzzle-ticket-head { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding-bottom: 8px; border-bottom: 2px dashed #b8862b88; font: 800 .72rem/1.2 var(--cg-text); letter-spacing: .12em; text-transform: uppercase; color: #7a1a2c; }
 #puzzle-rank { display: grid; gap: 2px; }
 #puzzle-rank small { font: 700 .7rem/1 var(--cg-text); letter-spacing: .16em; text-transform: uppercase; opacity: .65; }
-#puzzle-rank strong { font: 800 clamp(1.5rem, min(8cqw, 7cqh), 2.4rem)/1.05 var(--cg-title); color: var(--scene-accent); letter-spacing: -.02em; }
+#puzzle-rank strong { font: 800 clamp(1.5rem, min(8cqw, 7cqh), 2.4rem)/1.05 var(--cg-title); color: var(--bq-text); letter-spacing: -.02em; }
 #puzzle-rank[data-up] strong { animation: museo-promo .8s cubic-bezier(.3, 1.5, .5, 1); }
-#puzzle-rank[data-up]::after { content: "Promosso!"; justify-self: center; margin-top: 4px; padding: 3px 10px; border-radius: 99px; background: var(--scene-accent); color: var(--bq-surface-2); font: 800 .75rem/1.2 var(--cg-title); animation: museo-rise .5s var(--cg-motion); }
+#puzzle-rank[data-up]::after { content: "Promosso!"; justify-self: center; margin-top: 4px; padding: 3px 10px; border-radius: 99px; background: var(--bq-accent); color: var(--bq-text); border: var(--bq-stroke-thin) solid var(--bq-stroke-color); font: 800 .75rem/1.2 var(--cg-title); animation: museo-rise .5s var(--cg-motion); }
 @keyframes museo-promo { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
 #puzzle-ticket-text { font: 700 clamp(1rem, 4.4cqw, 1.25rem)/1.25 var(--cg-text); text-wrap: balance; }
 #puzzle-ticket-text[data-tone="points"] { color: var(--bq-text); font: 800 clamp(2rem, min(11cqw, 10cqh), 3rem)/1 var(--cg-title); animation: museo-promo .7s cubic-bezier(.3, 1.5, .5, 1); }
