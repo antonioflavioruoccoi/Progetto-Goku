@@ -2,13 +2,13 @@
 // app.js chiama window.goSigla a ogni aggiornamento. Il tempo parte da room.sigla_at (orologio del server),
 // così TV e telefoni vanno insieme e un ricaricamento riprende dal punto giusto. Audio solo sull'host.
 import { createSprite } from './mascot.js';
-import { h, reduce, vibrateIfActive } from './round-kit.js';
-import { playSigla, stopSigla, SLOW } from './sigla-audio.js';
+import { BQ_MOTION, h, reduce, vibrateIfActive } from './round-kit.js';
+import { playSigla, prepareSigla, stopSigla, SLOW } from './sigla-audio.js';
 
 // durata in tempo-timeline (a schermo × SLOW): cresce con il numero di manche, una carta ogni .8
 // (+.8 perché la prima e l'ultima carta durano 1,2)
 const endOf = (n) => 23.8 + n * .8;
-const st = { key: '', root: null, tl: null, raf: 0, sprite: null, poses: [], talks: [], counts: [] };
+const st = { key: '', root: null, tl: null, raf: 0, t0: 0, drawn: -1, sprite: null, poses: [], talks: [], counts: [] };
 
 // ---------- scena ----------
 function build(manche, isHost, onSkip) {
@@ -280,7 +280,13 @@ function poseAt(t) {
 
 function frame() {
   if (!st.tl) return;
-  st.sprite.draw(poseAt(st.tl.time()));
+  // dopo un blocco (GSAP rallenta per non saltare) la timeline resta indietro: la riallineo all'orologio, così TV e telefoni restano insieme
+  const want = (performance.now() - st.t0) / 1000 / SLOW;
+  if (Math.abs(st.tl.time() - want) > .1) st.tl.time(want);
+  if (!st.tl) return; // la sigla è finita durante il riallineamento
+  // Biscotto a 12 disegni al secondo, come i cartoni d'epoca: ogni disegno costa (luce di contorno pixel per pixel)
+  const k = Math.floor(st.tl.time() * 12);
+  if (k !== st.drawn) { st.drawn = k; st.sprite.draw(poseAt(st.tl.time())); }
   st.raf = requestAnimationFrame(frame);
 }
 
@@ -315,6 +321,8 @@ function open(snap, isHost, tools, from) {
   st.tl = tl;
   st.poses.sort((a, b) => a[0] - b[0]);
   tl.seek(from / SLOW, true).play();
+  st.t0 = performance.now() - from * 1000;
+  st.drawn = -1;
   // i cue sono in tempo-timeline: li porto in secondi reali, come `from`
   const reali = cues.map(c => ({ ...c, t: c.t * SLOW, ...(c.until && { until: c.until * SLOW }), ...(c.dur && { dur: c.dur * SLOW }) }));
   if (isHost) playSigla(reali.sort((a, b) => a.t - b.t), from);
@@ -324,6 +332,7 @@ function open(snap, isHost, tools, from) {
 
 window.goSigla = (snap, isHost, tools) => {
   const room = snap?.room;
+  if (isHost && room?.phase === 'lobby') prepareSigla(); // la band si accorda mentre si aspettano i giocatori
   const live = room?.phase === 'intro' && room.sigla?.length && room.sigla_at && window.gsap && !reduce?.matches;
   if (!live) return close();
   const key = `${room.id}:${room.sigla_at}`;
@@ -333,4 +342,25 @@ window.goSigla = (snap, isHost, tools) => {
   const offset = (snap.server_now ? new Date(snap.server_now).getTime() : Date.now()) - Date.now();
   const from = (Date.now() + offset - new Date(room.sigla_at).getTime()) / 1000;
   if (from > -2 && from < endOf(room.sigla.length) * SLOW - .5) open(snap, isHost, tools, Math.max(0, from));
+};
+
+// Stacco di manche (dalla manche 2 in poi; la 1 ha la sigla): cartello BisQuiz di ~1,8 s, uguale per tutte.
+// app.js lo chiama quando si entra nell'intro di una manche; key evita di ripeterlo dopo un ricaricamento.
+window.goStacco = (title, step, total, key) => {
+  if (!window.gsap || reduce?.matches || sessionStorage.getItem('bq-stacco') === key) return;
+  sessionStorage.setItem('bq-stacco', key);
+  const logo = h('p', 'bq-title bq-pixels', 'BisQuiz');
+  const stepLine = h('p', '', `Manche ${step} di ${total}`);
+  const name = h('h2', '', title);
+  const box = h('div', 'bq-stacco');
+  box.setAttribute('aria-hidden', 'true');
+  box.append(logo, stepLine, name);
+  document.body.append(box);
+  const { ease, pop, base, slow } = BQ_MOTION;
+  gsap.timeline({ defaults: { ease }, onComplete: () => box.remove() })
+    .from(box, { opacity: 0, duration: base * .6 })
+    .from(logo, { scale: .6, rotate: -6, duration: slow * .8, ease: pop }, '<.05')
+    .from(stepLine, { y: 12, opacity: 0, duration: base }, '-=.2')
+    .from(name, { scale: .9, opacity: 0, duration: slow * .7, ease: pop }, '<.1')
+    .to(box, { opacity: 0, y: -24, duration: slow * .7 }, '+=.75');
 };

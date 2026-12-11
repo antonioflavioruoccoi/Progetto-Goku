@@ -1,11 +1,11 @@
 /* Sigla "Bisquiz": varietà da cartoon anni '30. Palette crema, miele, biscotto, cioccolato su sala prugna; il rosso solo per sipario e "SI COMINCIA!". */
 .sg {
-  --ink: #4a302b; --paper: #f5e5c8; --paper-2: #e9b978; --cookie: #b97843; --cookie-2: #4a302b; --night: #211c2b;
-  --red: #b8302a; --red-2: #7e1c19; --gold: #e9b978;
+  --ink: var(--bq-stroke-color); --paper: var(--bq-paper); --paper-2: #e9b978; --cookie: #b97843; --cookie-2: #4a302b; --night: var(--bq-night); /* scena: sala del teatro */
+  --red: var(--bq-paper-wrong); --red-2: #7e1c19; --gold: #e9b978;
   --card-w: clamp(96px, 26vmin, 220px);
   position: fixed; inset: 0; z-index: 90; overflow: hidden;
   background: var(--night); color: var(--ink);
-  font-family: 'Bricolage Grotesque', 'CG Text', system-ui, sans-serif;
+  font-family: var(--bq-font-title);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .sg-cam { position: absolute; inset: 0; transform-origin: 50% 62%; will-change: transform; }
@@ -206,7 +206,7 @@
 
 .sg-skip {
   position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
-  min-height: 44px; padding: 0 1em; font: 700 1rem 'Bricolage Grotesque', system-ui, sans-serif;
+  min-height: 44px; padding: 0 1em; font: 700 1rem var(--bq-font-title);
   color: var(--paper); background: var(--ink); border: 3px solid var(--paper); border-radius: 999px; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }

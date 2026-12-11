@@ -1,9 +1,9 @@
 /* Round bonus "Imprevisto": livello a tutto schermo sopra il quiz. Logica in bonus.js. */
 #bonus {
-  --night: #0f1629; --plum: #2a1d3a; --ink: #fff6e6; --muted: #cdbfa8;
-  --gold: #e8cb77; --cookie: #e9a94f; --choc: #3a1d10; --cream: #fff4dc;
-  --red: #e5483a; --good: #52cc8d; --bad: #ef7474;
-  --ease: cubic-bezier(.16, 1, .3, 1); --pop: cubic-bezier(.34, 1.56, .64, 1);
+  --night: var(--bq-surface); --plum: var(--bq-surface-2); --ink: var(--bq-text); --muted: var(--bq-text-muted);
+  --gold: var(--bq-accent); --cookie: var(--bq-accent-deep); --choc: var(--bq-stroke-color); --cream: var(--bq-paper);
+  --red: var(--bq-wrong); --good: var(--bq-correct); --bad: var(--bq-wrong);
+  --ease: var(--bq-ease-out); --pop: var(--bq-ease-pop);
   position: fixed;
   inset: 0;
   z-index: 900;

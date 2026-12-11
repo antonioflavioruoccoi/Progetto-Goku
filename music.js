@@ -2,7 +2,7 @@
 // Ogni giro: 10 s di ascolto, 10 s per scrivere a musica ferma, 2 s di risultati e 3-2-1. Tempi e punti decisi dal server.
 // app.js chiama window.goMusic (a ogni aggiornamento dello stato) e window.goMusicTick (10 volte al secondo).
 // Solo il maxischermo suona: audio in assets/moooseca/<id>-<giro>.mp3 e <id>-full.mp3 per la rivelazione. Prova locale: moooseca/.
-import { calm, el, h as make, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
+import { bqReward, calm, el, h as make, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
 import { createSprite } from "./mascot.js";
 const stage = el("music-stage"), tt = stage.querySelector(".mu-tt"), input = el("mu-q"), sendBtn = el("mu-send");
 const AUDIO = new URL("../assets/moooseca/", document.baseURI);
@@ -30,7 +30,7 @@ function dressConductor(ctx) {
   px(20, 38, 4, 3, "#c0392f"); px(25, 38, 4, 3, "#c0392f"); px(24, 39, 1, 1, "#7a1f18"); // papillon
 }
 function drawConductor(m, beat) {
-  m.sprite.draw({ state: "count", beat, time: 0 });
+  if (!m.sprite.draw({ state: "count", beat, time: 0 })) return; // disegno invariato: costume e bacchetta ci sono già
   const ctx = m.sprite.canvas.getContext("2d");
   dressConductor(ctx);
   const rad = (70 + 90 * beat) * Math.PI / 180, hx = Math.round(38 + Math.sin(rad) * 8), hy = Math.round(34 + Math.cos(rad) * 8);
@@ -196,18 +196,6 @@ function countBig(text, go) {
   box.replaceChildren(b);
 }
 
-function notes(count) {
-  const box = el("mu-burst");
-  for (let i = 0; i < count; i++) {
-    const n = document.createElement("span");
-    n.innerHTML = NOTE;
-    const svg = n.firstChild, a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 160;
-    svg.style.cssText = `--x:calc(-50% + ${Math.cos(a) * d}px);--y:calc(-50% + ${Math.sin(a) * d}px);--r:${Math.random() * 120 - 60}deg;animation-delay:${i * 30}ms`;
-    box.append(svg);
-    setTimeout(() => svg.remove(), 2200);
-  }
-}
-
 function say(parts) {
   el("mu-msg").replaceChildren(...parts.map(([cls, text]) => Object.assign(document.createElement("p"), { className: cls, textContent: text })));
 }
@@ -331,12 +319,13 @@ function enter(w) {
   if (w.kind === "intro" || w.kind === "count") vibrate(30);
   if (w.kind === "play" && w.go) vibrate(90);
   if (w.kind === "write") vibrate(40);
-  if (w.kind === "result" && me.guesses?.[w.step] === true) {
-    notes(Math.round(me.points / 25));
-    vibrate(me.points >= 250 ? [60, 40, 60, 40, 160] : me.points >= 200 ? [60, 40, 120] : [80]);
-  }
+  // premio comune (timbro, +punti, vibrazione, suono) al posto delle note che volano
+  if (w.kind === "result" && me.guesses?.[w.step] === true) bqReward({ kind: me.points >= 250 ? "esatto" : "quasi", points: me.points });
   if (w.kind === "result" && me.guesses?.[w.step] === false) vibrate(200);
-  if (w.kind === "reveal") phoneReveal(me);
+  if (w.kind === "reveal") {
+    phoneReveal(me);
+    if (!me.step) bqReward({ kind: "mancato" });
+  }
 }
 
 function canAnswer(w) {

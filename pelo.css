@@ -7,14 +7,15 @@
 body.culture-quiz.vault-quiz {
   --pelo-wood: #4a2d1b;
   --pelo-wood-dark: #22150c;
-  --pelo-mat: #1c4135;
+  --scene-accent: #1c4135; /* verde del tappetino da taglio: l'unico colore proprio; legno e carta sono materiali di scena */
+  --pelo-mat: var(--scene-accent);
   --pelo-paper: #eee2c6;
   --pelo-paper-shade: #d9c8a2;
-  --pelo-tape: #f2c23a;
-  --pelo-tape-edge: #b8891b;
-  --pelo-ink: #24190f;
+  --pelo-tape: var(--bq-accent);
+  --pelo-tape-edge: var(--bq-accent-deep);
+  --pelo-ink: var(--bq-paper-ink);
   --pelo-ink-soft: #5d4a35;
-  --pelo-red: #b3271d;
+  --pelo-red: var(--bq-wrong);
   --pelo-chalk: #f4efe3;
   --pelo-chalk-dim: #cdbfa7;
   --pelo-brass: #d2ab5c;
@@ -24,6 +25,9 @@ body.culture-quiz.vault-quiz {
   /* accento e testi della manche (usati da app.css) */
   --vault-gold: var(--pelo-tape);
   --vault-aqua: var(--pelo-tape);
+}
+/* Il banco di legno è un pannello di scena sul fondo crema: le variabili scure valgono solo dentro la manche */
+.culture-quiz #app #vault-stage {
   --cg-accent: var(--pelo-tape);
   --cg-accent-ink: var(--pelo-ink);
   --cg-ink: var(--pelo-chalk);
@@ -33,14 +37,7 @@ body.culture-quiz.vault-quiz {
   --cg-panel-2: #553722;
   --cg-off-bg: #3a2a1d;
   --cg-off-ink: #8f7a62;
-  background-color: var(--pelo-wood);
-  background-image:
-    radial-gradient(130% 90% at 35% -10%, #ffcf8a2e, transparent 60%),
-    radial-gradient(160% 120% at 50% 45%, transparent 50%, #0000008c),
-    repeating-linear-gradient(180deg, transparent 0 calc(20vh - 2px), #0000004d calc(20vh - 2px) 20vh),
-    repeating-linear-gradient(178.8deg, #ffe2b40a 0 1px, transparent 1px 7px, #0000000f 7px 9px, transparent 9px 17px, #ffe2b408 17px 18px, transparent 18px 31px);
 }
-body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabled) { background: #3a2416; border-color: #7a5538; }
 
 /* ---------- Superficie: tappetino da taglio (maxischermo) e banco (telefono) ---------- */
 .culture-quiz #app #vault-stage[data-role="host"] {
@@ -59,19 +56,31 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
   color: var(--pelo-chalk);
 }
 .culture-quiz #app #vault-stage[data-beat="announcement"] { background-color: var(--pelo-mat); }
-.culture-quiz #app #vault-stage[data-role="player"] { color: var(--pelo-chalk); }
+.culture-quiz #app #vault-stage[data-role="player"] {
+  color: var(--pelo-chalk);
+  border: var(--bq-stroke) solid var(--bq-stroke-color);
+  border-radius: var(--bq-radius-l);
+  box-shadow: var(--bq-shadow-pop-lg);
+  background-color: var(--pelo-wood);
+  background-image:
+    radial-gradient(130% 90% at 35% -10%, #ffcf8a2e, transparent 60%),
+    radial-gradient(160% 120% at 50% 45%, transparent 50%, #0000008c),
+    repeating-linear-gradient(180deg, transparent 0 calc(20vh - 2px), #0000004d calc(20vh - 2px) 20vh),
+    repeating-linear-gradient(178.8deg, #ffe2b40a 0 1px, transparent 1px 7px, #0000000f 7px 9px, transparent 9px 17px, #ffe2b408 17px 18px, transparent 18px 31px);
+}
 
 /* ---------- Intestazione e cronometro (rocchetto di filo) ---------- */
 .culture-quiz #app #vault-stage .vault-brand strong { font-family: var(--pelo-chalk-font); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 2.6rem); letter-spacing: 0; color: var(--pelo-chalk); }
 .culture-quiz #app #vault-stage #vault-round { color: var(--pelo-tape); font-weight: 700; }
 .culture-quiz #app #vault-stage #vault-clock {
-  color: var(--pelo-ink);
-  background: radial-gradient(circle, #ecd3a6 0 56%, #9c6e3f 57% 63%, transparent 64%);
+  color: var(--bq-accent-ink);
+  font-family: var(--bq-font-num); font-variant-numeric: tabular-nums;
+  background: radial-gradient(circle, var(--bq-accent) 0 56%, var(--bq-stroke-color) 57% 63%, transparent 64%); /* .bq-timer su un rocchetto */
   filter: drop-shadow(0 3px 4px #0000006b);
 }
 .culture-quiz #app #vault-stage #vault-clock svg { stroke-width: 4; stroke: #00000038; }
 .culture-quiz #app #vault-stage #vault-clock circle + circle { stroke: var(--pelo-red); stroke-linecap: butt; }
-.culture-quiz #app #vault-stage[data-urgent] #vault-clock { color: var(--pelo-chalk); background: radial-gradient(circle, var(--pelo-red) 0 56%, #6d140e 57% 63%, transparent 64%); }
+.culture-quiz #app #vault-stage[data-urgent] #vault-clock { color: var(--bq-paper); background: radial-gradient(circle, var(--bq-paper-wrong) 0 56%, var(--bq-stroke-color) 57% 63%, transparent 64%); }
 .culture-quiz #app #vault-stage[data-urgent] #vault-clock circle + circle { stroke: var(--pelo-tape); }
 .culture-quiz #app #vault-stage #vault-band { color: var(--pelo-chalk-dim); font-family: var(--pelo-chalk-font); font-size: clamp(1.05rem, 1.7vw, 1.6rem); }
 .culture-quiz #app #vault-stage #vault-phase { color: var(--pelo-chalk); font-weight: 700; }
@@ -159,7 +168,7 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
   border: 0;
   border-radius: 999px;
   color: var(--pelo-ink);
-  font-family: 'Bricolage Grotesque', var(--cg-text);
+  font-family: var(--bq-font-title);
   font-weight: 700;
   background: radial-gradient(120% 100% at 40% 25%, #fbf3e2, #dcc8a3 70%, #c9b089);
   box-shadow: inset 0 0 0 5px #ffffff38, inset 0 0 0 6px #6b4a2a33, 0 4px 0 #7d5c37, 0 8px 12px #0000005c;
@@ -210,7 +219,7 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
 }
 .culture-quiz #app #vault-stage[data-sealing] .vault-lock::before, .culture-quiz #app #vault-stage[data-sealing] .vault-lock::after { animation: pelo-plant .42s var(--pelo-spring); }
 @keyframes pelo-plant { from { translate: -8px -26px; } }
-.culture-quiz #app #vault-stage #vault-hold-value { color: var(--pelo-chalk); font-family: 'Bricolage Grotesque', var(--cg-text); }
+.culture-quiz #app #vault-stage #vault-hold-value { color: var(--pelo-chalk); font-family: var(--bq-font-title); }
 .culture-quiz #app #vault-stage #vault-hold-status { color: var(--pelo-tape); letter-spacing: .02em; }
 .culture-quiz #app #vault-stage #vault-hold-joke { font-family: var(--pelo-chalk-font); font-size: 1.25rem; font-weight: 600; color: var(--pelo-chalk-dim); }
 
@@ -230,7 +239,7 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
 .culture-quiz #app #vault-stage .vault-ticks path.pelo-grad { stroke: var(--pelo-ink); stroke-width: 6; stroke-dasharray: 1 5; transform: translateY(-10px); filter: none; }
 .culture-quiz #app #vault-stage .vault-ticks path.pelo-grad-10 { stroke-width: 10; stroke-dasharray: 1.4 28.6; transform: translateY(-8px); }
 .culture-quiz #app #vault-stage .vault-ticks path:not(:first-child):not(.pelo-grad) { transform: translateY(-9px); }
-.culture-quiz #app #vault-stage #vault-axis .vault-ticks text { fill: var(--pelo-ink); font-family: 'Bricolage Grotesque', var(--cg-text); font-weight: 800; font-size: 12px; transform: translateY(-12px); }
+.culture-quiz #app #vault-stage #vault-axis .vault-ticks text { fill: var(--pelo-ink); font-family: var(--bq-font-title); font-weight: 800; font-size: 12px; transform: translateY(-12px); }
 .culture-quiz #app #vault-stage .vault-dots { transform: translateY(-8px); }
 .culture-quiz #app #vault-stage #vault-axis .vault-dots text { fill: var(--pelo-chalk); font-family: var(--pelo-chalk-font); font-size: 17px; font-weight: 700; }
 .culture-quiz #app #vault-stage .pelo-needle { stroke: #d9dde3; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(1px 1px 0 #0006); }
@@ -310,7 +319,7 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
 }
 .pelo-gap-tape > span[style] {
   position: absolute; bottom: 4px; left: calc(var(--n) * 1%); translate: -50% 0;
-  font: 800 .78rem/1 'Bricolage Grotesque', system-ui, sans-serif; color: var(--pelo-ink);
+  font: 800 .78rem/1 var(--bq-font-title); color: var(--pelo-ink);
 }
 .pelo-gap-tape > span[style="--n:0"] { translate: 2px 0; }
 .pelo-gap-tape > span[style="--n:100"] { translate: calc(-100% - 2px) 0; }

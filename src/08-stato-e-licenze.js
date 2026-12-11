@@ -160,7 +160,15 @@ var ke = (e) => {
         }, 5e3)));
   },
   qr = (e, t = 5) =>
-    e.manche === 7
+    e.manche === 11
+      ? `Moooseca! ${e.round}/6`
+      : e.manche === 10
+      ? `Cartolina dal passato ${e.round}/6`
+      : e.manche === 9
+      ? `Punti di vista ${e.round}/6`
+      : e.manche === 8
+      ? `Flashback ${e.round}/8`
+      : e.manche === 7
       ? `All you can quiz ${e.round}/3`
       : e.manche === 6
         ? `Identikit ${e.round}/6`

@@ -435,7 +435,13 @@ export function createSprite(kind, opts = {}) {
     },
   };
 
+  // Disegnare Biscotto costa (pixel per pixel + luce di contorno): al massimo 12 disegni al secondo,
+  // come la sigla. Restituisce true solo se ha davvero ridisegnato.
+  let lastKey = '';
   function draw(p) {
+    const key = [p.state, Math.floor((p.time || 0) * 12), p.beat, p.mouth, p.blink].join('|');
+    if (key === lastKey) return false;
+    lastKey = key;
     const q = pose(t, p);
     ctx.clearRect(0, 0, W, H);
     if (q.shadow) { ctx.fillStyle = 'rgba(6,10,26,.42)'; ctx.fillRect(13, GROUND + 1, 22, 1); ctx.fillRect(16, GROUND + 2, 16, 1); }
@@ -462,6 +468,7 @@ export function createSprite(kind, opts = {}) {
     PROPS[t.outfit]?.(q);
     if (q.bulb && t === TYPES.cervello) bulb(p.time || 0);
     rimLight();
+    return true;
   }
 
   // Luce di contorno: schiarisce i pixel che hanno il contorno a destra o sotto

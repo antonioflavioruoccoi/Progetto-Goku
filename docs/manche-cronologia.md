@@ -1,6 +1,6 @@
 # Cronologia · “Il laboratorio del tempo di Biscotto” (manche 2)
 
-Decisa il 2026-12-06 (grill-me con l'utente). Sostituisce, solo per la Cronologia, binario/biglietti/trenino dell'Atlante ([identita-atlante.md](identita-atlante.md)). Popolazione e Prato fiorito non si toccano.
+Decisa il 2026-12-06 (grill-me con l'utente). Sostituisce, solo per la Cronologia, binario/biglietti/trenino dell'Atlante ([identita-bisquiz.md](identita-bisquiz.md)). Popolazione e Prato fiorito non si toccano.
 
 ## Regole
 - Solo grafica, asset, animazioni e il gesto del telefono (trascinare invece di toccare). Il server non cambia: la risposta resta l'array dei 4 id in ordine (`tr()` in `src/03-cronologia.js`).
