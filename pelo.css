@@ -159,7 +159,7 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
   border: 0;
   border-radius: 999px;
   color: var(--pelo-ink);
-  font-family: 'Bricolage Grotesque', var(--cg-text);
+  font-family: var(--bq-font-title);
   font-weight: 700;
   background: radial-gradient(120% 100% at 40% 25%, #fbf3e2, #dcc8a3 70%, #c9b089);
   box-shadow: inset 0 0 0 5px #ffffff38, inset 0 0 0 6px #6b4a2a33, 0 4px 0 #7d5c37, 0 8px 12px #0000005c;
@@ -210,7 +210,7 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
 }
 .culture-quiz #app #vault-stage[data-sealing] .vault-lock::before, .culture-quiz #app #vault-stage[data-sealing] .vault-lock::after { animation: pelo-plant .42s var(--pelo-spring); }
 @keyframes pelo-plant { from { translate: -8px -26px; } }
-.culture-quiz #app #vault-stage #vault-hold-value { color: var(--pelo-chalk); font-family: 'Bricolage Grotesque', var(--cg-text); }
+.culture-quiz #app #vault-stage #vault-hold-value { color: var(--pelo-chalk); font-family: var(--bq-font-title); }
 .culture-quiz #app #vault-stage #vault-hold-status { color: var(--pelo-tape); letter-spacing: .02em; }
 .culture-quiz #app #vault-stage #vault-hold-joke { font-family: var(--pelo-chalk-font); font-size: 1.25rem; font-weight: 600; color: var(--pelo-chalk-dim); }
 
@@ -230,7 +230,7 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
 .culture-quiz #app #vault-stage .vault-ticks path.pelo-grad { stroke: var(--pelo-ink); stroke-width: 6; stroke-dasharray: 1 5; transform: translateY(-10px); filter: none; }
 .culture-quiz #app #vault-stage .vault-ticks path.pelo-grad-10 { stroke-width: 10; stroke-dasharray: 1.4 28.6; transform: translateY(-8px); }
 .culture-quiz #app #vault-stage .vault-ticks path:not(:first-child):not(.pelo-grad) { transform: translateY(-9px); }
-.culture-quiz #app #vault-stage #vault-axis .vault-ticks text { fill: var(--pelo-ink); font-family: 'Bricolage Grotesque', var(--cg-text); font-weight: 800; font-size: 12px; transform: translateY(-12px); }
+.culture-quiz #app #vault-stage #vault-axis .vault-ticks text { fill: var(--pelo-ink); font-family: var(--bq-font-title); font-weight: 800; font-size: 12px; transform: translateY(-12px); }
 .culture-quiz #app #vault-stage .vault-dots { transform: translateY(-8px); }
 .culture-quiz #app #vault-stage #vault-axis .vault-dots text { fill: var(--pelo-chalk); font-family: var(--pelo-chalk-font); font-size: 17px; font-weight: 700; }
 .culture-quiz #app #vault-stage .pelo-needle { stroke: #d9dde3; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(1px 1px 0 #0006); }
@@ -310,7 +310,7 @@ body.culture-quiz.vault-quiz #app :is(#controls button, #fullscreen):not(:disabl
 }
 .pelo-gap-tape > span[style] {
   position: absolute; bottom: 4px; left: calc(var(--n) * 1%); translate: -50% 0;
-  font: 800 .78rem/1 'Bricolage Grotesque', system-ui, sans-serif; color: var(--pelo-ink);
+  font: 800 .78rem/1 var(--bq-font-title); color: var(--pelo-ink);
 }
 .pelo-gap-tape > span[style="--n:0"] { translate: 2px 0; }
 .pelo-gap-tape > span[style="--n:100"] { translate: calc(-100% - 2px) 0; }

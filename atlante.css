@@ -3,40 +3,37 @@
    Carta avorio, inchiostro, timbri rossi e verde petrolio. Tutto sotto body.atlas
    (classe messa da app.js solo in quelle tre manche). Decisioni: docs/identita-atlante.md
    ========================================================================== */
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 500 800; font-display: swap; src: url('/assets/fonts/fraunces-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Space Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('/assets/fonts/space-mono-700-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Caveat'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/assets/fonts/caveat-latin.woff2') format('woff2'); }
 
 body.culture-quiz.atlas {
-  --atlas-paper: #f4ead5;
-  --atlas-sheet: #fffaf0;
-  --atlas-ink: #2b1d16;
-  --atlas-red: #c0392f;
-  --atlas-teal: #2f6f73;
-  --atlas-mono: 'Space Mono', ui-monospace, monospace;
-  --atlas-hand: 'Caveat', 'Segoe Print', cursive;
+  --atlas-paper: var(--bq-paper);
+  --atlas-sheet: var(--bq-paper-2);
+  --atlas-ink: var(--bq-paper-ink);
+  --atlas-red: var(--bq-paper-wrong);
+  --atlas-teal: var(--bq-paper-correct);
+  --atlas-mono: var(--bq-font-num);
+  --atlas-hand: var(--bq-font-text);
   --cg-bg: var(--atlas-paper);
   --cg-panel: var(--atlas-sheet);
-  --cg-panel-2: #efe2c4;
+  --cg-panel-2: color-mix(in srgb, var(--bq-paper-line) 50%, var(--bq-paper));
   --cg-line: var(--atlas-ink);
-  --cg-line-soft: #d9c7a2;
+  --cg-line-soft: var(--bq-paper-line);
   --cg-ink: var(--atlas-ink);
-  --cg-muted: #6b5643;
-  --cg-accent: var(--atlas-red);
-  --cg-accent-soft: #c0392f26;
-  --cg-accent-ink: var(--atlas-sheet);
+  --cg-muted: var(--bq-paper-muted);
+  --cg-accent: var(--bq-rare);
+  --cg-accent-soft: color-mix(in srgb, var(--bq-rare) 15%, transparent);
+  --cg-accent-ink: var(--bq-paper-2);
   --cg-good: var(--atlas-teal);
-  --cg-good-bg: #dcebe6;
+  --cg-good-bg: color-mix(in srgb, var(--bq-paper-correct) 14%, var(--bq-paper-2));
   --cg-bad: var(--atlas-red);
-  --cg-bad-bg: #f6dcd2;
-  --cg-off-bg: #e3d6b8;
-  --cg-off-ink: #8a7760;
-  --cg-title: 'Fraunces', Georgia, serif;
+  --cg-bad-bg: color-mix(in srgb, var(--bq-paper-wrong) 14%, var(--bq-paper-2));
+  --cg-off-bg: var(--bq-paper-line);
+  --cg-off-ink: var(--bq-paper-muted);
+  --cg-title: var(--bq-font-title);
   /* carta con meridiani appena accennati */
   background:
-    radial-gradient(120% 80% at 50% 0%, #fbf3e1 0%, transparent 60%),
-    repeating-linear-gradient(90deg, #2b1d1609 0 1px, transparent 1px 72px),
-    repeating-linear-gradient(0deg, #2b1d1609 0 1px, transparent 1px 72px),
+    radial-gradient(120% 80% at 50% 0%, var(--bq-paper-2) 0%, transparent 60%),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--bq-paper-ink) 4%, transparent) 0 1px, transparent 1px 72px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--bq-paper-ink) 4%, transparent) 0 1px, transparent 1px 72px),
     var(--atlas-paper);
   color: var(--atlas-ink);
 }
@@ -121,7 +118,7 @@ body.atlas .pop-bubble {
   font: 600 19px/1.1 var(--atlas-hand);
   text-wrap: pretty;
 }
-body.atlas .pop-bubble b { display: block; font: 700 11px/1.4 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--atlas-red); }
+body.atlas .pop-bubble b { display: block; font: 700 11px/1.4 var(--bq-font-num); letter-spacing: .08em; text-transform: uppercase; color: var(--atlas-red); }
 body.atlas .pop-revealed .pop-bubble { animation: atlas-pop .35s cubic-bezier(.2, 1.4, .5, 1); }
 @keyframes atlas-pop { from { scale: .85; opacity: 0; } }
 body.atlas.population-quiz.player .pop-host { margin-block: auto; align-self: stretch; }
@@ -182,13 +179,13 @@ body.atlas .population-value:not(:empty) { display: inline-block; overflow: hidd
   border-radius: 10px;
   background: #fffaf0e6;
   color: #2f6f73;
-  font: 800 clamp(1.6rem, 8vw, 2.4rem)/1 'Fraunces', Georgia, serif;
+  font: 800 clamp(1.6rem, 8vw, 2.4rem)/1 var(--bq-font-title);
   letter-spacing: .08em;
   text-transform: uppercase;
   rotate: -8deg;
   animation: atlas-stamp .5s cubic-bezier(.2, 1.4, .4, 1) backwards;
 }
-.atlas-stamp small { display: block; margin-top: 4px; font: 700 1.3rem/1 'Caveat', cursive; letter-spacing: 0; text-transform: none; text-align: center; }
+.atlas-stamp small { display: block; margin-top: 4px; font: 700 1.3rem/1 var(--bq-font-text); letter-spacing: 0; text-transform: none; text-align: center; }
 .atlas-reward[data-bad] .atlas-stamp { color: #c0392f; rotate: 6deg; }
 
 @keyframes atlas-odometer { from { clip-path: inset(0 100% 0 0); } }
@@ -201,5 +198,5 @@ body.atlas .population-value:not(:empty) { display: inline-block; overflow: hidd
 
 /* Popolazione: badge "Contro il branco!" (popolazione.js) */
 .pop-branco { position: fixed; inset: auto 0 18svh; z-index: 30; margin-inline: auto; width: max-content; max-width: 90vw; display: grid; justify-items: center; gap: 2px; padding: 10px 22px; border: 2px solid var(--atlas-ink); border-radius: 12px; background: var(--atlas-red); color: var(--atlas-sheet); text-align: center; text-wrap: balance; box-shadow: 0 6px 0 var(--atlas-ink); pointer-events: none; }
-.pop-branco strong { font-family: Fraunces, serif; font-size: clamp(1.3rem, 6vw, 2.4rem); line-height: 1.05; }
-.pop-branco span { font-family: "Space Mono", monospace; font-size: clamp(1.1rem, 4.5vw, 1.8rem); font-weight: 700; }
+.pop-branco strong { font-family: var(--bq-font-title); font-size: clamp(1.3rem, 6vw, 2.4rem); line-height: 1.05; }
+.pop-branco span { font-family: var(--bq-font-num); font-size: clamp(1.1rem, 4.5vw, 1.8rem); font-weight: 700; }

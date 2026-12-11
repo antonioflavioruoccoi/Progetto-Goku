@@ -1,12 +1,10 @@
 /* Manche 6 "Identikit": muro notturno in pixel art, sagome nere, Biscotto detective. Logica in identikit.js.
    Schermo: tavola 16:9 misurata in --u (1/1280 della larghezza), come la bozza da 1280x720. Telefono: colonna verticale. */
-@font-face { font-family: "Pixelify Sans"; font-weight: 400 700; font-display: swap; src: url("/assets/fonts/pixelify-sans.woff2") format("woff2"); }
-@font-face { font-family: "Press Start 2P"; font-display: swap; src: url("/assets/fonts/press-start-2p.woff2") format("woff2"); }
 
 #identikit-stage {
   --ink: #0e0c18; --night: #17131f; --cream: #f3eee2; --lilac: #c9bfe6; --muted: #8f86b3; --dim: #5e567f;
   --slot: #2c2744; --edge: #3a3360; --yellow: #f5c542; --green: #5fd38d; --red: #e2413b;
-  --pixel: "Pixelify Sans", ui-rounded, system-ui, sans-serif;
+  --pixel: var(--bq-font-pixel);
   --arcade: "Press Start 2P", ui-monospace, monospace;
   grid-area: stage;
   min-height: 0;

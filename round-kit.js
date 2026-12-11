@@ -39,3 +39,15 @@ export function makeOnce() {
   const done = new Set();
   return (key, fn) => { if (!done.has(key)) { done.add(key); fn(); } };
 }
+
+// Tempi e curve del marchio per GSAP: si leggono da brand.css (--bq-dur-*, --bq-gsap-*), così basta cambiare quel file.
+// Con "riduci movimento" brand.css mette le durate a 0.
+const bqVar = (name, fallback) => (globalThis.getComputedStyle?.(document.documentElement).getPropertyValue(name) || "").trim() || fallback;
+const bqSec = (name, fallback) => { const ms = parseFloat(bqVar(name, "")); return Number.isFinite(ms) ? ms / 1000 : fallback; };
+export const BQ_MOTION = {
+  ease: bqVar("--bq-gsap-ease", "power3.out"),
+  pop: bqVar("--bq-gsap-pop", "back.out(1.8)"),
+  fast: bqSec("--bq-dur-fast", .14),
+  base: bqSec("--bq-dur-base", .24),
+  slow: bqSec("--bq-dur-slow", .48),
+};

@@ -2,6 +2,7 @@ Chaototcard.jpg
 Pokemon FireRedLeafGreen- Pallet Town.mp3
 admin/index.html
 app.css
+brand.css
 app.js
 assets/vendor/Draggable.min.js
 assets/vendor/gsap.min.js
@@ -90,6 +91,7 @@ assets/flags/ve.svg
 assets/flags/vn.svg
 assets/flags/za.svg
 assets/fonts/monoton.woff2
+assets/fonts/lilita-one-latin.woff2
 assets/fonts/caveat-latin.woff2
 assets/fonts/pixelify-sans.woff2
 assets/fonts/press-start-2p.woff2

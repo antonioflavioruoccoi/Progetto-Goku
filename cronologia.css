@@ -175,21 +175,22 @@ body.culture-quiz [data-phase="waiting"] #chronology-status, body.culture-quiz [
 
 /* CHRONO CORE */
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) {
-  --atlas-paper: #070b12;
-  --atlas-sheet: #0c131d;
-  --atlas-ink: #e4ebf3;
-  --atlas-teal: #5fd4d6;
-  --atlas-red: #ff6b5a;
-  --chrono-amber: #f3b24a;
-  --chrono-line: #5fd4d633;
-  --cg-panel: #0c131d;
-  --cg-panel-2: #111b27;
-  --cg-line: #2a3a4c;
-  --cg-line-soft: #1b2635;
-  --cg-muted: #8796a8;
-  --cg-accent: #5fd4d6;
-  --cg-accent-ink: #04161b;
-  --cg-title: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --scene-accent: #5fd4d6; /* unico colore proprio della Cronologia: turchese del nucleo */
+  --atlas-paper: var(--bq-surface);
+  --atlas-sheet: var(--bq-surface-2);
+  --atlas-ink: var(--bq-text);
+  --atlas-teal: var(--scene-accent);
+  --atlas-red: var(--bq-wrong);
+  --chrono-amber: var(--bq-accent);
+  --chrono-line: color-mix(in srgb, var(--scene-accent) 20%, transparent);
+  --cg-panel: var(--bq-surface-2);
+  --cg-panel-2: var(--bq-surface-3);
+  --cg-line: var(--bq-line);
+  --cg-line-soft: var(--bq-line-soft);
+  --cg-muted: var(--bq-text-muted);
+  --cg-accent: var(--scene-accent);
+  --cg-accent-ink: var(--bq-surface);
+  --cg-title: var(--bq-font-title);
   color-scheme: dark;
 }
 body.atlas #chronology-stage {
@@ -656,7 +657,7 @@ body:has(#chronology-stage:not([hidden])) .atlas-stamp {
   background: #070b12e6;
   color: var(--atlas-teal);
   box-shadow: 0 0 0 4px #5fd4d61a, 0 0 32px -6px currentColor;
-  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-family: var(--bq-font-title);
   rotate: 0deg;
 }
 body:has(#chronology-stage:not([hidden])) .atlas-reward[data-bad] .atlas-stamp { color: var(--atlas-red); rotate: 0deg; }
@@ -712,7 +713,7 @@ body:has(#chronology-stage:not([hidden])) .atlas-reward[data-bad] .atlas-stamp {
 @keyframes chrono-bet-on { from { scale: .92; } }
 .chronology-bets { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 0; }
 .chronology-bets:empty { display: none; }
-.chronology-chip { padding: 2px 10px; border: 2px solid var(--chrono-amber); border-radius: 999px; background: var(--chrono-amber); color: #1a1204; font: 700 clamp(.75rem, 2svh, 1.1rem) "Space Mono", monospace; overflow-wrap: anywhere; animation: chrono-chip .35s cubic-bezier(.2, 0, 0, 1) backwards; }
+.chronology-chip { padding: 2px 10px; border: 2px solid var(--chrono-amber); border-radius: 999px; background: var(--chrono-amber); color: #1a1204; font: 700 clamp(.75rem, 2svh, 1.1rem) var(--bq-font-num); overflow-wrap: anywhere; animation: chrono-chip .35s cubic-bezier(.2, 0, 0, 1) backwards; }
 @keyframes chrono-chip { from { scale: .4; opacity: 0; } }
 /* soluzione a passi: la carta resta in ombra finché non tocca a lei (data-shown arriva da src/03-cronologia.js) */
 #chronology-stage[data-phase="reveal"] .chronology-card:not([data-shown]) { opacity: .35; }

@@ -449,22 +449,6 @@ body.pokeprice {
 
 .culture-quiz #ranking li.rank-up{animation:culture-rank-up .65s ease}.culture-quiz #ranking li.rank-down{animation:culture-rank-down .65s ease}@keyframes culture-rank-up{50%{transform:translateY(-5px);background:#d7f6e3}}@keyframes culture-rank-down{50%{transform:translateY(5px);background:#ffe2d9}}
 
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/assets/interface/atkinson-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/assets/interface/atkinson-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 :is(.live-shell, .chronology-quiz, .population-quiz) {
   --stage: #173f58;
   --surface: #214f6a;
@@ -1818,59 +1802,27 @@ body.pokeprice {
    Lo stile di "Per un pelo" esteso a lobby, Popolazione, Cronologia,
    classifiche e podio. Tutto è sotto body.culture-quiz: il quiz Pokémon non cambia.
    ========================================================================== */
-@font-face {
-  font-family: 'Bricolage Grotesque';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/assets/interface/bricolage-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 /* Testo: Atkinson Hyperlegible, ma con le cifre di Bricolage (lo zero di Atkinson è barrato). */
-@font-face {
-  font-family: 'CG Text';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/assets/interface/atkinson-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'CG Text';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/assets/interface/atkinson-latin.woff2') format('woff2');
-  unicode-range: U+0000-002F, U+003A-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'CG Text';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/assets/interface/bricolage-latin.woff2') format('woff2');
-  unicode-range: U+0030-0039;
-}
 body.culture-quiz {
-  --cg-bg: #0f1629;
-  --cg-panel: #1b2440;
-  --cg-panel-2: #243052;
-  --cg-line: #45557c;
-  --cg-line-soft: #2f3c60;
-  --cg-ink: #f1f5ff;
-  --cg-muted: #aab7d2;
-  --cg-accent: #e8cb77;
-  --cg-accent-soft: #e8cb7733;
-  --cg-accent-ink: #1b1608;
-  --cg-good: #52cc8d;
-  --cg-good-bg: #163a31;
-  --cg-bad: #ef7474;
-  --cg-bad-bg: #3d1e2b;
-  --cg-off-bg: #2b3246;
-  --cg-off-ink: #7f89a1;
-  --cg-title: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --cg-text: 'CG Text', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --cg-motion: cubic-bezier(.2, .72, .3, 1);
+  --cg-bg: var(--bq-surface);
+  --cg-panel: var(--bq-surface-2);
+  --cg-panel-2: var(--bq-surface-3);
+  --cg-line: var(--bq-line);
+  --cg-line-soft: var(--bq-line-soft);
+  --cg-ink: var(--bq-text);
+  --cg-muted: var(--bq-text-muted);
+  --cg-accent: var(--bq-accent);
+  --cg-accent-soft: var(--bq-accent-soft);
+  --cg-accent-ink: var(--bq-accent-ink);
+  --cg-good: var(--bq-correct);
+  --cg-good-bg: var(--bq-correct-bg);
+  --cg-bad: var(--bq-wrong);
+  --cg-bad-bg: var(--bq-wrong-bg);
+  --cg-off-bg: var(--bq-surface-3);
+  --cg-off-ink: var(--bq-text-off);
+  --cg-title: var(--bq-font-title);
+  --cg-text: var(--bq-font-text);
+  --cg-motion: var(--bq-ease-out);
   /* Token storici usati dalle tre manche, rimappati sulla palette unica. */
   --stage: var(--cg-bg);
   --surface: var(--cg-panel);
@@ -1895,7 +1847,7 @@ body.culture-quiz {
   font: 500 1rem/1.3 var(--cg-text);
 }
 
-/* Due caratteri: titoli e cifre in Bricolage Grotesque, testo in Atkinson Hyperlegible. */
+/* Font da brand.css: titoli --bq-font-title, testo e cifre --bq-font-text. */
 body.culture-quiz :is(h1, h2, h3, #culture-prompt, .chronology-heading h2, .chronology-leaderboard h2,
   #vault-question, #vault-opening h2, .vault-brand strong, #culture-opening-title) {
   font-family: var(--cg-title);

@@ -3,20 +3,20 @@
    Vale solo fuori dalle stanze: in partita il body ha la classe host o player.
    ========================================================================== */
 .live-shell:not(.host, .player) {
-  --cg-bg: #0f1629;
-  --cg-panel: #1b2440;
-  --cg-panel-2: #243052;
-  --cg-line: #45557c;
-  --cg-line-soft: #2f3c60;
-  --cg-ink: #f1f5ff;
-  --cg-muted: #aab7d2;
-  --cg-accent: #e8cb77;
-  --cg-accent-ink: #1b1608;
-  --cg-bad: #ef7474;
-  --cg-bad-bg: #3d1e2b;
-  --cg-title: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --cg-text: 'CG Text', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --cg-bg: var(--bq-paper);
+  --cg-panel: var(--bq-paper-2);
+  --cg-panel-2: color-mix(in srgb, var(--bq-paper-line) 45%, var(--bq-paper-2));
+  --cg-line: var(--bq-stroke-color);
+  --cg-line-soft: var(--bq-paper-line);
+  --cg-ink: var(--bq-paper-ink);
+  --cg-muted: var(--bq-paper-muted);
+  --cg-accent: var(--bq-accent);
+  --cg-accent-ink: var(--bq-accent-ink);
+  --cg-bad: var(--bq-paper-wrong);
+  --cg-bad-bg: color-mix(in srgb, var(--bq-paper-wrong) 12%, var(--bq-paper-2));
+  --cg-title: var(--bq-font-title);
+  --cg-text: var(--bq-font-text);
+  --ease-out: var(--bq-ease-out);
   --stage: var(--cg-bg);
   --surface: var(--cg-panel);
   --surface-line: var(--cg-line);
@@ -31,16 +31,16 @@
 .live-shell:not(.host, .player) ::selection { background: var(--cg-accent); color: var(--cg-accent-ink); }
 .live-shell:not(.host, .player) #app { width: min(100% - 24px, 1120px); padding-block: max(14px, env(safe-area-inset-top)) 48px; }
 
-/* Logo: lo stesso titolo giallo in 3D di Cultura generale. Tienilo premuto per la mascotte. */
+/* Logo: miele con contorno prugna e ombra piena, come le lettere di BisQuiz. Tienilo premuto per la mascotte. */
 .live-shell:not(.host, .player) #app > header h1 {
   width: fit-content;
   margin: 8px auto 0;
-  color: #ffcc00;
-  font: 800 clamp(3rem, 12vw, 5.5rem)/1 var(--cg-title);
-  letter-spacing: -.03em;
-  -webkit-text-stroke: 5px #3266ac;
+  color: var(--bq-accent);
+  font: 400 clamp(3rem, 12vw, 5.5rem)/1 var(--cg-title);
+  letter-spacing: .01em;
+  -webkit-text-stroke: 5px var(--bq-stroke-color);
   paint-order: stroke fill;
-  text-shadow: -1px 1px 0 #ba9500, -2px 2px 0 #ba9500, -4px 6px 0 #213c75, -6px 9px 0 #213c75;
+  text-shadow: 0 3px 0 var(--bq-accent-deep), 0 7px 0 var(--bq-stroke-color);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -97,7 +97,7 @@
   animation: dash-pop .3s var(--ease-out) both;
 }
 .live-shell:not(.host, .player) #app #notice:not(:empty) { border: 1px solid var(--cg-line); background: var(--cg-panel-2); color: var(--cg-ink); }
-.live-shell:not(.host, .player) #app #error:not(:empty) { border: 1px solid var(--cg-bad); background: var(--cg-bad-bg); color: #ffd9d9; }
+.live-shell:not(.host, .player) #app #error:not(:empty) { border: 1px solid var(--cg-bad); background: var(--cg-bad-bg); color: var(--cg-bad); }
 
 /* Pannelli. */
 .live-shell:not(.host, .player) #app .panel {
@@ -140,10 +140,10 @@
   caret-color: var(--cg-accent);
   transition: border-color .15s ease, box-shadow .15s ease;
 }
-.live-shell:not(.host, .player) #app :is(input, select)::placeholder { color: #7f8cab; }
+.live-shell:not(.host, .player) #app :is(input, select)::placeholder { color: var(--bq-paper-muted); opacity: .75; }
 .live-shell:not(.host, .player) #app :is(form, #invite-result) :is(input:not([type='checkbox']), select):focus {
   border-color: var(--cg-accent);
-  box-shadow: 0 0 0 3px #e8cb7733;
+  box-shadow: 0 0 0 3px var(--bq-accent-soft);
   outline: none;
 }
 .live-shell:not(.host, .player) #app select option { background: var(--cg-panel); color: var(--cg-ink); }
@@ -165,7 +165,7 @@
   cursor: pointer;
   transition: background-color .15s ease, border-color .15s ease;
 }
-.live-shell:not(.host, .player) #app form label:has(> input:checked) { border-color: var(--cg-accent); color: var(--cg-accent); }
+.live-shell:not(.host, .player) #app form label:has(> input:checked) { border-color: var(--cg-line); color: var(--cg-ink); background: var(--bq-accent-soft); }
 .live-shell:not(.host, .player) #app input[type='checkbox'] { flex: none; width: 20px; height: 20px; margin: 0; padding: 0; accent-color: var(--cg-accent); }
 
 /* Pulsanti: secondari blu, azione principale in oro, come in partita. */
@@ -180,9 +180,9 @@
   cursor: pointer;
   transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
 }
-.live-shell:not(.host, .player) #app button:hover:enabled { background: #30406a; }
+.live-shell:not(.host, .player) #app button:hover:enabled { background: var(--cg-panel-2); }
 .live-shell:not(.host, .player) #app button:active:enabled { transform: scale(.97); }
-.live-shell:not(.host, .player) #app button:disabled { border-color: transparent; background: #2b3246; color: #7f89a1; opacity: 1; cursor: not-allowed; }
+.live-shell:not(.host, .player) #app button:disabled { border-color: transparent; background: var(--cg-line-soft); color: var(--cg-muted); opacity: 1; cursor: not-allowed; }
 .live-shell:not(.host, .player) #app :is(#license-form > button, #create-room, #redeem, #password-form button, #join-form button, #copy-invite) {
   width: 100%;
   border-color: var(--cg-accent);
@@ -190,8 +190,8 @@
   color: var(--cg-accent-ink);
   font-size: 1rem;
 }
-.live-shell:not(.host, .player) #app :is(#license-form > button, #create-room, #redeem, #password-form button, #join-form button, #copy-invite):hover:enabled { border-color: #f3dc95; background: #f3dc95; }
-.live-shell:not(.host, .player) #app :is(#license-form > button, #create-room, #redeem, #password-form button, #join-form button, #copy-invite):disabled { border-color: transparent; background: #2b3246; color: #7f89a1; }
+.live-shell:not(.host, .player) #app :is(#license-form > button, #create-room, #redeem, #password-form button, #join-form button, #copy-invite):hover:enabled { border-color: var(--bq-stroke-color); background: var(--bq-accent-deep); }
+.live-shell:not(.host, .player) #app :is(#license-form > button, #create-room, #redeem, #password-form button, #join-form button, #copy-invite):disabled { border-color: transparent; background: var(--cg-line-soft); color: var(--cg-muted); }
 
 /* Link di invito appena creato. */
 .live-shell:not(.host, .player) #invite-result {
@@ -204,7 +204,7 @@
   background: color-mix(in srgb, var(--cg-accent) 10%, var(--cg-panel));
   animation: dash-reveal .5s var(--ease-out) both;
 }
-.live-shell:not(.host, .player) #invite-result label { color: var(--cg-accent); font-weight: 600; }
+.live-shell:not(.host, .player) #invite-result label { color: var(--cg-ink); font-weight: 600; }
 .live-shell:not(.host, .player) #app #invite-link { font: 600 .9rem/1.3 ui-monospace, 'SF Mono', Menlo, monospace; }
 .live-shell:not(.host, .player) #invite-result p { margin: 0; color: var(--cg-muted); font-size: .9rem; }
 .live-shell:not(.host, .player) #invite-result[hidden] { display: none; }
@@ -224,8 +224,8 @@
 .live-shell:not(.host, .player) :is(.license, .room-item) strong { display: block; font: 600 1.05rem/1.25 var(--cg-title); overflow-wrap: anywhere; }
 .live-shell:not(.host, .player) :is(.license, .room-item) p { margin: 4px 0 0; color: var(--cg-muted); font-size: .9rem; overflow-wrap: anywhere; }
 .live-shell:not(.host, .player) #app :is(.license, .room-item) button { min-height: 40px; margin: 12px 8px 0 0; padding: 6px 14px; }
-.live-shell:not(.host, .player) #app .room-item button:first-of-type { border-color: var(--cg-accent); color: var(--cg-accent); background: transparent; }
-.live-shell:not(.host, .player) #app :is(.license button, .room-item button + button) { border-color: #7d4250; background: transparent; color: #ffb3b3; }
+.live-shell:not(.host, .player) #app .room-item button:first-of-type { border-color: var(--cg-line); color: var(--cg-ink); background: var(--cg-accent); }
+.live-shell:not(.host, .player) #app :is(.license button, .room-item button + button) { border-color: var(--cg-bad); background: transparent; color: var(--cg-bad); }
 .live-shell:not(.host, .player) #app :is(.license button, .room-item button + button):hover:enabled { background: var(--cg-bad-bg); }
 
 /* Menu a tendina delle ultime 20 licenze e stanze (le più vecchie il server le cancella). */
@@ -297,7 +297,7 @@
 }
 .mascot:not(.is-ready), .mascot.is-leaving { pointer-events: none; }
 .mascot:hover:enabled, .mascot:active:enabled { background: none; box-shadow: none; }
-.mascot:focus-visible { outline: 3px solid #e8cb77; outline-offset: 4px; border-radius: 12px; }
+.mascot:focus-visible { outline: 3px solid var(--bq-focus); outline-offset: 4px; border-radius: 12px; }
 .mascot-body { display: block; transform-origin: 50% 100%; animation: mascot-fall .75s cubic-bezier(.55, 0, 1, .45) both; }
 /* pixel art disegnata in mascot.js: ingrandita a pixel interi, nitida, girata verso dove cammina */
 .mascot canvas { display: block; height: auto; image-rendering: pixelated; transform: scaleX(var(--dir, 1)); pointer-events: none; }
@@ -313,7 +313,7 @@
   width: 26%;
   height: 10px;
   border-radius: 50%;
-  background: #aab7d2;
+  background: var(--cg-muted);
   opacity: 0;
   pointer-events: none;
 }
@@ -329,12 +329,12 @@
   width: max-content;
   max-width: min(220px, 70vw);
   padding: 8px 12px;
-  border: 1px solid #e8cb77;
+  border: 1px solid var(--cg-line);
   border-radius: 12px;
-  background: #243052;
-  color: #f1f5ff;
-  box-shadow: 0 10px 22px -12px #000c;
-  font: 700 .9rem/1.25 'CG Text', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  background: var(--cg-panel);
+  color: var(--cg-ink);
+  box-shadow: var(--bq-shadow-pop);
+  font: 700 .9rem/1.25 var(--bq-font-text);
   text-align: center;
   opacity: 0;
   transform: translateX(-50%) translateY(6px) scale(.85);
@@ -349,9 +349,9 @@
   left: 50%;
   width: 10px;
   height: 10px;
-  border: solid #e8cb77;
+  border: solid var(--cg-line);
   border-width: 0 1px 1px 0;
-  background: #243052;
+  background: var(--cg-panel);
   transform: translate(-50%, -50%) rotate(45deg);
 }
 .mascot-bubble.is-on { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
@@ -366,7 +366,7 @@
 @keyframes mascot-fall { from { transform: translateY(-110vh); } to { transform: none; } }
 @keyframes mascot-wake {
   0% { filter: brightness(.7); }
-  35% { filter: brightness(1.35) drop-shadow(0 0 8px #e8cb77); }
+  35% { filter: brightness(1.35) drop-shadow(0 0 8px var(--bq-accent)); }
   100% { filter: none; }
 }
 @keyframes mascot-dust-l { 0% { opacity: .7; transform: none; } 100% { opacity: 0; transform: translate(-60%, -8px) scale(1.6); } }
