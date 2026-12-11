@@ -1,7 +1,7 @@
 // Manche 9 di Cultura generale: "Punti di vista". Si ingrandisce la sagoma rosa finché, in scala, è grande quanto quella vera.
 // app.js chiama window.goPunti (a ogni aggiornamento dello stato) e window.goPuntiTick (10 volte al secondo).
 // Calcoli e disegno del palco sono in punti-di-vista/pdv-lib.js (window.PDV), gli stessi della prova locale.
-import { calm, el, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
+import { bqReward, calm, el, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
 import { createPresenter } from "./presenter.js";
 const PDV = window.PDV;
 const stage = el("punti-stage"), view = el("pv-view"), range = el("pv-range"), sendBtn = el("pv-send");
@@ -263,7 +263,7 @@ function playerResult(s, truth) {
     box.append(Object.assign(document.createElement("p"), { className: "big", textContent: "Nessuna risposta" }),
       Object.assign(document.createElement("p"), { textContent: `Era ${PDV.fmt(truth)}` }));
     box.hidden = false;
-    return vibrate([120, 60, 120]);
+    return bqReward({ kind: "mancato" });
   }
   const r = PDV.scoreFor(mine, truth), pts = s.me.points || 0;
   const tag = Object.assign(document.createElement("p"), { className: `pv-tier ${r.bonus ? "gold" : pts ? "" : "miss"}`, textContent: r.tier });
@@ -271,9 +271,8 @@ function playerResult(s, truth) {
   box.append(tag, num, Object.assign(document.createElement("p"), { textContent: `Hai detto ${PDV.fmt(mine)}, era ${PDV.fmt(truth)}` }));
   box.hidden = false;
   PDV.countUp(num, pts);
-  if (r.bonus) { PDV.confetti(el("pv-fx"), 70, "50%", "45%"); vibrate([40, 40, 40, 40, 200]); }
-  else if (pts >= 120) { PDV.confetti(el("pv-fx"), 30, "50%", "45%"); vibrate([30, 50, 80]); }
-  else vibrate(pts ? 60 : [120, 60, 120]);
+  // premio comune al posto di coriandoli e vibrazioni propri
+  bqReward({ kind: r.bonus || pts >= 120 ? "esatto" : pts ? "quasi" : "mancato", points: pts });
 }
 
 window.goPunti = (s, isHost, tools) => {

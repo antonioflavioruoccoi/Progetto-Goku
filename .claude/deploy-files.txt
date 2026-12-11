@@ -98,6 +98,7 @@ assets/flags/vn.svg
 assets/flags/za.svg
 assets/fonts/caveat-latin.woff2
 assets/fonts/fraunces-latin.woff2
+assets/fonts/lilita-one-latin.woff2
 assets/fonts/monoton.woff2
 assets/fonts/pixelify-sans.woff2
 assets/fonts/press-start-2p.woff2
@@ -689,6 +690,7 @@ avatar.css
 avatar.js
 bonus.css
 bonus.js
+brand.css
 cartolina.css
 cartolina.js
 cartolina/cartolina-lib.js

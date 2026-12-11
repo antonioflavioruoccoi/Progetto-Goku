@@ -1,10 +1,11 @@
 // Per un pelo, banco del sarto: metro sull'asse, spilli per le stime, filo sulla soluzione, Biscotto sarto.
 // app.js chiama window.goPeloTick (10 volte al secondo) durante la manche; lo stile è in pelo.css.
 import { createPresenter } from "./presenter.js";
-import { peloVerdict, peloCentimetri, peloCmLabel } from "./pelo-verdict.js";
-import { calm, tone, vibrateIfActive } from "./round-kit.js";
+import { peloVerdict, peloCentimetri, peloCmLabel, peloRatio } from "./pelo-verdict.js";
+import { bqReward, calm, tone, vibrateIfActive } from "./round-kit.js";
 
 const SOLUTION_AT = 3000; // la soluzione compare a 3 s dall'inizio della rivelazione (VAULT_SOLUTION_AT nel server)
+let rewarded = "";
 const sarto = createPresenter({ outfit: "tailor", boxClass: "pelo-sarto", sayClass: "pelo-say" });
 
 const svg = (tag, attrs) => {
@@ -97,6 +98,11 @@ window.goPeloTick = (s, remaining) => {
   const key = `${s.room.id}/${s.room.round}`;
   const cm = host || !s.me?.done ? NaN : peloCentimetri(s.me.choice, s.vault_result.solution);
   if (Number.isFinite(cm)) gapTape(answer, cm, key);
+  if (!host && rewarded !== key) {
+    rewarded = key; // premio comune: entro il 5% esatto, entro il 25% quasi (come le fasce del sarto)
+    const ratio = s.me?.done ? peloRatio(s.me.choice, s.vault_result.solution) : NaN;
+    bqReward({ kind: ratio <= 1.05 ? "esatto" : ratio <= 1.25 ? "quasi" : "mancato" });
+  }
   else answer.querySelector(".pelo-gap")?.remove();
   const line = verdict(s, host);
   if (!line) return sarto.hide();

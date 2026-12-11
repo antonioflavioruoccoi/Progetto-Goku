@@ -1,7 +1,7 @@
 // Prato fiorito "Il giardino pericoloso": aiuole (stile in prato.css), fondale animato, Biscotto giardiniere che parla
 // e premi (scavo, petali, esplosione, vibrazione). Guarda #meadow-stage: i punti del server non cambiano.
 import { createPresenter } from './presenter.js';
-import { reduce } from './round-kit.js';
+import { bqReward, reduce } from './round-kit.js';
 
 const body = document.body;
 const stage = document.getElementById('meadow-stage');
@@ -117,17 +117,6 @@ function burst(el, kind, count, power = 1) {
       .to(bit, { x: cx + dx * .6, y: cy - up, rotation: '+=' + rand(-200, 200), duration: kind === 'smoke' ? .7 : .32, ease: 'power2.out', ...(kind === 'smoke' && { scale: rand(1.6, 2.6), autoAlpha: 0 }) })
       .to(bit, kind === 'smoke' ? {} : { x: cx + dx, y: cy + rand(30, 90), autoAlpha: 0, duration: kind === 'petal' ? .9 : .45, ease: kind === 'petal' ? 'sine.in' : 'power2.in' });
   }
-}
-function badge(el, text) {
-  if (!motion()) return;
-  const r = el?.getBoundingClientRect();
-  if (!r?.width) return;
-  const b = Object.assign(document.createElement('span'), { className: 'garden-badge', textContent: text });
-  fx.append(b);
-  gsap.timeline({ onComplete: () => b.remove() })
-    .fromTo(b, { x: r.left + r.width / 2, y: r.top, xPercent: -50, yPercent: -50, scale: .4, autoAlpha: 0 },
-      { y: r.top - 34, scale: 1, autoAlpha: 1, duration: .45, ease: 'back.out(2.2)' })
-    .to(b, { y: '-=16', autoAlpha: 0, duration: .5, ease: 'power1.in' }, '+=.7');
 }
 
 // Scavo al tocco: terra e foglie quando pianti, uno sbuffo di foglie quando togli.
@@ -256,12 +245,10 @@ function reward(v, key) {
     sessionStorage.setItem(rewardKey, String(streak));
     sessionStorage.setItem('garden-round', key);
   }
+  bqReward({ kind: v ? 'esatto' : 'mancato', streak: v ? streak : 0 });
   if (v) {
-    navigator.vibrate?.([30, 40, 30]);
     stage.querySelectorAll('#meadow-options [data-picked] .meadow-flower').forEach((f, i) => later(i * 110, () => burst(f, 'petal', 7)));
-    later(500, () => badge(stage.querySelector('#meadow-options [data-picked]'), streak > 1 ? `${streak} di fila!` : 'Prato salvo!'));
   } else {
-    navigator.vibrate?.([90, 50, 180]);
     burst(mine, 'dirt', 16, 1.4);
     burst(mine, 'smoke', 6);
     shake();

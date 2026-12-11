@@ -449,22 +449,6 @@ body.pokeprice {
 
 .culture-quiz #ranking li.rank-up{animation:culture-rank-up .65s ease}.culture-quiz #ranking li.rank-down{animation:culture-rank-down .65s ease}@keyframes culture-rank-up{50%{transform:translateY(-5px);background:#d7f6e3}}@keyframes culture-rank-down{50%{transform:translateY(5px);background:#ffe2d9}}
 
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/assets/interface/atkinson-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/assets/interface/atkinson-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 :is(.live-shell, .chronology-quiz, .population-quiz) {
   --stage: #173f58;
   --surface: #214f6a;
@@ -883,15 +867,15 @@ body.pokeprice {
 #chronology-stage[data-paused] #chronology-phase, #meadow-stage[data-paused] #meadow-phase { color: var(--yellow); }
 :is(#chronology-count, #meadow-count) { font-size: .875rem; margin-top: 2px; }
 .player :is(#chronology-count, #meadow-count), .host #meadow-count { display: none; }
-:is(#chronology-clock, #meadow-clock) {
+:is(#chronology-clock, #meadow-clock):not(.bq-timer) {
   color: white;
   font: 800 clamp(32px, 6svh, 68px)/.95 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.06em;
 }
-:is(#chronology-clock, #meadow-clock) small { margin-left: 4px; color: var(--muted); font-size: .36em; letter-spacing: 0; }
+:is(#chronology-clock, #meadow-clock):not(.bq-timer) small { margin-left: 4px; color: var(--muted); font-size: .36em; letter-spacing: 0; }
 :is(#chronology-seconds, #meadow-seconds) span { display: inline-block; animation: chronology-pop .18s var(--motion); }
-#chronology-stage[data-urgent] #chronology-clock, #meadow-stage[data-urgent] #meadow-clock { color: var(--yellow); }
+#chronology-stage[data-urgent] #chronology-clock, #meadow-stage[data-urgent] #meadow-clock:not(.bq-timer) { color: var(--yellow); }
 #chronology-stage[data-urgent] #chronology-seconds span, #meadow-stage[data-urgent] #meadow-seconds span { animation: chronology-count .38s var(--motion); }
 :is(#chronology-progress, #meadow-progress) { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 3px; background: #40708b; }
 :is(#chronology-progress, #meadow-progress) span {
@@ -1236,8 +1220,7 @@ body.pokeprice {
     max(clamp(14px,4vw,80px),env(safe-area-inset-right));
 }
 :is(.vault-quiz, .vault-finished) #app > :is(header, nav),
-.vault-quiz #room > p:has(#back),
-.vault-quiz.player .scoreboard { display:none; }
+.vault-quiz #room > p:has(#back) { display:none; }
 :is(.vault-quiz, .vault-finished) #app > :is(#notice, #error) {
   grid-row:1;
   font-size:.82rem;
@@ -1267,7 +1250,8 @@ body.pokeprice {
   font-size:clamp(.75rem,1.2vw,1rem);
 }
 :is(.vault-quiz, .vault-finished) .scoreboard strong { font-size:1.1em; font-weight:800; line-height:1; color:var(--vault-ink); }
-.vault-quiz.player #app #room { grid-template:"stage" minmax(0,1fr) / minmax(0,1fr); gap:0; }
+.vault-quiz.player #app #room { grid-template:"board" auto "stage" minmax(0,1fr) / minmax(0,1fr); gap:6px; }
+.vault-quiz.player #app #room > .scoreboard { grid-area:board; } /* cornice BisQuiz anche sul telefono */
 .vault-quiz #controls, .vault-finished #room > p { margin:0; }
 .vault-quiz #controls { grid-area:controls; gap:6px; }
 .vault-finished #room > p:has(#back) { grid-area:link; }
@@ -1668,7 +1652,6 @@ body.pokeprice {
   #vault-stage[data-role="host"] #vault-ranking { grid-template-columns:1fr; }
   #vault-stage[data-role="host"] #vault-audio label { font-size:0; }
   #vault-stage[data-role="host"] #vault-solution { font-size:clamp(1.65rem,6vw,2.4rem); }
-  .vault-quiz #room > .scoreboard #round { display:none; }
 }
 @media (max-height:610px) {
   #vault-stage[data-role="player"] { gap:4px; padding:9px; }
@@ -1818,59 +1801,27 @@ body.pokeprice {
    Lo stile di "Per un pelo" esteso a lobby, Popolazione, Cronologia,
    classifiche e podio. Tutto è sotto body.culture-quiz: il quiz Pokémon non cambia.
    ========================================================================== */
-@font-face {
-  font-family: 'Bricolage Grotesque';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/assets/interface/bricolage-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 /* Testo: Atkinson Hyperlegible, ma con le cifre di Bricolage (lo zero di Atkinson è barrato). */
-@font-face {
-  font-family: 'CG Text';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/assets/interface/atkinson-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'CG Text';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('/assets/interface/atkinson-latin.woff2') format('woff2');
-  unicode-range: U+0000-002F, U+003A-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'CG Text';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('/assets/interface/bricolage-latin.woff2') format('woff2');
-  unicode-range: U+0030-0039;
-}
 body.culture-quiz {
-  --cg-bg: #0f1629;
-  --cg-panel: #1b2440;
-  --cg-panel-2: #243052;
-  --cg-line: #45557c;
-  --cg-line-soft: #2f3c60;
-  --cg-ink: #f1f5ff;
-  --cg-muted: #aab7d2;
-  --cg-accent: #e8cb77;
-  --cg-accent-soft: #e8cb7733;
-  --cg-accent-ink: #1b1608;
-  --cg-good: #52cc8d;
-  --cg-good-bg: #163a31;
-  --cg-bad: #ef7474;
-  --cg-bad-bg: #3d1e2b;
-  --cg-off-bg: #2b3246;
-  --cg-off-ink: #7f89a1;
-  --cg-title: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --cg-text: 'CG Text', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
-  --cg-motion: cubic-bezier(.2, .72, .3, 1);
+  --cg-bg: var(--bq-surface);
+  --cg-panel: var(--bq-surface-2);
+  --cg-panel-2: var(--bq-surface-3);
+  --cg-line: var(--bq-line);
+  --cg-line-soft: var(--bq-line-soft);
+  --cg-ink: var(--bq-text);
+  --cg-muted: var(--bq-text-muted);
+  --cg-accent: var(--bq-accent);
+  --cg-accent-soft: var(--bq-accent-soft);
+  --cg-accent-ink: var(--bq-accent-ink);
+  --cg-good: var(--bq-correct);
+  --cg-good-bg: var(--bq-correct-bg);
+  --cg-bad: var(--bq-wrong);
+  --cg-bad-bg: var(--bq-wrong-bg);
+  --cg-off-bg: var(--bq-surface-3);
+  --cg-off-ink: var(--bq-text-off);
+  --cg-title: var(--bq-font-title);
+  --cg-text: var(--bq-font-text);
+  --cg-motion: var(--bq-ease-out);
   /* Token storici usati dalle tre manche, rimappati sulla palette unica. */
   --stage: var(--cg-bg);
   --surface: var(--cg-panel);
@@ -1895,7 +1846,7 @@ body.culture-quiz {
   font: 500 1rem/1.3 var(--cg-text);
 }
 
-/* Due caratteri: titoli e cifre in Bricolage Grotesque, testo in Atkinson Hyperlegible. */
+/* Font da brand.css: titoli --bq-font-title, testo e cifre --bq-font-text. */
 body.culture-quiz :is(h1, h2, h3, #culture-prompt, .chronology-heading h2, .chronology-leaderboard h2,
   #vault-question, #vault-opening h2, .vault-brand strong, #culture-opening-title) {
   font-family: var(--cg-title);
@@ -1910,34 +1861,33 @@ body.culture-quiz :is(#big-code, .scoreboard strong, #seconds, #chronology-clock
   font-variant-numeric: tabular-nums;
 }
 body.culture-quiz #app :is(p, li, span, label) { text-shadow: none; }
-body.culture-quiz :is(button, input, select, #vault-stage, #audio-control, #final-table) { font-family: var(--cg-text); }
-body.culture-quiz :is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 3px; }
+body.culture-quiz :is(button:not(.bq-btn), input, select, #vault-stage, #audio-control, #final-table) { font-family: var(--cg-text); }
+body.culture-quiz :is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--bq-focus); outline-offset: 3px; }
 
-/* Pulsanti: un solo stile; l'azione principale usa l'accento pieno, il disattivato è grigio. */
+/* Pulsanti: lo stile .bq-btn di brand.css (contorno prugna, ombra piena, font dei titoli); l'azione principale è miele, le altre crema. */
 body.culture-quiz #app :is(#controls button, #fullscreen, #chronology-send, #meadow-clear, #meadow-send, #vault-send, #vault-prev, #vault-next, #join-form button) {
-  min-height: 44px;
-  padding: 6px 16px;
-  border: 1px solid var(--cg-line);
-  border-radius: 10px;
-  background: var(--cg-panel-2);
-  color: var(--cg-ink);
-  box-shadow: none;
-  font: 700 .95rem/1.1 var(--cg-text);
+  min-height: 48px;
+  padding: 6px 18px;
+  border: var(--bq-stroke) solid var(--bq-stroke-color);
+  border-radius: var(--bq-radius-m);
+  background: var(--bq-surface-2);
+  color: var(--bq-text);
+  box-shadow: var(--bq-shadow-pop);
+  font: 400 1.05rem/1.1 var(--bq-font-title);
   cursor: pointer;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
 }
-body.culture-quiz #app :is(#controls button, #fullscreen, #vault-prev, #vault-next):hover:enabled { background: #30406a; }
+body.culture-quiz #app :is(#controls button, #fullscreen, #vault-prev, #vault-next):hover:enabled { background: var(--bq-surface-3); }
 body.culture-quiz #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send, #vault-send, #join-form button) {
-  border-color: var(--cg-accent);
-  background: var(--cg-accent);
-  color: var(--cg-accent-ink);
+  border-color: var(--bq-stroke-color);
+  background: var(--bq-accent);
+  color: var(--bq-accent-ink);
 }
-body.culture-quiz #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send, #vault-send, #join-form button):hover:enabled {
-  border-color: #f3dc95;
-  background: #f3dc95;
-}
+body.culture-quiz #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send, #vault-send, #join-form button):hover:enabled { background: var(--bq-accent-deep); }
+body.culture-quiz #app :is(#controls button, #fullscreen, #chronology-send, #meadow-clear, #meadow-send, #vault-send, #vault-prev, #vault-next, #join-form button):active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 var(--bq-shadow-color); }
 body.culture-quiz #app :is(#controls button, #chronology-send, #meadow-clear, #meadow-send, #vault-send, #vault-prev, #vault-next):disabled {
-  border-color: transparent;
+  border-color: var(--bq-line-soft);
+  box-shadow: none;
   background: var(--cg-off-bg);
   color: var(--cg-off-ink);
   opacity: 1;
@@ -1964,8 +1914,8 @@ body.culture-quiz #skip-hint {
   transition: opacity .2s ease;
 }
 body.culture-quiz #controls:hover #skip-hint, body.culture-quiz #controls:focus-within #skip-hint { opacity: .65; }
-body.culture-quiz #error:not(:empty) { background: var(--cg-bad-bg); color: #ffd9d9; border: 1px solid var(--cg-bad); }
-body.culture-quiz #notice:not(:empty) { background: var(--cg-panel); color: var(--cg-ink); border: 1px solid var(--cg-line); border-radius: 8px; padding: 6px 10px; }
+body.culture-quiz #app > #error:not(:empty) { background: var(--cg-bad-bg); color: var(--bq-text); border: var(--bq-stroke-thin) solid var(--cg-bad); }
+body.culture-quiz #app > #notice:not(:empty) { background: var(--cg-panel); color: var(--cg-ink); border: 1px solid var(--cg-line); border-radius: 8px; padding: 6px 10px; }
 
 /* Cornice del palco: un bordo solo, fondo pieno (niente doppio filo, puntini o aloni). */
 body.culture-quiz.host :is(#question, #chronology-stage),
@@ -2026,7 +1976,12 @@ body.culture-quiz #culture-opening {
 }
 body.culture-quiz #culture-opening h2 {
   margin: 0;
-  color: var(--cg-ink);
+  font-family: var(--bq-font-title);
+  font-weight: 400;
+  color: var(--bq-accent); /* come la scritta BisQuiz: miele con contorno prugna */
+  -webkit-text-stroke: .09em var(--bq-stroke-color);
+  paint-order: stroke fill;
+  text-shadow: 0 .06em 0 var(--bq-stroke-color);
   font-size: max(2.2rem, min(8vw, 8.5dvh));
   line-height: 1;
   text-wrap: balance;
@@ -2044,9 +1999,10 @@ body.culture-quiz #culture-opening-rules {
 }
 body.culture-quiz #culture-opening-rules li {
   padding: clamp(10px, 1.8dvh, 18px) clamp(14px, 2.4vw, 24px);
-  border: 1px solid var(--cg-line-soft);
-  border-radius: 12px;
-  background: var(--cg-panel);
+  border: var(--bq-stroke) solid var(--bq-stroke-color); /* bordo spesso: la scheda si stacca dal fondo crema */
+  border-radius: var(--bq-radius-m);
+  background: var(--bq-surface-2);
+  box-shadow: var(--bq-shadow-pop);
   color: var(--cg-ink);
   font-size: clamp(.95rem, min(2.4vw, 2.6dvh), max(1.5rem, 2.2dvh));
   line-height: 1.3;
@@ -2058,15 +2014,17 @@ body.culture-quiz .culture-opening-icon {
   place-items: center;
   width: max(52px, 9.5dvh);
   aspect-ratio: 1;
-  border: 2px solid var(--cg-accent);
+  border: var(--bq-stroke) solid var(--bq-stroke-color);
   border-radius: 50%;
+  background: var(--bq-accent);
+  box-shadow: var(--bq-shadow-pop);
   animation: vault-dial-lock .7s var(--cg-motion) both;
 }
 body.culture-quiz .culture-opening-icon::before {
   content: '';
   width: 48%;
   height: 48%;
-  background: var(--cg-accent);
+  background: var(--bq-stroke-color);
   mask: var(--opening-icon) center / contain no-repeat;
 }
 body.culture-quiz[data-opening] :is(#question, #chronology-stage, #meadow-stage, #vault-stage, #results) { display: none !important; }

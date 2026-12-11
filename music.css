@@ -1,7 +1,8 @@
 /* Manche 10 "Moooseca!": giradischi, strumenti che entrano uno alla volta, ricerca della canzone sul telefono. Logica in music.js. */
 #music-stage {
-  --bg: #0e0e0f; --s1: #171718; --s2: #222224; --s3: #2e2e31; --tx: #f4f4f1; --mu: #a5a5a1;
-  --ac: #1fdf64; --ac-ink: #06210f; --warm: #ffb547; --ease: cubic-bezier(.16, 1, .3, 1);
+  /* fondo crema/giallino e testo cioccolato come il logo; scuri restano solo gli oggetti (giradischi, consolle) */
+  --bg: var(--bq-surface-2); --s1: var(--bq-surface); --s2: var(--bq-surface-3); --s3: var(--bq-cream-line); --tx: var(--bq-text); --mu: var(--bq-text-muted);
+  --scene-accent: #1fdf64; --ac: var(--scene-accent); --ac-ink: #06210f; --warm: var(--bq-accent); --ease: cubic-bezier(.16, 1, .3, 1);
   grid-area: stage;
   position: relative;
   display: grid;
@@ -10,8 +11,10 @@
   gap: clamp(10px, 1.8svh, 18px);
   min-height: 0;
   padding: clamp(12px, 2svh, 22px);
-  border-radius: 22px;
-  background: radial-gradient(120% 80% at 50% 0%, #1c2a20, var(--bg) 60%);
+  border-radius: var(--bq-radius-xl);
+  border: var(--bq-stroke) solid var(--bq-stroke-color);
+  box-shadow: var(--bq-shadow-pop-lg);
+  background: radial-gradient(120% 80% at 50% 0%, var(--bq-cream-2), color-mix(in srgb, var(--bq-honey) 30%, var(--bq-cream)) 75%);
   color: var(--tx);
   font-family: var(--cg-text, system-ui);
   text-align: left;
@@ -21,13 +24,10 @@
   column-gap: clamp(24px, 3vw, 48px);
   padding: clamp(18px, 3svh, 32px) clamp(20px, 3vw, 40px);
 }
-.music-quiz .scoreboard #round { display: none; }
 #music-stage svg { width: 1em; height: 1em; }
 
 /* HUD */
 #mu-hud { grid-area: hud; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#music-stage h2#mu-title { margin: 0; font: 900 clamp(1.4rem, 6vw, 2.4rem)/1 var(--cg-title, system-ui); letter-spacing: -.03em; color: var(--tx); }
-#mu-round { font: 700 .55em/1 var(--cg-text, system-ui); color: var(--mu); font-variant-numeric: tabular-nums; }
 #mu-phase { margin: 6px 0 0; color: var(--mu); font: 600 clamp(.9rem, 3.6vw, 1.1rem)/1.3 var(--cg-text, system-ui); }
 #mu-score { font-weight: 700; color: var(--mu); white-space: nowrap; }
 #mu-score b { font-size: 1.5rem; font-weight: 900; color: var(--tx); font-variant-numeric: tabular-nums; }
@@ -42,7 +42,7 @@
   font-weight: 600; transition: background .4s, color .4s, transform .5s var(--ease);
 }
 #mu-layers li::before { content: counter(l); font-variant-numeric: tabular-nums; font-weight: 800; width: 1.2em; opacity: .7; }
-#mu-layers li.locked { background: transparent; box-shadow: inset 0 0 0 1px var(--s2); color: #6b6b68; }
+#mu-layers li.locked { background: transparent; box-shadow: inset 0 0 0 1px var(--s3); color: var(--mu); }
 #mu-layers li.done { color: var(--tx); }
 #mu-layers li.now { background: var(--ac); color: var(--ac-ink); font-weight: 800; transform: scale(1.03); }
 #mu-layers li.now::after { content: ""; margin-left: auto; width: 16px; height: 14px; background: linear-gradient(currentColor 0 0) 0 100%/3px 40% no-repeat, linear-gradient(currentColor 0 0) 6px 100%/3px 100% no-repeat, linear-gradient(currentColor 0 0) 12px 100%/3px 60% no-repeat; animation: mu-eq .9s ease-in-out infinite alternate; }
@@ -91,8 +91,8 @@
 #mu-time i::after { content: ""; position: absolute; inset: 0; background: var(--tx); transform-origin: left; transform: scaleX(var(--p, 0)); border-radius: 3px; }
 #mu-time.live i::after { background: var(--ac); }
 #mu-time.write i::after { background: var(--warm); }
-#mu-time.write::before { content: "Scrivi"; color: var(--warm); font-weight: 800; }
-#mu-time span { font-weight: 700; color: var(--mu); min-width: 3.2em; text-align: right; }
+#mu-time.write::before { content: "Scrivi"; color: var(--bq-text); font-weight: 800; }
+#mu-time span { min-width: 3.2em; }
 
 #mu-reveal { text-align: center; display: grid; gap: .3rem; justify-items: center; animation: mu-rise .7s var(--ease); }
 #mu-reveal .t { margin: 0; font: 900 clamp(1.5rem, 3.4vw, 3rem)/1.05 var(--cg-title, system-ui); letter-spacing: -.03em; text-wrap: balance; }
@@ -106,14 +106,14 @@
 #mu-board .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--s3); transition: background .3s, transform .3s var(--ease); }
 #mu-board .dot.sent { background: var(--tx); transform: scale(1.3); }
 #mu-board .dot.ok { background: var(--ac); }
-#mu-board .gain { color: var(--ac); font-size: .85rem; animation: mu-pop .5s var(--ease); }
+#mu-board .gain { color: var(--bq-text); font-size: .85rem; animation: mu-pop .5s var(--ease); }
 @keyframes mu-pop { from { transform: scale(.6); opacity: 0; } }
 
 /* 3-2-1 e popup "on fire" */
 #mu-count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 5; }
 #mu-count:empty { display: none; }
-#mu-count b { font: 900 min(30vh, 40vw)/1 var(--cg-title, system-ui); letter-spacing: -.04em; text-shadow: 0 10px 40px #000; animation: mu-tick .9s var(--ease) both; }
-#mu-count b.go { color: var(--ac); font-size: min(22vh, 26vw); }
+#mu-count b { font: 400 min(30vh, 40vw)/1 var(--bq-font-title); color: var(--bq-accent); -webkit-text-stroke: .06em var(--bq-stroke-color); paint-order: stroke fill; animation: mu-tick .9s var(--ease) both; }
+#mu-count b.go { font-size: min(22vh, 26vw); }
 @keyframes mu-tick { 0% { transform: scale(1.8); opacity: 0; filter: blur(12px); } 25% { transform: scale(1); opacity: 1; filter: blur(0); } 80% { opacity: 1; } 100% { transform: scale(.85); opacity: 0; } }
 #mu-fire {
   position: absolute; left: 50%; top: 12px; z-index: 6; display: flex; align-items: center; gap: .7rem;
@@ -139,13 +139,13 @@
 .player #music-stage[data-done] #mu-answer { display: none; }
 .player #music-stage[data-done] { grid-template-rows: auto auto auto minmax(0, 1fr) 0; }
 #mu-msg p { margin: 0; }
-#mu-msg .pts { font: 900 clamp(3rem, 18vw, 5rem)/1 var(--cg-title, system-ui); color: var(--ac); letter-spacing: -.04em; animation: mu-land 1.8s var(--ease) both; }
-#mu-msg .medal { display: inline-flex; align-items: center; gap: .4rem; background: var(--tx); color: var(--bg); font-weight: 800; padding: .4rem .9rem; border-radius: 999px; animation: mu-pop .6s .25s var(--ease) both; }
+#mu-msg .pts { font: 400 clamp(3rem, 18vw, 5rem)/1 var(--bq-font-title); color: var(--bq-accent); -webkit-text-stroke: .08em var(--bq-stroke-color); paint-order: stroke fill; letter-spacing: -.04em; animation: mu-land 1.8s var(--ease) both; }
+#mu-msg .medal { display: inline-flex; align-items: center; gap: .4rem; background: var(--bq-accent); color: var(--bq-text); border: var(--bq-stroke-thin) solid var(--bq-stroke-color); font-weight: 800; padding: .4rem .9rem; border-radius: 999px; animation: mu-pop .6s .25s var(--ease) both; }
 #mu-msg .big { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
 #mu-msg .sub { color: var(--mu); font-weight: 600; text-wrap: balance; }
-#mu-msg .cover { width: min(36vw, 18svh); aspect-ratio: 1; border-radius: 10px; object-fit: cover; box-shadow: 0 16px 30px -12px #000; animation: mu-pop .6s var(--ease); }
-#mu-msg .countdown { font: 900 6rem/1 var(--cg-title, system-ui); animation: mu-tick .9s var(--ease) both; }
-#mu-msg .countdown.go { color: var(--ac); font-size: 4rem; }
+#mu-msg .cover { width: min(36vw, 18svh); aspect-ratio: 1; border-radius: 10px; object-fit: cover; box-shadow: var(--bq-shadow-pop); animation: mu-pop .6s var(--ease); }
+#mu-msg .countdown { font: 400 6rem/1 var(--bq-font-title); color: var(--bq-accent); -webkit-text-stroke: .06em var(--bq-stroke-color); paint-order: stroke fill; animation: mu-tick .9s var(--ease) both; }
+#mu-msg .countdown.go { font-size: 4rem; }
 @keyframes mu-land { 0% { transform: translateY(30px) scale(.6); opacity: 0; } 40% { transform: translateY(0) scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 
 #mu-answer { grid-area: answer; display: grid; gap: .7rem; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -171,23 +171,17 @@
 #mu-suggest b, #mu-suggest span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #mu-suggest span { color: var(--mu); font-size: .88rem; font-weight: 600; }
 #mu-suggest .empty { display: block; color: var(--mu); padding: .8rem; cursor: default; }
-#mu-send { width: 100%; border: 0; border-radius: 999px; padding: 1rem; background: var(--ac); color: var(--ac-ink); font: 800 1.15rem/1 var(--cg-text, system-ui); cursor: pointer; transition: transform .2s var(--ease); }
-#mu-send:active:not(:disabled) { transform: scale(.97); }
-#mu-send:disabled { background: var(--s3); color: var(--mu); cursor: default; }
-
-#mu-burst { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
-#mu-burst svg { position: absolute; left: 50%; top: 45%; width: 1.6rem; height: 1.6rem; color: var(--ac); animation: mu-fly 1.6s var(--ease) forwards; }
-@keyframes mu-fly { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); opacity: 0; } }
+#mu-send { width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   #music-stage *, #music-stage *::before, #music-stage *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
 /* Apertura: Biscotto direttore d'orchestra a sinistra, il 3-2-1 resta libero al centro */
-.mu-maestro { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 12px; padding: 0 0 clamp(20px, 6svh, 60px) clamp(20px, 5vw, 80px); border-radius: inherit; background: radial-gradient(90% 90% at 18% 70%, #263a2d, var(--bg) 70%); pointer-events: none; }
+.mu-maestro { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 12px; padding: 0 0 clamp(20px, 6svh, 60px) clamp(20px, 5vw, 80px); border-radius: inherit; background: radial-gradient(90% 90% at 18% 70%, var(--bq-cream-2), var(--bq-surface) 70%); pointer-events: none; }
 .mu-maestro canvas { width: clamp(110px, 24svh, 260px); height: auto; image-rendering: pixelated; }
-.mu-say { position: relative; margin: 0; max-width: min(24vw, 22ch); padding: 10px 14px; border-radius: 14px; background: var(--tx); color: var(--bg); font: 800 clamp(.95rem, 1.5vw, 1.4rem)/1.25 var(--cg-text, system-ui); text-wrap: balance; overflow-wrap: anywhere; }
-.mu-say::after { content: ""; position: absolute; top: 100%; left: 36px; border: 9px solid transparent; border-top-color: var(--tx); border-bottom: 0; }
+.mu-say { position: relative; margin: 0; max-width: min(24vw, 22ch); padding: 10px 14px; border-radius: 14px; background: var(--bq-surface-2); color: var(--bq-text); border: var(--bq-stroke-thin) solid var(--bq-stroke-color); font: 800 clamp(.95rem, 1.5vw, 1.4rem)/1.25 var(--cg-text, system-ui); text-wrap: balance; overflow-wrap: anywhere; }
+.mu-say::after { content: ""; position: absolute; top: 100%; left: 36px; border: 9px solid transparent; border-top-color: var(--bq-stroke-color); border-bottom: 0; }
 
 /* Biscotto DJ: maxischermo = sotto l'elenco strumenti (cella "dj"); telefono = a destra dell'intestazione */
 .mu-dj { grid-area: dj; position: relative; z-index: 2; justify-self: start; align-self: end; width: min(100%, 48svh); aspect-ratio: 1.47; pointer-events: none; }
@@ -196,8 +190,9 @@
 .mu-dk { height: 78%; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#ffffff40 0 6%, #0000 6% 50%, #ffffff26 50% 56%, #0000 56%), radial-gradient(circle, #e6399b 0 15%, #0b0b0d 16% 100%); box-shadow: 0 0 0 2px #4a4456; will-change: transform; }
 .mu-mix { height: 70%; width: 24%; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 8%; border-radius: 6px; background: #0e0c13; }
 .mu-mix b { width: 16%; height: 78%; border-radius: 2px; background: linear-gradient(#e6399b, var(--warm) 45%, var(--ac)); transform-origin: bottom; transform: scaleY(.3); }
-.mu-dj-say { position: absolute; left: 0; top: 2%; z-index: 3; margin: 0; max-width: 50%; padding: .45em .75em; border-radius: 12px; background: var(--tx); color: var(--bg); font: 800 clamp(.8rem, 1.2vw, 1.1rem)/1.2 var(--cg-text, system-ui); opacity: 0; text-wrap: balance; }
-.mu-dj-say::after { content: ""; position: absolute; left: 70%; top: 100%; border: 7px solid transparent; border-top-color: var(--tx); border-bottom: 0; }
+.mu-dj-say { position: absolute; left: 0; top: 2%; z-index: 3; margin: 0; max-width: 50%; padding: .45em .75em; border-radius: 12px; background: var(--bq-surface-2); color: var(--bq-text); border: var(--bq-stroke-thin) solid var(--bq-stroke-color); font: 800 clamp(.8rem, 1.2vw, 1.1rem)/1.2 var(--cg-text, system-ui); opacity: 0; text-wrap: balance; }
+.mu-dj-say::after { content: ""; position: absolute; left: 70%; top: 100%; border: 7px solid transparent; border-top-color: var(--bq-stroke-color); border-bottom: 0; }
 .player .mu-dj { grid-area: hud; justify-self: end; align-self: end; width: 140px; }
 .player .mu-dj-say { display: none; }
 .player #mu-hud { padding-right: 144px; }
+.player #mu-phase { display: none; } /* il telefono lo dice già in grande (#mu-msg) */

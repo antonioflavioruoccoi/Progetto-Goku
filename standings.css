@@ -1,10 +1,9 @@
 /* Classifica di fine manche: cabinato da slot a tutto schermo sopra il quiz (bozza mockup/casino.html, "Tra le manche").
    Logica in standings.js. Palette del Gran finale (finale.css). */
-@font-face { font-family: Monoton; src: url("/assets/fonts/monoton.woff2") format("woff2"); font-display: swap; }
 #standings {
-  --night: #0f1629; --ink: #fff6e6; --muted: #cdbfa8; --gold: #e8cb77; --gold-hi: #fff2c4; --cookie: #e9a94f;
-  --choc: #3a1d10; --cream: #fff4dc; --good: #52cc8d; --bad: #ef7474; --red-lo: #5a0614; --felt: #0b5a31; --felt-hi: #138a4a;
-  --title: var(--cg-title, 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif);
+  --night: var(--bq-surface); --ink: var(--bq-text); --muted: var(--bq-text-muted); --gold: var(--bq-accent); --gold-hi: color-mix(in srgb, var(--bq-accent) 40%, var(--bq-paper)); --cookie: var(--bq-accent-deep);
+  --choc: var(--bq-stroke-color); --cream: var(--bq-paper); --good: var(--bq-correct); --bad: var(--bq-wrong); --red-lo: #5a0614; --felt: #0b5a31; --felt-hi: #138a4a;
+  --title: var(--cg-title, var(--bq-font-title));
   position: fixed; inset: 0; z-index: 880; overflow: hidden;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: clamp(8px, 1.6vh, 18px);
   padding: max(14px, env(safe-area-inset-top)) clamp(10px, 3vw, 48px) max(12px, env(safe-area-inset-bottom));

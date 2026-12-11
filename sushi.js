@@ -1,7 +1,7 @@
 // Manche 7 di Cultura generale: "All you can quiz". Un nastro di sushi porta parole: servile al tavolo giusto.
 // app.js chiama window.goSushi (a ogni aggiornamento dello stato) e window.goSushiTick (10 volte al secondo).
 // Il nastro si calcola dal tempo del server: telefoni e maxischermo vedono gli stessi piatti nello stesso momento.
-import { h, makeOnce, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
+import { bqReward, h, makeOnce, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
 const A = "/assets/sushi/";
 const stage = document.getElementById("sushi-stage");
 const img = (name, cls, alt = "") => { const n = h("img", cls); n.src = A + name + ".png"; n.alt = alt; n.draggable = false; return n; };
@@ -58,7 +58,7 @@ for (const [x, name, s] of [[296, "lampada-gialla", 4], [916, "lampada-rossa", 4
   lamp.append(h("i"), img(name)); hall.append(lamp);
 }
 const neon = h("div", "ayc-neon");
-neon.append(h("span", "ayc-neon-a", "All you can"), h("span", "ayc-neon-b", "QUIZ"));
+neon.append(h("span", "ayc-neon-a", "Sushi"), h("span", "ayc-neon-b", "BAR")); // il nome della manche è già nella cornice
 const orders = h("div", "ayc-orders");
 const orderCards = [0, 1, 2].map((t) => {
   const c = h("div", "ayc-order"); c.style.animationDelay = `${-2 * t}s`;
@@ -76,7 +76,7 @@ const bubble = h("div", "ayc-bubble");
 const bubbleText = h("p"), bubbleSub = h("small");
 bubble.append(bubbleText, bubbleSub);
 const plaque = h("div", "ayc-plaque");
-const waveNode = h("span"), timeNode = h("strong");
+const waveNode = h("span"), timeNode = h("strong", "bq-timer");
 plaque.append(waveNode, timeNode);
 const speed = h("div", "ayc-speed");
 const bar = h("i"), speedLabel = h("small");
@@ -212,7 +212,7 @@ function renderIntro(s, untilStart) {
 /* ---------- Telefono: nastro, tre tavoli, conto ---------- */
 const phone = h("div", "ayc-phone");
 const pHud = h("div", "ayc-hud");
-const pWave = h("span"), pBar = h("i"), pTime = h("strong");
+const pWave = h("span"), pBar = h("i"), pTime = h("strong", "bq-timer");
 const pBarBox = h("span", "ayc-hud-bar"); pBarBox.append(pBar);
 pHud.append(pWave, pBarBox, pTime);
 const phoneBelt = h("div", "ayc-belt");
@@ -355,6 +355,8 @@ function renderCover(s, k) {
   if (k.solution) {
     const card = h("div", "ayc-cover-card");
     const m = k.mine;
+    // premio comune a fine ondata: 9 ordini giusti su 12 = esatto
+    once(`reward:${roundKey}`, () => bqReward({ kind: m.right >= 9 ? "esatto" : m.right ? "quasi" : "mancato", points: m.points }));
     card.append(h("small", "", `FINE ONDATA ${s.room.round}`), h("strong", "", `${m.points} punti`));
     const list = h("ul");
     for (const b of k.badges) list.append(h("li", "", b));

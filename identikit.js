@@ -2,7 +2,7 @@
 // app.js chiama window.goIdentikit (a ogni aggiornamento dello stato) e window.goIdentikitTick (10 volte al secondo).
 // Tutti i tempi vengono dal server (remaining/untilStart calcolati da app.js con server_now): schermo e telefoni vanno insieme.
 import { createSprite } from "./mascot.js";
-import { calm, h, makeOnce, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
+import { bqReward, calm, h, makeOnce, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
 
 const stage = document.getElementById("identikit-stage");
 const worth = (clues) => (6 - Math.min(5, Math.max(1, clues))) * 50;
@@ -22,7 +22,7 @@ const screen = h("div", "ik-screen");
 const meter = h("div", "ik-meter");
 for (let cm = 200; cm >= 140; cm -= 10) meter.append(h("span", "", String(cm)));
 const tape = h("div", "ik-tape");
-tape.append(h("span", "", "IDENTIKIT"));
+tape.append(h("span", "", "NON OLTREPASSARE")); // il nome della manche è già nella cornice
 const progress = h("div", "ik-progress");
 progress.append(h("span", "ik-label", "Sospettati"));
 const top = h("div", "ik-top");
@@ -97,7 +97,7 @@ const input = h("input");
 Object.assign(input, { id: "identikit-input", maxLength: 80, autocomplete: "off", spellcheck: false, placeholder: "Scrivi il nome", enterKeyHint: "send" });
 input.setAttribute("autocapitalize", "words");
 label.htmlFor = input.id;
-const send = h("button", "", "Invia");
+const send = h("button", "bq-btn", "Invia");
 form.append(label, input, send);
 const phBadges = h("ul", "ik-ph-badges");
 phone.append(phTop, phClue, phFig, phMsg, form, phBadges);
@@ -244,14 +244,15 @@ function phoneView(s) {
   if (got) {
     msg = `PRESO! +${me.points}${me.first ? " (il più veloce!)" : ""}${revealed ? "" : " · Nascondi la sua identità agli altri fino alla fine del round"}`;
     tone = "good";
-    if (!first && !revealed) vibrate([60, 40, 260]);
+    if (!first && !revealed) bqReward({ kind: "esatto", points: me.points });
   } else if (out) {
     msg = revealed ? `Era ${k.name} · questa volta 0 punti` : "Fuori per questo sospettato. Guarda lo schermo…";
     tone = "bad";
-    if (!first && !revealed) vibrate(90);
+    if (!first) once(`miss:${roundKey}`, () => bqReward({ kind: "mancato" }));
   } else if (revealed) {
     msg = `Era ${k.name} · questa volta 0 punti`;
     tone = "bad";
+    if (!first) once(`miss:${roundKey}`, () => bqReward({ kind: "mancato" }));
   } else if (me.result === "quasi") {
     msg = "Quasi! Controlla come si scrive · nessuna vita persa";
     tone = "warn";

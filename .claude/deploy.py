@@ -8,7 +8,7 @@ Uso:   python3 .claude/deploy.py            -> pubblica i file elencati in .clau
 Come funziona: scarica dal Worker online il codice attuale e le impostazioni, carica i file del sito
 come nuova versione e la rende attiva. La chiave API la mette in automatico l'ambiente (api.cloudflare.com).
 """
-import base64, hashlib, json, mimetypes, os, shutil, subprocess, sys, tempfile
+import base64, hashlib, json, mimetypes, os, shutil, subprocess, sys, tempfile, time
 
 ACCOUNT = "ac9a473c680cccb5a466a6741c94404a"
 WORKER = "dr-goku"
@@ -130,7 +130,13 @@ def main():
                   "-F", f"index.js.map=@{tmp}/index.js.map;type=application/source-map;filename=index.js.map",
                   *[a for m in modules for a in ("-F", f"modules/{m}=@{tmp}/modules/{m};type=application/javascript+module;filename=modules/{m}")]), "creazione versione")
     new_id = new["id"]
-    names = {b["name"] for b in ok(curl(f"{API}/scripts/{WORKER}/versions/{new_id}"), "controllo versione")["resources"]["bindings"]}
+    # Cloudflare a volte non trova subito la versione appena creata: riprovo per qualche secondo
+    for _ in range(5):
+        got = curl(f"{API}/scripts/{WORKER}/versions/{new_id}")
+        if got.get("success"):
+            break
+        time.sleep(3)
+    names = {b["name"] for b in ok(got, "controllo versione")["resources"]["bindings"]}
     if not {"ADMIN_PASSWORD", "ASSETS", "GOKU"} <= names:
         sys.exit(f"STOP: la nuova versione {new_id} non ha tutti i collegamenti ({names}). Non attivata.")
 

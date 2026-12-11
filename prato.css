@@ -2,7 +2,8 @@
    Si appoggia all'Atlante (body.atlas) e ne cambia la tavolozza; scenario e Biscotto li crea prato.js. */
 body.culture-quiz.meadow-quiz {
   --g-grass: #79b86a;
-  --g-deep: #315c43;
+  --scene-accent: #315c43; /* verde del giardino: l'unico colore proprio della manche (fiori e prato sono scenografia) */
+  --g-deep: var(--scene-accent);
   --g-sage: #b6d4a1;
   --g-primula: #f6d76b;
   --g-rosa: #e99aa8;
@@ -11,13 +12,7 @@ body.culture-quiz.meadow-quiz {
   --g-crema: #fff3d9;
   --g-soil: #7a4b32;
   --atlas-paper: var(--g-crema);
-  --atlas-sheet: #fffaf0;
-  --atlas-ink: #1f3a2a;
-  --atlas-red: #b4553a;
   --atlas-teal: var(--g-deep);
-  --cg-muted: #46604e;
-  --cg-line-soft: #c9dcb6;
-  --cg-panel-2: #e7efd6;
   background: linear-gradient(#a9d7e8 0%, #cfe8ea 46%, #e6f1dc 100%) fixed;
 }
 body.meadow-quiz #app { position: relative; z-index: 1; }
@@ -70,12 +65,10 @@ body.meadow-quiz .garden-sky {
 
 /* ---------- Testi e tempo ---------- */
 body.meadow-quiz #meadow-category { color: var(--g-deep); }
-body.meadow-quiz .meadow-heading p { color: #3f5a47; }
-body.meadow-quiz #meadow-progress { height: 6px; background: #ffffff99; box-shadow: inset 0 0 0 1.5px var(--g-deep); }
+body.meadow-quiz .meadow-heading p { color: var(--bq-text-muted); }
+body.meadow-quiz #meadow-progress { height: 6px; background: var(--bq-surface-2); box-shadow: inset 0 0 0 1.5px var(--g-deep); }
 body.meadow-quiz #meadow-progress span { background: linear-gradient(90deg, var(--g-grass), var(--g-primula)); }
 body.meadow-quiz #meadow-stage[data-urgent] #meadow-progress span { background: var(--g-terra); }
-body.meadow-quiz #meadow-clock { color: var(--g-deep); text-shadow: 0 1px 0 #fff8; }
-body.meadow-quiz #meadow-stage[data-urgent] #meadow-clock { color: var(--atlas-red); }
 
 /* ---------- Le risposte: aiuole rialzate su un prato rasato ----------
    bottone .meadow-option = aiuola: .meadow-tuft ×2 (erba oltre il bordo), .meadow-face (cornice di legno,
@@ -294,12 +287,6 @@ body.meadow-quiz #meadow-options > .meadow-option[data-result="bomb"] .meadow-de
 .meadow-flower[data-boom] .meadow-mine-light { animation: garden-blink .5s steps(2, jump-none) infinite; }
 body.meadow-quiz .meadow-burst { fill: #f6d76b; stroke: #b4553a; stroke-width: 1.6; }
 
-/* ---------- Pulsanti ---------- */
-body.meadow-quiz #app #meadow-send { border-color: var(--g-deep); background: var(--g-deep); color: var(--g-crema); box-shadow: 0 4px 0 #1b3325; }
-body.meadow-quiz #app #meadow-send:hover:enabled { background: #264a35; border-color: #264a35; }
-body.meadow-quiz #app #meadow-send:active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 #1b3325; }
-body.meadow-quiz #app #meadow-clear { border-color: var(--g-deep); background: var(--g-crema); color: var(--g-deep); }
-
 /* ---------- Biscotto giardiniere: striscia in alto (telefono), sul colle nel diorama (host) ---------- */
 .garden-host {
   display: flex;
@@ -313,13 +300,13 @@ body.meadow-quiz #app #meadow-clear { border-color: var(--g-deep); background: v
   min-width: 0;
   margin: 0;
   padding: 5px 11px;
-  border: 2px solid var(--g-deep);
+  border: var(--bq-stroke-thin) solid var(--bq-stroke-color);
   border-radius: 14px;
-  background: #fffaf0;
-  color: #1f3a2a;
-  font: 700 clamp(1.05rem, 4.4vw, 1.3rem)/1.05 'Caveat', 'Segoe Print', cursive;
+  background: var(--bq-surface-2);
+  color: var(--bq-text);
+  font: 700 clamp(1.05rem, 4.4vw, 1.3rem)/1.05 var(--bq-font-text);
   text-wrap: balance;
-  box-shadow: 0 3px 0 #315c4333;
+  box-shadow: var(--bq-shadow-pop);
 }
 .garden-say::before {
   content: '';
@@ -328,9 +315,9 @@ body.meadow-quiz #app #meadow-clear { border-color: var(--g-deep); background: v
   top: 50%;
   width: 12px;
   height: 12px;
-  border: solid var(--g-deep);
+  border: solid var(--bq-stroke-color);
   border-width: 0 0 2px 2px;
-  background: #fffaf0;
+  background: var(--bq-surface-2);
   translate: 0 -50%;
   rotate: 45deg;
 }
@@ -349,7 +336,7 @@ body.meadow-quiz #meadow-phase:empty, body.meadow-quiz #meadow-meta > div:not(.g
 /* schermo grande: al posto del diorama, Biscotto che cura il suo orto */
 body.meadow-quiz #meadow-scene { grid-template-rows: minmax(0, 1fr) auto; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 body.meadow-quiz #meadow-scene > .meadow-world { display: none; }
-#meadow-scene > .garden-host { flex-direction: column; align-items: stretch; justify-content: center; margin-bottom: clamp(12px, 2.4svh, 24px); padding: clamp(10px, 1.8svh, 18px); border: 2px solid var(--g-deep); border-radius: 18px; background: linear-gradient(var(--g-cielo), var(--g-crema) 70%); box-shadow: 0 4px 0 var(--g-soil); gap: clamp(6px, 1.4svh, 16px); min-height: 0; }
+#meadow-scene > .garden-host { flex-direction: column; align-items: stretch; justify-content: center; margin-bottom: clamp(12px, 2.4svh, 24px); padding: clamp(10px, 1.8svh, 18px); border: var(--bq-stroke) solid var(--bq-stroke-color); border-radius: var(--bq-radius-l); background: linear-gradient(var(--g-cielo), var(--bq-surface) 70%); box-shadow: var(--bq-shadow-pop-lg); gap: clamp(6px, 1.4svh, 16px); min-height: 0; }
 #meadow-scene > .garden-host .garden-say { align-self: center; max-width: 100%; font-size: clamp(1.15rem, 2.7svh, 1.7rem); }
 #meadow-scene > .garden-host .garden-say::before { left: 40%; top: auto; bottom: -8px; translate: -50% 0; rotate: -45deg; }
 .garden-orto { position: relative; flex: 0 1 auto; width: 100%; max-height: 62svh; aspect-ratio: 300 / 260; margin-inline: auto; }
@@ -357,26 +344,14 @@ body.meadow-quiz #meadow-scene > .meadow-world { display: none; }
 .garden-orto > canvas { position: absolute; left: 20%; bottom: 25%; width: 34%; height: auto; aspect-ratio: 48 / 62; image-rendering: pixelated; transform-origin: 50% 100%; }
 .garden-orto .orto-drop { fill: var(--g-cielo); stroke: var(--g-deep); stroke-width: 1; opacity: 0; }
 .garden-orto .orto-sprout { transform-box: fill-box; transform-origin: 50% 100%; }
-body.meadow-quiz #meadow-scene figcaption { border: 2px solid var(--g-deep); border-radius: 16px; background: var(--g-crema); color: var(--g-deep); box-shadow: 0 4px 0 var(--g-soil); }
-body.meadow-quiz #meadow-round { color: var(--atlas-red); }
+body.meadow-quiz #meadow-scene figcaption { border: var(--bq-stroke) solid var(--bq-stroke-color); border-radius: var(--bq-radius-l); background: var(--bq-surface-2); color: var(--bq-text); box-shadow: var(--bq-shadow-pop); }
+body.meadow-quiz #meadow-round { color: var(--bq-text); }
 
 /* ---------- Effetti: zolle, petali, fumo (creati e animati da prato.js con GSAP) ---------- */
 .garden-fx { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
 .garden-bit { position: absolute; top: 0; left: 0; width: 7px; height: 7px; border-radius: 2px; will-change: transform; }
 .garden-bit[data-kind="petal"] { width: 9px; height: 6px; border-radius: 9px 1px; }
 .garden-bit[data-kind="smoke"] { width: 22px; height: 22px; border-radius: 50%; background: #e9e2d4; }
-.garden-badge {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 2px 10px;
-  border: 2px solid var(--g-deep, #315c43);
-  border-radius: 999px;
-  background: #fffaf0;
-  color: #315c43;
-  font: 800 1rem/1.3 'Fraunces', Georgia, serif;
-  white-space: nowrap;
-}
 
 @keyframes garden-drift { from { translate: -30vw 0; } to { translate: 110vw 0; } }
 @keyframes garden-flap { from { scale: 1 1; } to { scale: .25 1; } }

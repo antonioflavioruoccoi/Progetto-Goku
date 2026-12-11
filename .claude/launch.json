@@ -47,7 +47,7 @@
         "wrangler@4",
         "dev",
         "--config",
-        "/private/tmp/claude-501/s/019049077429/scratchpad/wr/wrangler.jsonc",
+        "/private/tmp/claude-501/s/784288551130/scratchpad/wr/wrangler.jsonc",
         "--port",
         "8820",
         "--ip",

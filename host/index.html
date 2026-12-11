@@ -2,14 +2,14 @@
 <script>
   if (location.protocol === 'file:') location.replace('https://dr-goku.antonioflavioruocco-i.workers.dev/play/');
 </script>
-<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../app.css"><script defer src="../assets/vendor/gsap.min.js"></script><script defer src="../assets/vendor/Draggable.min.js"></script><script type="module" src="../app.js"></script><script type="module" src="../cronologia.js"></script><script type="module" src="../musica.js"></script><link rel="stylesheet" href="../museo.css"><script type="module" src="../puzzle.js"></script><link rel="stylesheet" href="../identikit.css"><script type="module" src="../identikit.js"></script><link rel="stylesheet" href="../sushi.css"><script type="module" src="../sushi.js"></script><link rel="stylesheet" href="../flashback.css"><script type="module" src="../flashback.js"></script><link rel="stylesheet" href="../pelo.css"><script type="module" src="../pelo.js"></script><link rel="stylesheet" href="../punti.css"><script defer src="../punti-di-vista/pdv-lib.js"></script><script type="module" src="../punti.js"></script><link rel="stylesheet" href="../music.css"><script type="module" src="../music.js"></script><link rel="stylesheet" href="../cartolina.css"><script type="module" src="../cartolina.js"></script><link rel="stylesheet" href="../bonus.css"><script type="module" src="../bonus.js"></script><link rel="stylesheet" href="../avatar.css"><script type="module" src="../avatar.js"></script><link rel="stylesheet" href="../standings.css"><script type="module" src="../standings.js"></script><link rel="stylesheet" href="../finale.css"><script type="module" src="../finale.js"></script><link rel="stylesheet" href="../sigla.css"><script type="module" src="../sigla.js"></script><link rel="stylesheet" href="../dashboard.css"><script type="module" src="../dashboard.js"></script><link rel="stylesheet" href="../atlante.css"><link rel="stylesheet" href="../cronologia.css"><link rel="stylesheet" href="../prato.css"><script type="module" src="../atlante.js"></script><script type="module" src="../prato.js"></script><script type="module" src="../popolazione.js"></script></head><body class="live-shell"><video id="price-background" aria-hidden="true" muted loop playsinline preload="none" hidden
+<link rel="stylesheet" href="../brand.css"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../app.css"><script defer src="../assets/vendor/gsap.min.js"></script><script defer src="../assets/vendor/Draggable.min.js"></script><script type="module" src="../app.js"></script><script type="module" src="../cronologia.js"></script><script type="module" src="../musica.js"></script><link rel="stylesheet" href="../museo.css"><script type="module" src="../puzzle.js"></script><link rel="stylesheet" href="../identikit.css"><script type="module" src="../identikit.js"></script><link rel="stylesheet" href="../sushi.css"><script type="module" src="../sushi.js"></script><link rel="stylesheet" href="../flashback.css"><script type="module" src="../flashback.js"></script><link rel="stylesheet" href="../pelo.css"><script type="module" src="../pelo.js"></script><link rel="stylesheet" href="../punti.css"><script defer src="../punti-di-vista/pdv-lib.js"></script><script type="module" src="../punti.js"></script><link rel="stylesheet" href="../music.css"><script type="module" src="../music.js"></script><link rel="stylesheet" href="../cartolina.css"><script type="module" src="../cartolina.js"></script><link rel="stylesheet" href="../bonus.css"><script type="module" src="../bonus.js"></script><link rel="stylesheet" href="../avatar.css"><script type="module" src="../avatar.js"></script><link rel="stylesheet" href="../standings.css"><script type="module" src="../standings.js"></script><link rel="stylesheet" href="../finale.css"><script type="module" src="../finale.js"></script><link rel="stylesheet" href="../sigla.css"><script type="module" src="../sigla.js"></script><link rel="stylesheet" href="../dashboard.css"><script type="module" src="../dashboard.js"></script><link rel="stylesheet" href="../atlante.css"><link rel="stylesheet" href="../cronologia.css"><link rel="stylesheet" href="../prato.css"><script type="module" src="../atlante.js"></script><script type="module" src="../prato.js"></script><script type="module" src="../popolazione.js"></script></head><body class="live-shell"><video id="price-background" aria-hidden="true" muted loop playsinline preload="none" hidden
   data-video="/assets/pokeprice/hilda-and-tepig-watching-castelia-city-pokemon-pixel-moewalls-com.mp4"
   data-poster="/assets/pokeprice/castelia-poster.webp"></video><main id="app"><header><h1>Dr. Goku</h1><p id="subtitle">Quiz multiplayer</p></header><nav><a href="../">Quiz originale</a><a href="../play/">Gioca live</a><a href="../host/">Host</a><a href="../admin/">Admin</a><button id="logout" hidden>Esci</button></nav><p id="error" role="alert"></p><p id="notice" role="status"></p>
 <section id="auth" class="panel" hidden><h2>Accesso Admin</h2><form id="password-form"><label>Password amministratore<input id="password" type="password" required autocomplete="current-password"></label><button>Accedi</button></form></section>
 <section id="invite" class="panel" hidden><h2>Invito personale Host</h2><p>Riscatto automatico nel browser corrente. Il link è utilizzabile una sola volta.</p><button id="redeem">Riscatta invito</button></section>
 <section id="dashboard" hidden><section id="admin-tools" class="panel" hidden><h2>Invita un Host</h2><form id="license-form"><label>Nome della licenza<input name="name" maxlength="80" autocomplete="off" placeholder="Es. Serata Pokémon"></label><label>Durata in ore<input name="hours" type="number" min="0.01" step="0.01" max="8760" value="24" required></label><label>Numero totale di stanze<input name="max_rooms" type="number" min="1" max="10000" value="1" required></label><label><input name="quizzes" type="checkbox" value="pokemon" checked> Quiz Pokémon</label><label><input name="quizzes" type="checkbox" value="culture"> Cultura generale</label><button>Genera invito</button></form><div id="invite-result" hidden><label>Link personale (mostrato solo ora)<input id="invite-link" readonly></label><button id="copy-invite">Copia link</button><p>Condividilo manualmente. Se lo perdi, revoca e genera un nuovo invito.</p></div></section><section class="panel"><h2>Licenze Host</h2><details class="dash-drop"><summary>Ultime licenze <span id="licenses-count" class="dash-count">0</span></summary><div id="licenses"></div></details></section><section class="panel"><h2>Crea una stanza</h2><form id="create-form"><label>Quiz<select id="quiz"><option value="pokemon">Pokémon · 3 manche</option><option value="culture">Cultura generale · 11 manche</option></select></label><label class="name-filter-label"><input id="name-filter" type="checkbox" checked> Blocca nickname inappropriati</label><label id="license-select-label">Licenza<select id="license-select"></select></label><button id="create-room">Crea stanza</button></form></section><section class="panel"><h2>Stanze</h2><details class="dash-drop"><summary>Ultime stanze <span id="rooms-count" class="dash-count">0</span></summary><div id="rooms"></div></details></section><section id="feedback-panel" class="panel"><h2>Feedback</h2><details class="dash-drop" id="feedback-drop"><summary>Risposte al sondaggio <span id="feedback-count" class="dash-count">…</span></summary><div id="feedback-list"></div></details></section></section>
 <section id="join-panel" class="panel" hidden><h2>Entra nella partita</h2><form id="join-form"><label>Codice stanza<input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456"></label><label>Nickname<input id="nickname" maxlength="24" required autocomplete="nickname"></label><button>Entra</button></form></section>
-<section id="room" hidden><div class="scoreboard"><span>PIN <strong id="room-code"></strong></span><span id="round"></span><button id="fullscreen">Schermo intero</button></div><div id="culture-opening" class="culture-opening" hidden><span class="culture-opening-icon" aria-hidden="true"></span><p id="culture-opening-step"></p><h2 id="culture-opening-title"></h2><ul id="culture-opening-rules"></ul><p id="culture-opening-wait" role="status"></p></div><section id="lobby" class="panel" hidden><h2>La partita sta per iniziare</h2><div id="lobby-pin"><span>PIN della stanza</span><strong id="big-code"></strong><a id="join-link"></a></div><canvas id="qr" aria-label="QR per partecipare"></canvas><div id="lobby-players"></div></section><section id="question" hidden><div class="timer-row"><span id="population-phase" role="status" hidden></span><div id="timer"><img src="../timerball.png" alt=""><span id="seconds">30s</span></div><span id="paused" hidden>IN PAUSA</span><span id="received"></span><div id="population-progress" aria-hidden="true" hidden><span></span></div></div><div id="card-wrap" class="scene" hidden><div id="card" class="card"><div class="face back"><img src="../da modificare.webp" alt="Dorso della carta"></div><div class="face front"><img id="pokemon" alt="Carta Pokémon"><canvas id="pixels" aria-label="Carta pixelata"></canvas></div></div></div><section id="clue-stage" hidden><img id="professor" src="../assets/pokeindizi/professor.png" alt="Professor Oak, Pokémon Rosso/Blu"><p id="clue-intro">Sono il Professor Oak! Seconda manche: PokéIndizi. Sei Pokémon, tre indizi ciascuno. I punti continuano!</p><div id="clues" aria-live="polite"></div></section><figure id="clue-reveal" hidden><img id="clue-image" alt=""><figcaption id="clue-caption"></figcaption></figure><p id="question-prompt">Guarda la carta sullo schermo del conduttore.</p><section id="culture-stage" class="culture-stage" hidden><h2 id="culture-prompt">Quale nazione ha più abitanti?<small id="population-year"></small></h2><div id="population-match" role="group" aria-label="Scegli quale nazione ha più abitanti"><button id="population-a" class="population-country" type="button"><span class="population-label"><img class="population-flag" alt=""><span class="population-name"></span></span><span class="population-value"></span></button><button id="population-b" class="population-country" type="button"><span class="population-label"><img class="population-flag" alt=""><span class="population-name"></span></span><span class="population-value"></span></button></div><div id="population-countdown" aria-live="polite" hidden><span>Preparati</span><strong></strong></div><div id="population-compare" hidden><div class="population-bar" aria-hidden="true"><span></span><span></span></div><div class="population-bar-labels"><span></span><span></span></div></div><p id="population-score" role="status" hidden></p><p id="population-feedback" role="status"></p></section><form id="answer-form" hidden><img src="../pokeball.webp" alt=""><input id="answer" maxlength="80" required autocomplete="off" spellcheck="false" placeholder="Indovina il Pokémon" aria-label="Nome Pokémon"><button id="submit">Invia</button></form><p id="feedback" role="status"></p></section><section id="price-stage" aria-label="PokéPrice" hidden>
+<section id="room" hidden><div class="scoreboard"><span class="bq-wordmark" aria-hidden="true">BisQuiz</span><span id="manche-name"></span><span class="scoreboard-pin">PIN <strong id="room-code"></strong></span><span id="round"></span><button id="fullscreen">Schermo intero</button></div><div id="culture-opening" class="culture-opening" hidden><span class="culture-opening-icon" aria-hidden="true"></span><p id="culture-opening-step"></p><h2 id="culture-opening-title"></h2><ul id="culture-opening-rules"></ul><p id="culture-opening-wait" role="status"></p></div><section id="lobby" class="panel" hidden><h2>La partita sta per iniziare</h2><div id="lobby-pin"><span>PIN della stanza</span><strong id="big-code"></strong><a id="join-link"></a></div><canvas id="qr" aria-label="QR per partecipare"></canvas><div id="lobby-players"></div></section><section id="question" hidden><div class="timer-row"><span id="population-phase" role="status" hidden></span><div id="timer"><img src="../timerball.png" alt=""><span id="seconds">30s</span></div><span id="paused" hidden>IN PAUSA</span><span id="received"></span><div id="population-progress" aria-hidden="true" hidden><span></span></div></div><div id="card-wrap" class="scene" hidden><div id="card" class="card"><div class="face back"><img src="../da modificare.webp" alt="Dorso della carta"></div><div class="face front"><img id="pokemon" alt="Carta Pokémon"><canvas id="pixels" aria-label="Carta pixelata"></canvas></div></div></div><section id="clue-stage" hidden><img id="professor" src="../assets/pokeindizi/professor.png" alt="Professor Oak, Pokémon Rosso/Blu"><p id="clue-intro">Sono il Professor Oak! Seconda manche: PokéIndizi. Sei Pokémon, tre indizi ciascuno. I punti continuano!</p><div id="clues" aria-live="polite"></div></section><figure id="clue-reveal" hidden><img id="clue-image" alt=""><figcaption id="clue-caption"></figcaption></figure><p id="question-prompt">Guarda la carta sullo schermo del conduttore.</p><section id="culture-stage" class="culture-stage" hidden><h2 id="culture-prompt">Quale nazione ha più abitanti?<small id="population-year"></small></h2><div id="population-match" role="group" aria-label="Scegli quale nazione ha più abitanti"><button id="population-a" class="population-country" type="button"><span class="population-label"><img class="population-flag" alt=""><span class="population-name"></span></span><span class="population-value"></span></button><button id="population-b" class="population-country" type="button"><span class="population-label"><img class="population-flag" alt=""><span class="population-name"></span></span><span class="population-value"></span></button></div><div id="population-countdown" aria-live="polite" hidden><span>Preparati</span><strong></strong></div><div id="population-compare" hidden><div class="population-bar" aria-hidden="true"><span></span><span></span></div><div class="population-bar-labels"><span></span><span></span></div></div><p id="population-score" role="status" hidden></p><p id="population-feedback" role="status"></p></section><form id="answer-form" hidden><img src="../pokeball.webp" alt=""><input id="answer" maxlength="80" required autocomplete="off" spellcheck="false" placeholder="Indovina il Pokémon" aria-label="Nome Pokémon"><button id="submit">Invia</button></form><p id="feedback" role="status"></p></section><section id="price-stage" aria-label="PokéPrice" hidden>
   <div class="price-meta">
     <div id="price-timer" role="timer" aria-label="Tempo residuo"><span id="price-seconds"></span></div>
     <div><p id="price-prompt"></p><p id="price-received"></p></div>
@@ -69,7 +69,7 @@
 <section id="meadow-stage" aria-labelledby="meadow-category" hidden>
   <div id="meadow-meta">
     <div><div id="meadow-phase" role="status"></div><div id="meadow-count"></div></div>
-    <div id="meadow-clock" role="timer" aria-label="Secondi rimanenti"><span id="meadow-seconds"></span><small>s</small></div>
+    <div id="meadow-clock" class="bq-timer" role="timer" aria-label="Secondi rimanenti"><span id="meadow-seconds"></span><small>s</small></div>
     <div id="meadow-progress" aria-hidden="true"><span></span></div>
   </div>
   <p id="meadow-fastest" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span id="meadow-fastest-label">Il più veloce</span><strong id="meadow-fastest-name"></strong><span id="meadow-fastest-bonus"></span></p>
@@ -97,8 +97,8 @@
 </section>
 <section id="puzzle-stage" aria-labelledby="puzzle-title" hidden>
   <div id="puzzle-meta">
-    <div><h2 id="puzzle-title"><span id="puzzle-sign">Sala 3</span> Il Museo <span id="puzzle-round"></span></h2><p id="puzzle-phase" role="status"></p></div>
-    <div id="puzzle-clock" role="timer" aria-label="Secondi rimanenti"><span id="puzzle-seconds"></span><small>s</small></div>
+    <div><h2 id="puzzle-title" class="bq-sr">Il Museo</h2><p id="puzzle-phase" role="status"></p></div>
+    <div id="puzzle-clock" class="bq-timer" role="timer" aria-label="Secondi rimanenti"><span id="puzzle-seconds"></span><small>s</small></div>
     <div id="puzzle-progress" aria-hidden="true"><span></span></div>
   </div>
   <div id="puzzle-hall">
@@ -110,14 +110,13 @@
       <p id="puzzle-rank"><small>Il tuo grado</small><strong id="puzzle-rank-name">Visitatore</strong></p>
       <p id="puzzle-ticket-text" role="status"></p>
       <ol id="puzzle-collection" aria-label="La tua collezione" hidden></ol>
-      <p id="puzzle-rewards" aria-hidden="true"><span id="puzzle-stamp"></span><span id="puzzle-medal">Prima visione</span></p>
+      <p id="puzzle-rewards" aria-hidden="true"><span id="puzzle-medal">Prima visione</span></p>
     </div>
-    <div id="puzzle-burst" aria-hidden="true"></div>
   </div>
   <div id="puzzle-bottom">
     <div id="puzzle-guide"></div>
     <p id="puzzle-first" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span id="puzzle-first-text"></span></p>
-    <form id="puzzle-form" hidden><input id="puzzle-input" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Titolo del quadro o pittore" aria-label="La tua risposta"><button id="puzzle-send">Indovina</button></form>
+    <form id="puzzle-form" hidden><input id="puzzle-input" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Titolo del quadro o pittore" aria-label="La tua risposta"><button id="puzzle-send" class="bq-btn">Indovina</button></form>
     <div id="puzzle-tries" aria-label="Tentativi"><span></span><span></span><span></span></div>
     <p id="puzzle-feedback" role="status"></p>
     <p id="puzzle-count"></p>
@@ -127,8 +126,8 @@
 <section id="sushi-stage" aria-label="All you can quiz" hidden></section>
 <section id="flashback-stage" aria-labelledby="fb-title" hidden>
   <div id="fb-hud">
-    <div><h2 id="fb-title">Flashback <span id="fb-round"></span></h2><p id="fb-phase" role="status"></p></div>
-    <div id="fb-clock" role="timer" aria-label="Secondi rimanenti"><span id="fb-seconds"></span><small>s</small></div>
+    <div><h2 id="fb-title" class="bq-sr">Flashback <span id="fb-round"></span></h2><p id="fb-phase" role="status"></p></div>
+    <div id="fb-clock" class="bq-timer" role="timer" aria-label="Secondi rimanenti"><span id="fb-seconds"></span><small>s</small></div>
     <div id="fb-progress" aria-hidden="true"><span></span></div>
   </div>
   <div id="fb-desk">
@@ -138,7 +137,6 @@
       <p id="fb-sub" class="fb-sub"></p>
       <p id="fb-date" class="fb-date"></p>
       <div class="fb-cols" aria-hidden="true"><i></i><i></i><i></i></div>
-      <p id="fb-stamp" class="fb-stamp" hidden></p>
     </article>
   </div>
   <div id="fb-timeline"><div id="fb-axis" role="img"></div></div>
@@ -146,7 +144,7 @@
     <output id="fb-year" for="fb-range">1900</output>
     <input id="fb-range" type="range" min="1600" max="2026" step="1" value="1900" aria-label="Anno">
     <div id="fb-steps"><button type="button" data-step="-10">−10</button><button type="button" data-step="-1">−1</button><button type="button" data-step="1">+1</button><button type="button" data-step="10">+10</button></div>
-    <button id="fb-send" type="button">Invia</button>
+    <button id="fb-send" class="bq-btn" type="button">Invia</button>
     <p id="fb-done"><b id="fb-sent-year"></b><span>Anno inviato<small>Aspetta la soluzione sul maxischermo</small></span></p>
   </div>
   <p id="fb-result" role="status"></p>
@@ -156,8 +154,8 @@
 </section>
 <section id="punti-stage" aria-labelledby="pv-title" hidden>
   <div id="pv-hud">
-    <div><h2 id="pv-title">Punti di vista <span id="pv-round"></span></h2><p id="pv-phase" role="status"></p></div>
-    <div id="pv-clock" role="timer" aria-label="Secondi rimanenti"><span id="pv-seconds"></span><small>s</small></div>
+    <div><h2 id="pv-title" class="bq-sr">Punti di vista <span id="pv-round"></span></h2><p id="pv-phase" role="status"></p></div>
+    <div id="pv-clock" class="bq-timer" role="timer" aria-label="Secondi rimanenti"><span id="pv-seconds"></span><small>s</small></div>
     <div id="pv-progress" aria-hidden="true"><span></span></div>
   </div>
   <div id="pv-view" role="img" aria-label="Le due sagome sulla stessa scala">
@@ -170,18 +168,18 @@
   <div id="pv-picker">
     <p id="pv-est"><span id="pv-est-l">La tua stima</span><b id="pv-est-v"></b></p>
     <div id="pv-slider"><button type="button" id="pv-minus" aria-label="Più piccola">−</button><input id="pv-range" type="range" min="0" max="1000" value="500" aria-label="Grandezza della sagoma rosa"><button type="button" id="pv-plus" aria-label="Più grande">+</button></div>
-    <button id="pv-send" type="button">Invia</button>
+    <button id="pv-send" class="bq-btn" type="button">Invia</button>
   </div>
   <div id="pv-result" role="status" hidden></div>
   <div id="pv-side"><p id="pv-count"></p><div id="pv-verdict" hidden><p class="truth"></p><p class="note"></p></div><ol id="pv-board" aria-label="Classifica del paragone"></ol></div>
   <div id="pv-fx" aria-hidden="true"></div>
 </section>
 <section id="music-stage" aria-labelledby="mu-title" hidden>
-  <div id="mu-hud"><div><h2 id="mu-title">Moooseca! <span id="mu-round"></span></h2><p id="mu-phase" role="status"></p></div><p id="mu-score"><b id="mu-points">0</b> punti</p></div>
+  <div id="mu-hud"><div><h2 id="mu-title" class="bq-sr">Moooseca! <span id="mu-round"></span></h2><p id="mu-phase" role="status"></p></div><p id="mu-score"><b id="mu-points">0</b> punti</p></div>
   <ol id="mu-layers" aria-label="Strumenti"></ol>
   <div id="mu-deck">
     <div class="mu-tt" aria-hidden="true"><div class="mu-platter"><div class="mu-disc"><div class="mu-label"><span>Moooseca!</span></div></div><div class="mu-sheen"></div></div><div class="mu-arm"><i></i></div><div class="mu-knob"></div></div>
-    <div id="mu-time" role="timer"><i></i><span></span></div>
+    <div id="mu-time" role="timer"><i></i><span class="bq-timer"></span></div>
     <div id="mu-reveal" hidden><p class="t"></p><p class="a"></p></div>
   </div>
   <div id="mu-msg" role="status"></div>
@@ -192,19 +190,18 @@
       <input id="mu-q" type="search" placeholder="Cerca titolo o artista" autocomplete="off" enterkeyhint="search" aria-label="Cerca la canzone" aria-controls="mu-suggest" disabled>
       <button type="button" id="mu-clear" aria-label="Cancella" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 7l10 10M17 7 7 17"/></svg></button>
     </div>
-    <button id="mu-send" disabled>Invia</button>
+    <button id="mu-send" class="bq-btn" disabled>Invia</button>
   </form>
   <ol id="mu-board" aria-label="Chi ha indovinato"></ol>
   <div id="mu-count" aria-hidden="true"></div>
   <div id="mu-fire" role="status"></div>
-  <div id="mu-burst" aria-hidden="true"></div>
   <button id="mu-audio" type="button" hidden>Attiva l'audio</button>
 </section>
 <section id="cartolina-stage" aria-labelledby="ct-title" hidden>
   <div id="ct-hud">
-    <div><h2 id="ct-title">Cartolina dal passato <span id="ct-round"></span></h2><p id="ct-phase" role="status"></p></div>
+    <div><h2 id="ct-title" class="bq-sr">Cartolina dal passato <span id="ct-round"></span></h2><p id="ct-phase" role="status"></p></div>
     <p id="ct-me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 0 12 0V3H6z"/><path d="M4 22h16M10 14.7V18M14 14.7V18"/></svg><b id="ct-score">0</b></p>
-    <div id="ct-clock" role="timer" aria-label="Secondi rimanenti"><span id="ct-seconds"></span><small>s</small></div>
+    <div id="ct-clock" class="bq-timer" role="timer" aria-label="Secondi rimanenti"><span id="ct-seconds"></span><small>s</small></div>
     <div id="ct-progress" aria-hidden="true"><span></span></div>
   </div>
   <div id="ct-board">
@@ -228,7 +225,7 @@
       <div id="ct-steps"><button type="button" data-step="-10">−10</button><button type="button" data-step="-1">−1</button><button type="button" data-step="1">+1</button><button type="button" data-step="10">+10</button></div>
     </div>
     <p id="ct-era"></p>
-    <button id="ct-send" type="button" disabled>Invia</button>
+    <button id="ct-send" class="bq-btn" type="button" disabled>Invia</button>
     <div id="ct-result" role="status" hidden></div>
   </div>
   <p id="ct-count"></p>
@@ -240,7 +237,7 @@
 <section id="vault-stage" aria-labelledby="vault-title" hidden>
   <div class="vault-header">
     <div class="vault-brand">
-      <strong id="vault-title">Per un pelo</strong>
+      <strong id="vault-title" class="bq-sr">Per un pelo</strong>
       <span id="vault-round"></span>
     </div>
     <div id="vault-audio"></div>

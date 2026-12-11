@@ -1,6 +1,7 @@
-/* Cartolina dal passato: cartina "atlante notturno" (MapLibre + OpenFreeMap), pin e linee di posta aerea. */
+/* Cartolina dal passato: cartina color carta (MapLibre + OpenFreeMap), pin e linee di posta aerea. */
 (() => {
-const C = { land: "#1b2440", water: "#0a1020", ice: "#2a3762", line: "#45557c", gold: "#e8cb77", ink: "#f1f5ff", muted: "#aab7d2", bg: "#0f1629" };
+// cartina color carta nei colori del logo BisQuiz (crema, miele, cioccolato)
+const C = { land: "#fff8e8", water: "#ecd6a4", ice: "#ffffff", line: "#c9ab8a", gold: "#f2c04a", ink: "#603030", muted: "#7a5a4a", bg: "#fbefd4" };
 const NAME = ["coalesce", ["get", "name:it"], ["get", "name_int"], ["get", "name"]];
 const FONT = ["Noto Sans Regular"], BOLD = ["Noto Sans Bold"];
 
@@ -14,17 +15,17 @@ function style(detail) {
     { id: "states", type: "line", source: "t", "source-layer": "boundary", minzoom: 4, filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
       paint: { "line-color": C.line, "line-width": 0.6, "line-dasharray": [3, 2] } },
     { id: "borders", type: "line", source: "t", "source-layer": "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
-      paint: { "line-color": C.gold, "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 6, 1.3] } },
+      paint: { "line-color": C.muted, "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 6, 1.3] } },
   ];
   if (detail) layers.push(
-    { id: "urban", type: "fill", source: "t", "source-layer": "landuse", minzoom: 8, filter: ["in", ["get", "class"], ["literal", ["residential", "commercial", "industrial"]]], paint: { "fill-color": "#212b4b" } },
+    { id: "urban", type: "fill", source: "t", "source-layer": "landuse", minzoom: 8, filter: ["in", ["get", "class"], ["literal", ["residential", "commercial", "industrial"]]], paint: { "fill-color": "#f6e6c4" } },
     { id: "roads", type: "line", source: "t", "source-layer": "transportation", minzoom: 6,
       filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "minor", "rail"]]],
-      paint: { // strade grandi d'oro, come le luci di una città di notte vista dall'alto
-        "line-color": ["match", ["get", "class"], ["motorway", "trunk", "primary"], C.gold, "secondary", "#b9a56a", "#4a5a8a"],
+      paint: { // strade grandi color miele, come sulle vecchie carte stradali
+        "line-color": ["match", ["get", "class"], ["motorway", "trunk", "primary"], C.gold, "secondary", "#d9b866", "#d9c3a0"],
         "line-opacity": ["match", ["get", "class"], ["motorway", "trunk", "primary"], 0.75, "secondary", 0.5, 0.6],
         "line-width": ["interpolate", ["exponential", 1.6], ["zoom"], 6, 0.4, 14, 3] } },
-    { id: "buildings", type: "fill", source: "t", "source-layer": "building", minzoom: 13, paint: { "fill-color": "#2a3660", "fill-outline-color": "#34426b" } },
+    { id: "buildings", type: "fill", source: "t", "source-layer": "building", minzoom: 13, paint: { "fill-color": "#ecdcb8", "fill-outline-color": "#d9c3a0" } },
   );
   const label = (id, filter, minzoom, maxzoom, size, color, extra = {}) => ({
     id, type: "symbol", source: "t", "source-layer": "place", minzoom, maxzoom, filter,
@@ -33,7 +34,7 @@ function style(detail) {
   });
   layers.push(
     { id: "sea", type: "symbol", source: "t", "source-layer": "water_name", maxzoom: 6, filter: ["in", ["get", "class"], ["literal", ["ocean", "sea"]]],
-      layout: { "text-field": NAME, "text-font": ["Noto Sans Italic"], "text-size": 11, "text-letter-spacing": 0.25, "text-max-width": 6 }, paint: { "text-color": "#3e4f7a" } },
+      layout: { "text-field": NAME, "text-font": ["Noto Sans Italic"], "text-size": 11, "text-letter-spacing": 0.25, "text-max-width": 6 }, paint: { "text-color": C.muted } },
     label("country", ["==", ["get", "class"], "country"], 1.5, 7, ["interpolate", ["linear"], ["zoom"], 2, 9, 6, 14], C.muted,
       { font: BOLD, layout: { "text-transform": "uppercase", "text-letter-spacing": 0.14 } }),
     label("city", ["==", ["get", "class"], "city"], 3.5, 24, ["interpolate", ["linear"], ["zoom"], 4, 11, 10, 17], C.ink),
@@ -43,7 +44,7 @@ function style(detail) {
   return {
     version: 8,
     projection: { type: "globe" },
-    sky: { "sky-color": "#0c1530", "horizon-color": "#26386b", "fog-color": "#0c1530", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.8, "fog-ground-blend": 0.9, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 6, 0.4, 9, 0] },
+    sky: { "sky-color": "#fbefd4", "horizon-color": "#fff8e8", "fog-color": "#fbefd4", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.8, "fog-ground-blend": 0.9, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 6, 0.4, 9, 0] },
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     sources: { t: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Dati © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' } },
     layers,

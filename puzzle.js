@@ -2,7 +2,7 @@
 // app.js chiama window.goPuzzle (a ogni aggiornamento dello stato) e window.goPuzzleTick (10 volte al secondo).
 // Schermo: sala con cornice dorata, faretto, targa e Biscotto guida. Telefono: biglietteria con timbri, medaglia, grado e collezione.
 import { createSprite } from "./mascot.js";
-import { calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
+import { bqReward, calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
 
 const stage = el("puzzle-stage");
 const board = el("puzzle-board");
@@ -96,7 +96,6 @@ function setupRound(s) {
   input.value = "";
   lastFeedback = "";
   setText(el("puzzle-feedback"), "");
-  el("puzzle-burst").replaceChildren();
 }
 
 // Targa: a fine quadro si gira e mostra titolo, autore, anno e museo.
@@ -155,25 +154,6 @@ function showCollection(book, total) {
   }));
 }
 
-// Titolo giusto: flash da macchina fotografica, timbro "Autenticato" (CSS), vibrazione; il primo prende medaglia e coriandoli d'oro.
-function reward(got, first) {
-  if (got === "artist") { vibrate([30, 40, 30]); return; }
-  vibrate(first ? [40, 50, 40, 50, 160] : [40, 60, 120]);
-  if (calm()) return;
-  const flash = make("div", "puzzle-flash");
-  document.body.append(flash);
-  flash.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 520, easing: "ease-out" }).onfinish = () => flash.remove();
-  const colors = first ? ["#f6dc84", "#fff3bf", "#e2b84a", "#b8862b"] : ["#e8cb77", "#f1f5ff", "#c62b3d", "#52cc8d"];
-  const count = first ? 36 : 20;
-  el("puzzle-burst").replaceChildren(...Array.from({ length: count }, (_, i) => {
-    const piece = make("i");
-    piece.style.setProperty("--a", `${Math.round((360 / count) * i + Math.random() * 10)}deg`);
-    piece.style.setProperty("--d", `${Math.round(100 + Math.random() * 110)}px`);
-    piece.style.setProperty("--c", colors[i % colors.length]);
-    return piece;
-  }));
-}
-
 // Ultimi 5 secondi: 4 titoli (li manda il server solo ora), se ne sceglie uno; chi indovina prende pochi punti fissi.
 function showChoices(p, on) {
   const key = on ? `${roundKey}:${p.options.join("|")}` : "";
@@ -213,7 +193,7 @@ function playerView(s, revealed) {
   stage.dataset.got = got;
   stage.toggleAttribute("data-first", !!me.first);
   const mine = `${roundKey}:${me.result}:${me.attempts}`;
-  if (got && rewarded !== `${roundKey}:${got}`) { rewarded = `${roundKey}:${got}`; reward(got, me.first); }
+  if (got && rewarded !== `${roundKey}:${got}`) { rewarded = `${roundKey}:${got}`; bqReward({ kind: got === "correct" ? "esatto" : "quasi", points: me.points }); }
   else if (mine !== lastFeedback && me.attempts && !revealed && got !== "correct") {
     form.classList.remove("puzzle-shake");
     void form.offsetWidth;
@@ -221,6 +201,7 @@ function playerView(s, revealed) {
     vibrate(90);
   }
   lastFeedback = mine;
+  if (revealed && !got && rewarded !== `${roundKey}:none`) { rewarded = `${roundKey}:none`; bqReward({ kind: "mancato" }); }
 
   const left = p.attempts - (me.attempts || 0), tries = `${left} ${left === 1 ? "tentativo rimasto" : "tentativi rimasti"}`;
   if (got === "correct") feedback(`Esatto! +${me.points} punti${me.first ? ` (bonus primo +${p.first_bonus})` : ""}`, "good");
@@ -236,7 +217,6 @@ function playerView(s, revealed) {
   // Biglietto: grado, timbro, punti o soluzione; dopo l'ultimo quadro, la collezione.
   const book = remember(s, got), final = revealed && room.round === p.total;
   showRank(Math.min(RANKS.length - 1, streakOf(book, room.round, revealed || got === "correct")));
-  setText(el("puzzle-stamp"), got === "correct" ? "Autenticato" : "Hai riconosciuto l'artista!");
   setText(el("puzzle-ticket-no"), `Sala ${room.manche} · N° ${room.round}/${p.total}`);
   const text = el("puzzle-ticket-text");
   const collected = Object.values(book).filter((page) => page.got).length;
@@ -258,8 +238,6 @@ window.goPuzzle = (s, host, tools) => {
   const asking = ["question", "paused"].includes(room.phase) && !revealed;
   stage.dataset.phase = revealed ? "reveal" : "question";
   stage.toggleAttribute("data-paused", room.phase === "paused");
-  setText(el("puzzle-round"), `${room.round}/${p.total}`);
-  setText(el("puzzle-sign"), `Sala ${room.manche}`);
   if (revealed) showPlaque(p);
 
   if (host) {

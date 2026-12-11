@@ -27,6 +27,7 @@ const MANCHE = [['popolazione', 'Popolazione', 'globe'], ['cronologia', 'Cronolo
 const q = new URLSearchParams(location.search);
 const n = Math.min(11, Math.max(1, Number(q.get('n')) || 11)), from = Number(q.get('t')) || 0;
 const icons = Object.fromEntries(MANCHE.map(([id, , icon]) => [id, icon]));
+window.__start = start; // test: avvio senza clic, come dopo la risposta del server
 function start() {
   const room = { id: 'prova', phase: 'intro', revision: 1, sigla_at: new Date(Date.now() - from * 1000).toISOString(),
     sigla: MANCHE.slice(0, n).map(([id, name]) => ({ id, name })) };
@@ -34,6 +35,8 @@ function start() {
     { icon: (id) => icons[id], rpc: async () => {}, refresh: () => {}, error: console.error });
   if (q.get('ferma')) requestAnimationFrame(() => gsap.globalTimeline.getChildren().forEach((a) => a.pause()));
 }
+// come l'host in sala d'attesa: la band si prepara prima della sigla
+window.goSigla({ room: { id: 'prova', phase: 'lobby' } }, true, {});
 document.getElementById('go').addEventListener('click', start);
 if (q.has('t')) start();
 </script>
