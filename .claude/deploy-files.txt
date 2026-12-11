@@ -5,6 +5,7 @@ app.css
 app.js
 assets/vendor/Draggable.min.js
 assets/vendor/gsap.min.js
+assets/vendor/tone.min.js
 asc.229.heliolisk.png
 assets/flags/ae.svg
 assets/flags/af.svg

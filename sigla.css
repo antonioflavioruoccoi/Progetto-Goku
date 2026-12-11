@@ -17,10 +17,28 @@
     radial-gradient(ellipse at 50% 55%, transparent 45%, rgb(59 29 14 / .45) 100%),
     repeating-conic-gradient(from 0deg at 50% 62%, var(--paper) 0 7.5deg, var(--paper-2) 7.5deg 15deg);
 }
+/* palco: assi lunghe in prospettiva (toni alterni, venature), luce calda al centro, ribalta con lampadine */
 .sg-floor {
-  position: absolute; left: -10%; right: -10%; bottom: 0; height: 17svh;
-  background: repeating-linear-gradient(90deg, var(--cookie) 0 11vmin, var(--cookie-2) 11vmin calc(11vmin + 3px));
-  border-top: 6px solid var(--ink); box-shadow: inset 0 10px 0 rgb(0 0 0 / .18);
+  --plank: 9vmin;
+  position: absolute; left: -10%; right: -10%; bottom: 0; height: 17svh; overflow: hidden;
+  perspective: 60svh; perspective-origin: 50% 0;
+  background: #6b4128; border-top: 6px solid var(--ink);
+}
+.sg-floor::before {
+  content: ''; position: absolute; left: -60%; right: -60%; top: 0; height: 260%;
+  transform-origin: 50% 0; transform: rotateX(62deg);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--plank) - 3px), rgb(74 48 43 / .85) calc(var(--plank) - 3px) var(--plank)),
+    repeating-linear-gradient(90deg, rgb(74 48 43 / .12) 0 2px, transparent 2px 9px, rgb(255 236 200 / .08) 9px 10px, transparent 10px 17px),
+    repeating-linear-gradient(90deg, #c4834b 0 var(--plank), #b3713d 0 calc(var(--plank) * 2), #cf9358 0 calc(var(--plank) * 3), #a9683a 0 calc(var(--plank) * 4));
+}
+.sg-floor::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 100%, #fff3cf 0 18%, var(--gold) 30%, transparent 55%) 0 100% / 8vmin 2.6svh repeat-x,
+    linear-gradient(to top, var(--ink) 0 1.3svh, transparent 1.3svh),
+    radial-gradient(ellipse 55% 110% at 50% 0, rgb(255 226 170 / .4), transparent 70%),
+    linear-gradient(to bottom, rgb(255 230 190 / .5) 0 2px, rgb(33 28 43 / .2) 2px 18%, transparent 45%, rgb(33 28 43 / .45));
 }
 
 /* sipario: velluto a pieghe e mantovana con nappe */
@@ -158,6 +176,7 @@
 /* TV in orizzontale: Biscotto sopra al cartello, i numeri sopra a Biscotto */
 @media (orientation: landscape) {
   .sg-host { bottom: 22svh; }
+  .sg-floor { height: 27svh; }
   .sg-host canvas { height: clamp(150px, 26svh, 380px); }
   .sg-leader { top: 4svh; width: 40svh; }
   .sg-crumbs { bottom: 24svh; }

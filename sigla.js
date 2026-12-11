@@ -137,6 +137,7 @@ function scene2(tl, d, cue, L) {
   tl.set(d.spot, { x: 0, y: L.spotY, scale: 5, autoAlpha: 0 }, 0)
     .to(d.spot, { autoAlpha: 1, duration: .5, ease: 'power2.out' }, 6.4);
   cue(6.4, 'spot');
+  if (L.logoZoom) tl.to(d.logo, { ...L.logoZoom, duration: .9, ease: 'power2.inOut' }, 6.4);
   tl.to(d.cam, { scale: 1.3, y: -L.H * .08, duration: .9, ease: 'power2.inOut' }, 6.4)
     .to(d.host, { y: -L.H * .06, duration: .16, yoyo: true, repeat: 1, ease: 'power1.out' }, 6.5);
   st.poses.push([6.5, 'wave'], [8.8, 'bow'], [9.5, 'idle']);
@@ -148,7 +149,7 @@ function scene2(tl, d, cue, L) {
   st.poses.push([10.4, 'point'], [11.2, 'idle']);
   // la camera si allarga, il logo sale e lascia il palco al mazzo; la luce segue Biscotto
   tl.to(d.cam, { scale: 1, y: 0, duration: .8, ease: 'power3.inOut' }, 11.6)
-    .to(d.logo, { y: L.logoY, scale: .55, duration: .6, ease: 'power3.inOut' }, 11.6)
+    .to(d.logo, { y: L.logoY, scale: L.logoZoom ? .5 : .55, duration: .6, ease: 'power3.inOut' }, 11.6)
     .to(d.host, { x: L.hostX, scale: L.hostS, duration: .6, ease: 'power3.inOut' }, 11.7)
     .to(d.spot, { x: L.hostX, y: L.spotY + L.H * .04, scale: 4, duration: .6, ease: 'power3.inOut' }, 11.7);
   tl.fromTo(d.cards, { x: L.W * 1.2, y: L.deckY, rotation: i => (i % 3 - 1) * 4, scale: L.deckS },
@@ -251,14 +252,16 @@ function measure(n) {
   const gap = Math.min(card * 1.08, (W * .92) / n);
   return {
     W, H,
-    logoY: tall ? 0 : -H * .09, // in verticale resta sotto la mantovana
+    logoY: tall ? 0 : -H * .015, // sempre sotto la mantovana, mai tagliato
+    // orizzontale: durante il primo piano il logo scende e rimpicciolisce per restare intero in alto
+    logoZoom: tall ? null : { y: H * .118, scale: .6 },
     hostX: -W * (tall ? .3 : .32), hostS: tall ? .7 : .85,
     deckX: W * (tall ? .32 : .3), deckY: H * .12, deckS: .55,
     heroX: tall ? W * .1 : 0, heroY: -H * (tall ? .02 : .04),
     spotY: H * (tall ? .22 : .15), // centro di Biscotto rispetto al centro dello schermo
     fanS,
     fanX: i => (i - (n - 1) / 2) * gap,
-    fanY: i => -H * (tall ? .25 : .27) + Math.abs(i - (n - 1) / 2) * 3,
+    fanY: i => -H * (tall ? .25 : .23) + Math.abs(i - (n - 1) / 2) * 3,
     fanR: i => (i - (n - 1) / 2) * 2,
   };
 }
