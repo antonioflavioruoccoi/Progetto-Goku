@@ -195,6 +195,9 @@
 .bq-stamp[data-kind="mancato"] { color: var(--bq-paper-wrong); rotate: 5deg; }
 .bq-stamp small { display: block; margin-top: 4px; font: 700 .9rem/1 var(--bq-font-text); text-transform: none; letter-spacing: 0; }
 
+/* Nascosto alla vista ma letto dai lettori di schermo (es. il nome della manche già scritto nella cornice) */
+.bq-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Firma: quadratini pixel del logo (decorazione, mai informazione) */
 .bq-pixels { position: relative; }
 .bq-pixels::before, .bq-pixels::after {

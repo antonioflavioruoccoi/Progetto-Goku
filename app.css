@@ -1862,7 +1862,7 @@ body.culture-quiz :is(#big-code, .scoreboard strong, #seconds, #chronology-clock
   font-variant-numeric: tabular-nums;
 }
 body.culture-quiz #app :is(p, li, span, label) { text-shadow: none; }
-body.culture-quiz :is(button, input, select, #vault-stage, #audio-control, #final-table) { font-family: var(--cg-text); }
+body.culture-quiz :is(button:not(.bq-btn), input, select, #vault-stage, #audio-control, #final-table) { font-family: var(--cg-text); }
 body.culture-quiz :is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 3px; }
 
 /* Pulsanti: un solo stile; l'azione principale usa l'accento pieno, il disattivato è grigio. */

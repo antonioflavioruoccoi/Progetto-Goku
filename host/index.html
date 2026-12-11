@@ -97,8 +97,8 @@
 </section>
 <section id="puzzle-stage" aria-labelledby="puzzle-title" hidden>
   <div id="puzzle-meta">
-    <div><h2 id="puzzle-title"><span id="puzzle-sign">Sala 3</span> Il Museo <span id="puzzle-round"></span></h2><p id="puzzle-phase" role="status"></p></div>
-    <div id="puzzle-clock" role="timer" aria-label="Secondi rimanenti"><span id="puzzle-seconds"></span><small>s</small></div>
+    <div><h2 id="puzzle-title" class="bq-sr">Il Museo</h2><p id="puzzle-phase" role="status"></p></div>
+    <div id="puzzle-clock" class="bq-timer" role="timer" aria-label="Secondi rimanenti"><span id="puzzle-seconds"></span><small>s</small></div>
     <div id="puzzle-progress" aria-hidden="true"><span></span></div>
   </div>
   <div id="puzzle-hall">
@@ -110,14 +110,13 @@
       <p id="puzzle-rank"><small>Il tuo grado</small><strong id="puzzle-rank-name">Visitatore</strong></p>
       <p id="puzzle-ticket-text" role="status"></p>
       <ol id="puzzle-collection" aria-label="La tua collezione" hidden></ol>
-      <p id="puzzle-rewards" aria-hidden="true"><span id="puzzle-stamp"></span><span id="puzzle-medal">Prima visione</span></p>
+      <p id="puzzle-rewards" aria-hidden="true"><span id="puzzle-medal">Prima visione</span></p>
     </div>
-    <div id="puzzle-burst" aria-hidden="true"></div>
   </div>
   <div id="puzzle-bottom">
     <div id="puzzle-guide"></div>
     <p id="puzzle-first" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span id="puzzle-first-text"></span></p>
-    <form id="puzzle-form" hidden><input id="puzzle-input" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Titolo del quadro o pittore" aria-label="La tua risposta"><button id="puzzle-send">Indovina</button></form>
+    <form id="puzzle-form" hidden><input id="puzzle-input" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Titolo del quadro o pittore" aria-label="La tua risposta"><button id="puzzle-send" class="bq-btn">Indovina</button></form>
     <div id="puzzle-tries" aria-label="Tentativi"><span></span><span></span><span></span></div>
     <p id="puzzle-feedback" role="status"></p>
     <p id="puzzle-count"></p>
