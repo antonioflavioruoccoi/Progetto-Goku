@@ -1,6 +1,6 @@
 /* Sigla "Bisquiz": varietà da cartoon anni '30. Palette crema, miele, biscotto, cioccolato su sala prugna; il rosso solo per sipario e "SI COMINCIA!". */
 .sg {
-  --ink: var(--bq-stroke-color); --paper: var(--bq-paper); --paper-2: #e9b978; --cookie: #b97843; --cookie-2: #4a302b; --night: var(--bq-surface);
+  --ink: var(--bq-stroke-color); --paper: var(--bq-paper); --paper-2: #e9b978; --cookie: #b97843; --cookie-2: #4a302b; --night: var(--bq-night); /* scena: sala del teatro */
   --red: var(--bq-paper-wrong); --red-2: #7e1c19; --gold: #e9b978;
   --card-w: clamp(96px, 26vmin, 220px);
   position: fixed; inset: 0; z-index: 90; overflow: hidden;

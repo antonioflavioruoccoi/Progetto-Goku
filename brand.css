@@ -40,6 +40,7 @@
   --bq-night-line-soft: #3d3449;
   --bq-mist: #cbbcae;       /* testo secondario su notte (7,9:1) */
   --bq-dusk: #9d90a8;       /* testo spento su notte (4,9:1) */
+  --bq-taupe: #7a5a4a;      /* testo spento su crema (5,4:1) */
   --bq-ok: #2f6b3a;         /* verde salvia su carta (5,6:1) */
   --bq-ko: #b8302a;         /* rosso timbro su carta (5,3:1) */
   --bq-ok-light: #8fd6a0;   /* su notte (8,6:1) */
@@ -47,33 +48,34 @@
   --bq-ok-deep: #1f3a2b;
   --bq-ko-deep: #4a1f26;
 
-  /* 2 · Token semantici: i soli usati dai componenti e dalle manche */
-  --bq-surface: var(--bq-night);
-  --bq-surface-2: var(--bq-night-2);
-  --bq-surface-3: var(--bq-night-3);
-  --bq-line: var(--bq-night-line);
-  --bq-line-soft: var(--bq-night-line-soft);
-  --bq-text: var(--bq-cream);
-  --bq-text-muted: var(--bq-mist);
-  --bq-text-off: var(--bq-dusk);
+  /* 2 · Token semantici: i soli usati dai componenti e dalle manche.
+     Fondi sempre crema (deciso l'11/12: niente prugna o notte come sfondo). */
+  --bq-surface: var(--bq-cream);
+  --bq-surface-2: var(--bq-cream-2);
+  --bq-surface-3: color-mix(in srgb, var(--bq-cream-line) 55%, var(--bq-cream-2));
+  --bq-line: var(--bq-plum);
+  --bq-line-soft: var(--bq-cream-line);
+  --bq-text: var(--bq-cocoa);        /* scritte: cioccolato (9,4:1 su crema) */
+  --bq-text-muted: var(--bq-taupe);  /* scritte secondarie (5,4:1) */
+  --bq-text-off: var(--bq-taupe);
   --bq-accent: var(--bq-honey);
   --bq-accent-deep: var(--bq-amber);
-  --bq-accent-ink: var(--bq-plum);
-  --bq-accent-soft: color-mix(in srgb, var(--bq-honey) 20%, transparent);
-  --bq-correct: var(--bq-ok-light);
-  --bq-correct-bg: var(--bq-ok-deep);
-  --bq-wrong: var(--bq-ko-light);
-  --bq-wrong-bg: var(--bq-ko-deep);
+  --bq-accent-ink: var(--bq-cocoa);  /* scritte sul miele */
+  --bq-accent-soft: color-mix(in srgb, var(--bq-honey) 28%, transparent);
+  --bq-correct: var(--bq-ok);
+  --bq-correct-bg: color-mix(in srgb, var(--bq-ok) 14%, var(--bq-cream-2));
+  --bq-wrong: var(--bq-ko);
+  --bq-wrong-bg: color-mix(in srgb, var(--bq-ko) 14%, var(--bq-cream-2));
   --bq-paper: var(--bq-cream);
   --bq-paper-2: var(--bq-cream-2);
   --bq-paper-line: var(--bq-cream-line);
-  --bq-paper-ink: var(--bq-plum);
-  --bq-paper-muted: var(--bq-cocoa);
+  --bq-paper-ink: var(--bq-cocoa);
+  --bq-paper-muted: var(--bq-taupe);
   --bq-paper-correct: var(--bq-ok);
   --bq-paper-wrong: var(--bq-ko);
-  --bq-stroke-color: var(--bq-plum);
-  --bq-shadow-color: var(--bq-night-deep);
-  --bq-focus: var(--bq-honey);
+  --bq-stroke-color: var(--bq-plum);  /* prugna: solo contorni e dettagli da far risaltare */
+  --bq-shadow-color: var(--bq-plum);
+  --bq-focus: var(--bq-ink-blue); /* il miele su crema non si vede */
   --bq-mascot: var(--bq-cookie);
   --bq-rare: var(--bq-ink-blue);
   --scene-accent: var(--bq-accent); /* ogni manche può ridefinirlo: il suo unico colore proprio */
@@ -231,7 +233,9 @@ body.culture-quiz #room > .scoreboard #manche-name {
   display: block; flex: 1 1 auto; min-width: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 400 1.25em/1.1 var(--bq-font-title);
-  color: var(--bq-text);
+  color: var(--bq-accent);
+  -webkit-text-stroke: 3px var(--bq-stroke-color);
+  paint-order: stroke fill;
 }
 body.culture-quiz #room > .scoreboard #round { flex: none; margin-left: auto; white-space: nowrap; color: var(--bq-text-muted); } /* le scene non lo ricolorano */
 body.culture-quiz.player #room > .scoreboard .scoreboard-pin { display: none; }

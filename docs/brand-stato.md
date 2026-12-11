@@ -10,6 +10,13 @@ Regole e decisioni: [identita-bisquiz.md](identita-bisquiz.md). Backup prima del
 5. `brand-prova.html`, questo file, `identita-bisquiz.md`, mappa in `AGENTS.md`.
 - Cartelle doppie vuote di Finder in `assets/` cancellate (con l'ok dell'utente).
 
+## Cambio di colori (11 dic, sera)
+Fondi crema, scritte cioccolato, prugna solo per i dettagli: cambiato solo lo strato semantico di `brand.css`. Controllo contrasto automatico sullo schermo grande (manche 4-11, scritte visibili sotto 3:1):
+- **Cartolina**: HUD (`ct-title`, `ct-round`, `ct-phase`) quasi invisibile (1,0-1,8:1) → prima cosa da sistemare.
+- **Identikit**: numeri dei punti (1,9:1).
+- Moooseca!, Flashback, Punti di vista, Sushi, Per un pelo, Prato: niente sotto 3:1 (scene scure proprie: Moooseca! e Per un pelo hanno ancora un pannello scuro di scena, da decidere nella loro tappa).
+- Manche 1-3 da ricontrollare in una stanza nuova.
+
 ## Prossima tappa: manche una alla volta
 Ordine: **Il Museo → Prato fiorito → All you can quiz (Sushi)** → Per un pelo, Identikit, Flashback, Punti di vista, Cartolina, Moooseca!, 50 Sfumature, poi app.css (parti di cultura), bonus, classifica, finale.
 In ogni manche:

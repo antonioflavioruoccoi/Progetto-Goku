@@ -175,7 +175,7 @@ body.culture-quiz [data-phase="waiting"] #chronology-status, body.culture-quiz [
 
 /* CHRONO CORE */
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) {
-  --scene-accent: #5fd4d6; /* unico colore proprio della Cronologia: turchese del nucleo */
+  --scene-accent: #1f7178; /* unico colore proprio della Cronologia: turchese del nucleo (5:1 su crema) */
   --atlas-paper: var(--bq-surface);
   --atlas-sheet: var(--bq-surface-2);
   --atlas-ink: var(--bq-text);
@@ -659,9 +659,10 @@ body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking
   z-index: 40;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--chrono-tick);
+  border: var(--bq-stroke-thin) solid var(--bq-stroke-color);
   border-radius: 50%;
-  background: #0b1418cc;
+  background: var(--bq-surface-2);
+  box-shadow: var(--bq-shadow-pop);
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -678,15 +679,15 @@ body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking
   gap: 10px;
   min-height: 44px;
   padding: 8px 14px 8px 12px;
-  border: 1px solid var(--chrono-amber);
+  border: var(--bq-stroke-thin) solid var(--bq-stroke-color);
   border-radius: 10px;
-  background: var(--cg-panel-2);
-  color: var(--chrono-amber);
+  background: var(--bq-accent);
+  color: var(--bq-accent-ink);
   font: 700 .8rem/1 var(--atlas-mono);
   letter-spacing: .08em;
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: inset 0 0 0 3px #f3b24a14;
+  box-shadow: var(--bq-shadow-pop);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: background-color .15s, color .15s, box-shadow .2s, scale .12s ease-out;

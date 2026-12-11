@@ -9,7 +9,7 @@ Decisa il 2026-12-11 (provvisoria, dal logo bozza in `assets/brand/`). Stato del
 - **Ponte**: le vecchie variabili rimandano ai token: `--cg-*` (app.css, tema notte; dashboard.css, tema crema), `--atlas-*` (atlante.css carta, cronologia.css notte), `--night/--gold/--ink…` di standings/finale/bonus, `--paper/--night/--ink/--red` della sigla, `--pixel` di sushi/identikit.
 
 ## Scelte (decise con l'utente)
-- Fondo: **notte BisQuiz ovunque** nelle schermate di gioco (`--bq-night #211c2b`, testo crema, accento miele); crema per carte, timbri e dashboard. Popolazione e Prato tengono la carta come scena.
+- Colori (decisi dall'utente l'11/12): **fondi sempre crema** (mai prugna o notte come sfondo), **scritte cioccolato** (`--bq-text` = `--bq-cocoa`) e **giallo miele** solo con contorno (titoli, logo, "+punti"), **prugna solo per contorni e dettagli da far risaltare** (`--bq-stroke-color`), focus blu del cappello. La sala notte resta solo come scena della sigla.
 - Font: **Lilita One** (titoli, `assets/fonts/lilita-one-latin.woff2`, OFL), **Atkinson Hyperlegible Next** (testo e numeri con `tabular-nums`). Press Start 2P, Pixelify, Monoton solo per titoli dentro una scena. Fraunces, Caveat, Space Mono, Bricolage non si usano più nel quiz di cultura (restano nei file della Pixelcard e di alcune scene: vedi brand-stato).
 - Biscotto: il **pixel art di `mascot.js` resta com'è** (ha già il tocco da laureato del logo); il logo lo cita con i quadratini (`.bq-pixels`).
 - Perimetro: Cultura generale + dashboard. Quiz Pokémon e Pixelcard non cambiano.
