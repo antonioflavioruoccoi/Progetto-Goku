@@ -233,7 +233,7 @@ body.culture-quiz #room > .scoreboard #manche-name {
   font: 400 1.25em/1.1 var(--bq-font-title);
   color: var(--bq-text);
 }
-body.culture-quiz #room > .scoreboard #round { flex: none; margin-left: auto; white-space: nowrap; }
+body.culture-quiz #room > .scoreboard #round { flex: none; margin-left: auto; white-space: nowrap; color: var(--bq-text-muted); } /* le scene non lo ricolorano */
 body.culture-quiz.player #room > .scoreboard .scoreboard-pin { display: none; }
 
 /* ---------- Stacco di manche: cartello di ~1,8 s, uguale per tutte (sigla.js → window.goStacco) ---------- */
