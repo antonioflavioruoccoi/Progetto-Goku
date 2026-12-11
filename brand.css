@@ -168,7 +168,7 @@
   font-variant-numeric: tabular-nums;
 }
 .bq-timer {
-  display: inline-grid; place-items: center;
+  display: inline-grid; grid-auto-flow: column; place-content: center; align-items: baseline;
   min-width: 56px; min-height: 40px; padding: 4px 10px;
   color: var(--bq-accent-ink);
   background: var(--bq-accent);
@@ -176,7 +176,9 @@
   border-radius: var(--bq-radius-m);
   box-shadow: var(--bq-shadow-pop);
 }
-.bq-timer[data-urgent] { background: var(--bq-paper-wrong); color: var(--bq-paper); }
+.bq-timer small { margin-left: 1px; font-size: .55em; }
+.host .bq-timer { font-size: clamp(1.25rem, 3.6svh, 2.6rem); } /* schermo grande: si legge da lontano */
+.bq-timer[data-urgent], [data-urgent] .bq-timer { background: var(--bq-paper-wrong); color: var(--bq-paper); } /* le manche mettono data-urgent sulla scena */
 
 /* Timbro della risposta: Esatto / Quasi / Mancato, uguale in tutte le manche */
 .bq-stamp {

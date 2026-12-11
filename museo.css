@@ -27,10 +27,7 @@ body.culture-quiz.puzzle-quiz {
 #puzzle-round { color: var(--cg-accent); font-size: .6em; letter-spacing: .02em; }
 #puzzle-phase { margin: 4px 0 0; color: var(--cg-muted); font-size: clamp(.85rem, 2vw, 1.1rem); font-weight: 700; }
 #puzzle-stage[data-paused] #puzzle-phase { color: var(--bq-text); }
-#puzzle-clock { display: flex; align-items: baseline; font-size: clamp(1.25rem, 3.6dvh, 2.6rem); }
-#puzzle-clock small { margin-left: 2px; font-size: .5em; }
 #puzzle-seconds span { display: inline-block; animation: chronology-pop .18s var(--cg-motion); }
-#puzzle-stage[data-urgent] #puzzle-clock { background: var(--bq-paper-wrong); color: var(--bq-paper); }
 #puzzle-stage[data-urgent] #puzzle-seconds span { animation: chronology-count .38s var(--cg-motion); }
 #puzzle-progress { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 3px; background: var(--cg-line-soft); }
 #puzzle-progress span { display: block; height: 100%; background: var(--cg-accent); transform-origin: left; transition: transform .1s linear; }

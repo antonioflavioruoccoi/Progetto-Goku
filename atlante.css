@@ -38,7 +38,7 @@ body.culture-quiz.atlas {
   color: var(--atlas-ink);
 }
 body.atlas #app :is(h1, h2, h3, #culture-prompt) { font-family: var(--cg-title); font-weight: 800; letter-spacing: -.01em; }
-body.atlas :is(.scoreboard strong, #seconds, #chronology-clock, #meadow-clock, #meadow-round, .population-value,
+body.atlas :is(.scoreboard strong, #seconds, #chronology-clock, #meadow-round, .population-value,
   .chronology-year, .chronology-detail, .meadow-detail, .meadow-number, .chronology-position, #population-countdown strong) {
   font-family: var(--atlas-mono);
   font-weight: 700;
@@ -47,17 +47,6 @@ body.atlas :is(.scoreboard strong, #seconds, #chronology-clock, #meadow-clock, #
 body.atlas .scoreboard, body.atlas #received, body.atlas :is(#chronology-meta, #meadow-meta) { color: var(--cg-muted); }
 body.atlas :is(.scoreboard strong, #round, #chronology-phase, #meadow-phase) { color: var(--atlas-ink); }
 body.atlas :is(#meadow-category, #chronology-category) { color: var(--atlas-ink); text-shadow: none; }
-body.atlas #app :is(#controls button, #fullscreen, #meadow-clear, #vault-prev):hover:enabled { background: #e8d8b4; }
-body.atlas #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send) {
-  box-shadow: 3px 3px 0 var(--atlas-ink);
-  font-family: var(--cg-title);
-  letter-spacing: .02em;
-}
-body.atlas #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send):hover:enabled {
-  border-color: #a52f26;
-  background: #a52f26;
-}
-body.atlas #app :is(#chronology-send, #meadow-send):active:enabled { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--atlas-ink); }
 body.atlas :is(#chronology-progress, #meadow-progress, #population-progress) { background: var(--cg-line-soft); }
 body.atlas :is(#chronology-progress, #meadow-progress, #population-progress) span { background: var(--atlas-red); }
 body.atlas .culture-opening :is(h2, p) { color: var(--atlas-ink); }

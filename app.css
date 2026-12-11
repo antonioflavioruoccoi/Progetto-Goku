@@ -867,15 +867,15 @@ body.pokeprice {
 #chronology-stage[data-paused] #chronology-phase, #meadow-stage[data-paused] #meadow-phase { color: var(--yellow); }
 :is(#chronology-count, #meadow-count) { font-size: .875rem; margin-top: 2px; }
 .player :is(#chronology-count, #meadow-count), .host #meadow-count { display: none; }
-:is(#chronology-clock, #meadow-clock) {
+:is(#chronology-clock, #meadow-clock):not(.bq-timer) {
   color: white;
   font: 800 clamp(32px, 6svh, 68px)/.95 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.06em;
 }
-:is(#chronology-clock, #meadow-clock) small { margin-left: 4px; color: var(--muted); font-size: .36em; letter-spacing: 0; }
+:is(#chronology-clock, #meadow-clock):not(.bq-timer) small { margin-left: 4px; color: var(--muted); font-size: .36em; letter-spacing: 0; }
 :is(#chronology-seconds, #meadow-seconds) span { display: inline-block; animation: chronology-pop .18s var(--motion); }
-#chronology-stage[data-urgent] #chronology-clock, #meadow-stage[data-urgent] #meadow-clock { color: var(--yellow); }
+#chronology-stage[data-urgent] #chronology-clock, #meadow-stage[data-urgent] #meadow-clock:not(.bq-timer) { color: var(--yellow); }
 #chronology-stage[data-urgent] #chronology-seconds span, #meadow-stage[data-urgent] #meadow-seconds span { animation: chronology-count .38s var(--motion); }
 :is(#chronology-progress, #meadow-progress) { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 3px; background: #40708b; }
 :is(#chronology-progress, #meadow-progress) span {
@@ -1863,33 +1863,32 @@ body.culture-quiz :is(#big-code, .scoreboard strong, #seconds, #chronology-clock
 }
 body.culture-quiz #app :is(p, li, span, label) { text-shadow: none; }
 body.culture-quiz :is(button:not(.bq-btn), input, select, #vault-stage, #audio-control, #final-table) { font-family: var(--cg-text); }
-body.culture-quiz :is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 3px; }
+body.culture-quiz :is(a, button, input, select, [tabindex]):focus-visible { outline: 3px solid var(--bq-focus); outline-offset: 3px; }
 
-/* Pulsanti: un solo stile; l'azione principale usa l'accento pieno, il disattivato è grigio. */
+/* Pulsanti: lo stile .bq-btn di brand.css (contorno prugna, ombra piena, font dei titoli); l'azione principale è miele, le altre crema. */
 body.culture-quiz #app :is(#controls button, #fullscreen, #chronology-send, #meadow-clear, #meadow-send, #vault-send, #vault-prev, #vault-next, #join-form button) {
-  min-height: 44px;
-  padding: 6px 16px;
-  border: 1px solid var(--cg-line);
-  border-radius: 10px;
-  background: var(--cg-panel-2);
-  color: var(--cg-ink);
-  box-shadow: none;
-  font: 700 .95rem/1.1 var(--cg-text);
+  min-height: 48px;
+  padding: 6px 18px;
+  border: var(--bq-stroke) solid var(--bq-stroke-color);
+  border-radius: var(--bq-radius-m);
+  background: var(--bq-surface-2);
+  color: var(--bq-text);
+  box-shadow: var(--bq-shadow-pop);
+  font: 400 1.05rem/1.1 var(--bq-font-title);
   cursor: pointer;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
 }
-body.culture-quiz #app :is(#controls button, #fullscreen, #vault-prev, #vault-next):hover:enabled { background: #30406a; }
+body.culture-quiz #app :is(#controls button, #fullscreen, #vault-prev, #vault-next):hover:enabled { background: var(--bq-surface-3); }
 body.culture-quiz #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send, #vault-send, #join-form button) {
-  border-color: var(--cg-accent);
-  background: var(--cg-accent);
-  color: var(--cg-accent-ink);
+  border-color: var(--bq-stroke-color);
+  background: var(--bq-accent);
+  color: var(--bq-accent-ink);
 }
-body.culture-quiz #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send, #vault-send, #join-form button):hover:enabled {
-  border-color: #f3dc95;
-  background: #f3dc95;
-}
+body.culture-quiz #app :is([data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"], #chronology-send, #meadow-send, #vault-send, #join-form button):hover:enabled { background: var(--bq-accent-deep); }
+body.culture-quiz #app :is(#controls button, #fullscreen, #chronology-send, #meadow-clear, #meadow-send, #vault-send, #vault-prev, #vault-next, #join-form button):active:enabled { transform: translateY(3px); box-shadow: 0 1px 0 var(--bq-shadow-color); }
 body.culture-quiz #app :is(#controls button, #chronology-send, #meadow-clear, #meadow-send, #vault-send, #vault-prev, #vault-next):disabled {
-  border-color: transparent;
+  border-color: var(--bq-line-soft);
+  box-shadow: none;
   background: var(--cg-off-bg);
   color: var(--cg-off-ink);
   opacity: 1;
