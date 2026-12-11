@@ -286,9 +286,7 @@ function Xe() {
           ? `Round ${d.round}/${d.total}`
           : s
             ? `Pok\xE9Indizi ${e.round - 6}/6`
-            : u
-              ? `Manche ${e.manche}/${e.manche_total}`
-              : i && a
+            : i && a
                 ? "Partita conclusa"
                 : i
                   ? `${qr(e, $.chronology?.total).replace(/^\D+/, "").split(" \xB7")[0]} \xB7 manche ${e.manche}/${e.manche_total}` // nome nella cornice (#manche-name)
