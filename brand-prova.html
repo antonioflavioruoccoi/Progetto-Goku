@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BisQuiz · prova del marchio (solo locale)</title>
+<!-- Solo locale, NON in .claude/deploy-files.txt. Tutto viene da brand.css: cambia quello e ricarica. -->
+<link rel="stylesheet" href="/brand.css">
+<script defer src="/assets/vendor/gsap.min.js"></script>
+<style>
+  body { margin: 0; font: 500 1rem/1.4 var(--bq-font-text); }
+  .side { padding: 24px; display: grid; gap: 24px; }
+  .side.dark { background: var(--bq-surface); color: var(--bq-text); }
+  .side.light { background: var(--bq-paper); color: var(--bq-paper-ink); }
+  h2 { margin: 0 0 8px; font: 700 .85rem/1 var(--bq-font-text); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .sw div { min-height: 64px; padding: 8px; border: 2px solid var(--bq-stroke-color); border-radius: var(--bq-radius-s); font: 700 .75rem/1.3 var(--bq-font-text); overflow-wrap: anywhere; }
+  .frame { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border: var(--bq-stroke-thin) solid var(--bq-stroke-color); border-radius: var(--bq-radius-m); background: var(--bq-surface); color: var(--bq-text-muted); box-shadow: var(--bq-shadow-pop); font: 600 .85rem/1.2 var(--bq-font-text); }
+  .frame .bq-wordmark { display: inline-block; font: 400 1.5em/1 var(--bq-font-title); color: var(--bq-accent); -webkit-text-stroke: 4px var(--bq-stroke-color); paint-order: stroke fill; text-shadow: 0 2px 0 var(--bq-stroke-color); }
+  .frame b { flex: 1; font: 400 1.25em/1 var(--bq-font-title); color: var(--bq-text); }
+  .type p { margin: 0 0 6px; }
+  @media (min-width: 900px) { main { display: grid; grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="side dark" aria-label="Su fondo notte (schermate di gioco)"></section>
+  <section class="side light" aria-label="Su fondo crema (dashboard, carte)"></section>
+</main>
+<template id="t">
+  <div><h2>Colori (da brand.css)</h2><div class="sw" data-swatches></div></div>
+  <div class="type"><h2>Font</h2>
+    <p class="bq-title">BisQuiz · Il Museo</p>
+    <p style="font: 400 1.6rem/1.1 var(--bq-font-title)">Titolo: Lilita One</p>
+    <p>Testo: Atkinson Hyperlegible Next. Quale nazione ha più abitanti nel 1950?</p>
+    <p class="bq-score">Numeri tabellari: 1.234 · 00:07 · +120</p>
+  </div>
+  <div><h2>Cornice</h2><div class="frame"><span class="bq-wordmark">BisQuiz</span><b>Prato fiorito</b><span>2/5 · manche 4/11</span></div></div>
+  <div><h2>Componenti</h2>
+    <div class="row">
+      <button class="bq-btn">Rispondi</button>
+      <button class="bq-btn" data-variant="quiet">Annulla</button>
+      <button class="bq-btn" disabled>Inviato</button>
+      <span class="bq-chip">3 di fila</span>
+      <span class="bq-timer">12</span>
+      <span class="bq-timer" data-urgent>4</span>
+    </div>
+  </div>
+  <div><h2>Timbri</h2>
+    <div class="row"><span class="bq-stamp">Esatto<small>3 di fila</small></span><span class="bq-stamp" data-kind="quasi">Quasi</span><span class="bq-stamp" data-kind="mancato">Mancato</span></div>
+  </div>
+  <div><h2>Carta e firma</h2><div class="bq-card bq-pixels" style="max-width: 320px">Carta con contorno prugna, ombra piena e quadratini del logo.</div></div>
+  <div class="row"><button class="bq-btn" data-act="stacco">Prova lo stacco</button><button class="bq-btn" data-act="premio">Prova il premio</button></div>
+</template>
+<script type="module">
+import { bqReward } from '/round-kit.js';
+import { createSprite } from '/mascot.js';
+import '/sigla.js';
+// elenca i token --bq-* dichiarati in brand.css, così la pagina segue il file senza modifiche
+const sheet = [...document.styleSheets].find(s => s.href?.endsWith('/brand.css'));
+const names = [...sheet.cssRules].filter(r => r.selectorText === ':root').flatMap(r => [...r.style]).filter(n => n.startsWith('--bq-') || n === '--scene-accent');
+const colors = names.filter(n => CSS.supports('color', getComputedStyle(document.documentElement).getPropertyValue(n).trim()));
+for (const side of document.querySelectorAll('.side')) {
+  side.append(document.getElementById('t').content.cloneNode(true));
+  side.querySelector('[data-swatches]').innerHTML = colors.map(n => `<div style="background:var(${n});color:${/night|plum|cocoa|ink-blue|ok$|ko$|deep|surface|stroke|shadow|accent-ink|paper-ink|paper-muted|paper-correct|paper-wrong|text-off|line$|rare/.test(n) ? 'var(--bq-cream)' : 'var(--bq-plum)'}">${n}</div>`).join('');
+}
+document.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'stacco') { sessionStorage.removeItem('bq-stacco'); window.goStacco('Prato fiorito', 4, 11, String(Date.now())); }
+  if (act === 'premio') { const s = createSprite('biscotto'); s.draw({ state: 'wave', time: 0 }); bqReward({ kind: 'esatto', points: 180, streak: 3, mascot: s.canvas }); }
+});
+</script>
+</body>
+</html>
