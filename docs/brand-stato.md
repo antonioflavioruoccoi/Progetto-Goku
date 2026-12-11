@@ -22,6 +22,16 @@ Tutte le 11 manche hanno token `--bq-*`, una sola `--scene-accent`, timer `.bq-t
 
 Regola dell'utente (11 dic): **mai prugna né scuro come sfondo, sempre crema o giallino; scritte come il logo** (miele con contorno prugna). Già fatto: Il Museo (parete giallina), Moooseca! (pannello crema, giradischi scuro solo come oggetto), cartina di Cartolina (color carta, `cartolina/cartolina-map.js`), spiegazioni delle manche (schede con bordo prugna spesso, titolo miele), stacco (logo di nuovo miele: `.bq-stacco p` lo sovrascriveva).
 
+## Rifiniture (12 dic)
+Principio dell'utente: uniformare al marchio **solo dove il risultato è bello**; altrimenti colori di prima.
+- **Classifica temporanea e finale/podio**: tornati i colori da casinò (rosso/oro/notte) di prima del marchio; del marchio restano caratteri e cornice. Commit `33cac9d`.
+- **Cronologia**: pannello, capsule e righello crema, turchese `--scene-accent` solo come accento, anno su miele; pulsanti del marchio (override turchesi tolti). Popolazione invariata. `2b920d9`.
+- **Imprevisto**: riquadri crema con bordo prugna (niente blu né trasparenze bianche), titoli come il logo, righe TV leggere.
+- **Riquadro del palco** (lobby, domanda host, risultati finale): crema invece di blu notte (`app.css`).
+- Cartolina: sul telefono in orizzontale la cornice in alto non c'è (si sovrapponeva alla mappa). Flashback: filtro pellicola `position: fixed` su tutto lo schermo, TV staccata dalla cornice. Il Museo: parete color biscotto. Moooseca!: solo miele e prugna (via il verde). Punti di vista: HUD con pallini dei round e legenda sagome (`hudMeta` in `punti.js`).
+- Testi miele illeggibili delle introduzioni di manche (`Manche N di 11`, attesa) ora cioccolato.
+- Sovrapposizioni riquadri/pulsanti: controllo automatico (script a coppie di riquadri) su Per un pelo e Identikit a 375×812, 1024×560, 1280×640, 1920×1080: nessuna trovata.
+
 ## Prossima tappa
 - **Scene illustrate scure restano** (decisione dell'utente, 11 dic): tappetino verde di Per un pelo, pixel art di Identikit (notte) e Sushi (bancone), TV di Flashback. La regola "mai sfondi scuri" vale per pannelli e interfaccia, non per queste illustrazioni.
 - 50 Sfumature (`shades`): non c'è più nell'ordine delle manche (`culture_order: 2`), resta solo per stanze vecchie: probabile codice morto, non toccata.
