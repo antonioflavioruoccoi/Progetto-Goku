@@ -1220,8 +1220,7 @@ body.pokeprice {
     max(clamp(14px,4vw,80px),env(safe-area-inset-right));
 }
 :is(.vault-quiz, .vault-finished) #app > :is(header, nav),
-.vault-quiz #room > p:has(#back),
-.vault-quiz.player .scoreboard { display:none; }
+.vault-quiz #room > p:has(#back) { display:none; }
 :is(.vault-quiz, .vault-finished) #app > :is(#notice, #error) {
   grid-row:1;
   font-size:.82rem;
@@ -1251,7 +1250,8 @@ body.pokeprice {
   font-size:clamp(.75rem,1.2vw,1rem);
 }
 :is(.vault-quiz, .vault-finished) .scoreboard strong { font-size:1.1em; font-weight:800; line-height:1; color:var(--vault-ink); }
-.vault-quiz.player #app #room { grid-template:"stage" minmax(0,1fr) / minmax(0,1fr); gap:0; }
+.vault-quiz.player #app #room { grid-template:"board" auto "stage" minmax(0,1fr) / minmax(0,1fr); gap:6px; }
+.vault-quiz.player #app #room > .scoreboard { grid-area:board; } /* cornice BisQuiz anche sul telefono */
 .vault-quiz #controls, .vault-finished #room > p { margin:0; }
 .vault-quiz #controls { grid-area:controls; gap:6px; }
 .vault-finished #room > p:has(#back) { grid-area:link; }
@@ -1652,7 +1652,6 @@ body.pokeprice {
   #vault-stage[data-role="host"] #vault-ranking { grid-template-columns:1fr; }
   #vault-stage[data-role="host"] #vault-audio label { font-size:0; }
   #vault-stage[data-role="host"] #vault-solution { font-size:clamp(1.65rem,6vw,2.4rem); }
-  .vault-quiz #room > .scoreboard #round { display:none; }
 }
 @media (max-height:610px) {
   #vault-stage[data-role="player"] { gap:4px; padding:9px; }
