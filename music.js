@@ -30,7 +30,7 @@ function dressConductor(ctx) {
   px(20, 38, 4, 3, "#c0392f"); px(25, 38, 4, 3, "#c0392f"); px(24, 39, 1, 1, "#7a1f18"); // papillon
 }
 function drawConductor(m, beat) {
-  m.sprite.draw({ state: "count", beat, time: 0 });
+  if (!m.sprite.draw({ state: "count", beat, time: 0 })) return; // disegno invariato: costume e bacchetta ci sono già
   const ctx = m.sprite.canvas.getContext("2d");
   dressConductor(ctx);
   const rad = (70 + 90 * beat) * Math.PI / 180, hx = Math.round(38 + Math.sin(rad) * 8), hy = Math.round(34 + Math.cos(rad) * 8);

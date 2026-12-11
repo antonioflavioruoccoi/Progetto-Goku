@@ -109,7 +109,7 @@ const postino = (() => {
     for (let k = 0; k < 18; k++) px(32 - k, 38 + (k * 0.5 | 0), 2, 1, "#7a4a1e");
     px(3, 43, 12, 10, "#542812"); px(4, 44, 10, 8, "#a8662a"); px(4, 44, 10, 3, "#c98a45"); px(8, 46, 2, 2, "#f5c542");
   };
-  const draw = (o) => { sprite.draw(o); dress(sprite.canvas.getContext("2d")); };
+  const draw = (o) => { if (sprite.draw(o)) dress(sprite.canvas.getContext("2d")); };
   const unhide = () => { card.style.visibility = ""; };
   return {
     stop() { tl?.kill(); tl = null; if (box) box.hidden = true; unhide(); },
