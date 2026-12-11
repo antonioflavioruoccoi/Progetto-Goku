@@ -1,7 +1,7 @@
 // Manche 11 di Cultura generale: "Cartolina dal passato". Da dove e da quando arriva la foto? Pin sulla cartina e anno con la rotella.
 // app.js chiama window.goCartolina (a ogni aggiornamento dello stato) e window.goCartolinaTick (10 volte al secondo).
 // Punti, foto e soluzione arrivano dal server; cartina (MapLibre) e testi d'epoca sono i file della prova locale in cartolina/, caricati solo qui.
-import { calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
+import { bqReward, calm, el, h as make, pad2, sendAnswer, setText, vibrate } from "./round-kit.js";
 import { createSprite } from "./mascot.js";
 const BASE = "/cartolina/", Z0 = 14, START_YEAR = 1950;
 const stage = el("cartolina-stage"), board = el("ct-board"), card = el("ct-card"), range = el("ct-range"), sendBtn = el("ct-send");
@@ -414,7 +414,7 @@ function phoneReveal(s) {
   box.hidden = false;
   if (!r) {
     box.replaceChildren(make("p", "big", "Nessuna risposta"), make("p", "", `Era ${t.luogo}, ${t.anno}`));
-    vibrate([120, 60, 120]);
+    bqReward({ kind: "mancato" });
   } else {
     const yStamp = r.stamps.find((x) => x === "Anno esatto!" || x === "Quasi"), ypts = make("b", "ypts", "+0"), said = make("p", "", `Hai detto ${r.year} `);
     said.append(ypts);
@@ -436,9 +436,8 @@ function phoneReveal(s) {
     box.replaceChildren(make("p", "kicker", `${t.luogo}, ${t.paese}`), ...(pStamp ? [make("p", `stamp ${r.bonus ? "gold" : r.pPts ? "" : "miss"}`, pStamp)] : []),
       make("p", "", `${CART.fmtKm(r.km)} · anno +${r.yPts} · luogo +${r.pPts}${r.bonus ? " · combo +50" : ""}`), pts);
     countUp(pts, r.pts, "+");
-    if (r.bonus) { sfx.bonus(); stampRain(40); vibrate([40, 40, 40, 40, 200]); }
-    else if (r.pts >= 250) { sfx.chime(); vibrate([30, 50, 80]); }
-    else { sfx.slap(); vibrate(r.pts ? 60 : [120, 60, 120]); }
+    // premio comune (timbro, +punti, vibrazione, suono) al posto di pioggia di francobolli e suoni propri
+    bqReward({ kind: r.bonus || r.pts >= 250 ? "esatto" : r.pts ? "quasi" : "mancato", points: r.pts });
   });
 }
 
