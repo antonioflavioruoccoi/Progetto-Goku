@@ -17,19 +17,18 @@ Fondi crema, scritte cioccolato, prugna solo per i dettagli: cambiato solo lo st
 - Moooseca!, Flashback, Punti di vista, Sushi, Per un pelo, Prato: niente sotto 3:1 (scene scure proprie: Moooseca! e Per un pelo hanno ancora un pannello scuro di scena, da decidere nella loro tappa).
 - Manche 1-3 da ricontrollare in una stanza nuova.
 
-## Prossima tappa: manche una alla volta
-Ordine: **Il Museo → Prato fiorito → All you can quiz (Sushi)** → Per un pelo, Identikit, Flashback, Punti di vista, Cartolina, Moooseca!, 50 Sfumature, poi app.css (parti di cultura), bonus, classifica, finale.
-In ogni manche:
-- colori dell'interfaccia (pulsanti, testo, timer, punteggi, classifica, timbri) → token `--bq-*` o `--cg-*`; la scena tiene i suoi colori ma un solo accento proprio in `--scene-accent`;
-- timer della manche con lo stile `.bq-timer`; pulsanti con lo stile `.bq-btn`;
-- premio della manche → `bqReward` (oggi hanno premi propri: `puzzle.js`, `prato.js`, `sushi.js`, `identikit.js`, `flashback.js`, `punti.js`, `cartolina.js`, `shades.js`): togli il vecchio timbro/vibrazione/coriandoli per non averne due;
-- togli il nome della manche ripetuto dentro la scena (es. Museo: "SALA 1 · Il Museo 1/5" sotto la cornice).
+## Manche fatte (11 dic, notte)
+Tutte le 11 manche hanno token `--bq-*`, una sola `--scene-accent`, timer `.bq-timer`, pulsanti `.bq-btn`, premio `bqReward` e niente nome ripetuto sotto la cornice (un commit `feat: brand – <manche>` per ciascuna). La cornice si vede in tutte, anche sul telefono in Per un pelo e Cartolina, con il giro giusto (`qr` in `src/08`, manche 8-11 e Per un pelo). Controllo 375×812 e 1920×1080: niente scroll, niente scritte sotto 4,5:1.
 
-Da sistemare a parte:
-- La cornice è **nascosta sul telefono** in Per un pelo (`app.css`: `.vault-quiz.player .scoreboard`) e Cartolina (`cartolina.css`: `.cartolina-quiz.player .scoreboard`): trovare spazio senza scroll.
-- Popolazione sul telefono 375×812 scorre di 13 px (c'era già prima).
-- Font di scena ancora propri: Pelo Chalk/Pelo Serif (`pelo.css`), Caveat (`cartolina.css`, `album.css`), Georgia (giornale di `flashback.css`): decidere se restano come "font di scena".
-- Alla fine: subagent `integration-enforcer`, `adversarial-coach` (diff grande), `design-critic` (una passata), skill `interface-review`, poi pubblicazione.
+Regola dell'utente (11 dic): **mai prugna né scuro come sfondo, sempre crema o giallino; scritte come il logo** (miele con contorno prugna). Già fatto: Il Museo (parete giallina), Moooseca! (pannello crema, giradischi scuro solo come oggetto), cartina di Cartolina (color carta, `cartolina/cartolina-map.js`), spiegazioni delle manche (schede con bordo prugna spesso, titolo miele), stacco (logo di nuovo miele: `.bq-stacco p` lo sovrascriveva).
+
+## Prossima tappa
+- **Sfondi scuri rimasti**: Per un pelo sul maxischermo (tappetino verde `--pelo-mat` con scritte gesso), scene pixel art di Identikit (notte), Sushi (bancone) e la TV di Flashback: chiedere all'utente se le scene illustrate restano o diventano chiare.
+- 50 Sfumature (`shades`): non c'è più nell'ordine delle manche (`culture_order: 2`), resta solo per stanze vecchie: probabile codice morto, non toccata.
+- app.css (parti di cultura), bonus Imprevisto, classifica, finale.
+- Popolazione sul telefono 375×812 scorreva di 13 px (da ricontrollare).
+- Font di scena ancora propri: Pelo Chalk/Pelo Serif, Caveat, Georgia: decidere se restano.
+- Alla fine: subagent `integration-enforcer`, `adversarial-coach`, `design-critic`, skill `interface-review`, poi pubblicazione (niente è ancora online).
 
 Colori grezzi rimasti per file (11 dic): app 205, museo 192, pelo 143, finale 136, cronologia 101, prato 90, flashback 88, punti 79, sushi 74, standings 67, album 63, music 61, cartolina 48, shades 45, identikit 41, bonus 33, sigla 31, avatar 29, atlante 6, dashboard 0.
 
