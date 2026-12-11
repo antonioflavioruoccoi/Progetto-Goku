@@ -34,6 +34,8 @@ function start() {
     { icon: (id) => icons[id], rpc: async () => {}, refresh: () => {}, error: console.error });
   if (q.get('ferma')) requestAnimationFrame(() => gsap.globalTimeline.getChildren().forEach((a) => a.pause()));
 }
+// come l'host in sala d'attesa: la band si prepara prima della sigla
+window.goSigla({ room: { id: 'prova', phase: 'lobby' } }, true, {});
 document.getElementById('go').addEventListener('click', start);
 if (q.has('t')) start();
 </script>

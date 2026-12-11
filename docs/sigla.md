@@ -25,3 +25,9 @@ Cartone anni '30 di ~37 s con 11 manche (timeline `endOf(n)` = 23,8 + 0,8·n s �
 - Orizzontale: il logo restava sotto la mantovana e tagliato nel primo piano (non voluto); ora `logoY` lo tiene sotto la mantovana e `logoZoom` lo rimpicciolisce durante lo zoom. Ventaglio un po' più in basso (`fanY`).
 - Palco: assi in prospettiva con toni alterni e venature, luce calda al centro e ribalta con lampadine (solo CSS, `.sg-floor::before/::after`); in orizzontale è più alto così Biscotto ci sta sopra.
 - Controllo visivo con Playwright (fuori dal progetto): screenshot ai secondi 0-35 in 1280×720 e 390×844 di `mockup/sigla-prova.html` + errori della console.
+
+## Correzione prestazioni (11 dicembre 2026)
+- Bug: preparare tutte le ~3000 note all'avvio bloccava lo schermo 2,6 s (CPU 4× più lenta); GSAP poi restava indietro per sempre (desync con i telefoni) e le prime note finivano nel passato.
+- Ora: `prepareSigla()` (chiamata da `goSigla` sull'host in `lobby`) carica Tone.js, crea la band e la fa suonare una volta a volume zero; `playSigla` mette le note in coda e le passa a Tone.js 0,5 s prima, ogni 100 ms (note già passate saltate).
+- `frame()` in `sigla.js` riallinea la timeline all'orologio se sbaglia di oltre 0,1 s (dopo qualsiasi blocco, su ogni schermo) e ridisegna Biscotto a 12 fps.
+- Misura: `perf` con Playwright e `Emulation.setCPUThrottlingRate` (4× e 6×): ritardo della timeline costante, nessun blocco oltre ~0,2 s dopo l'avvio.
