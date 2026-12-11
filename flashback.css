@@ -118,7 +118,7 @@
 /* Biscotto conduttore del TG in una TV a tubo: posto fisso (maxischermo in alto a sinistra, telefono in basso a sinistra accanto alla pulsantiera) */
 .fb-host { grid-area: tv; display: grid; align-content: end; gap: 10px; min-width: 0; }
 .player .fb-say { order: -1; }
-.host .fb-host { align-content: start; gap: 18px; }
+.host .fb-host { align-content: start; gap: 18px; padding-top: 14px; }
 .fb-crt { position: relative; padding-top: 12px; }
 .host .fb-crt { padding-top: 22px; }
 .fb-crt-ant { position: absolute; left: 38%; top: 0; width: 18px; height: 8px; margin-left: -9px; border-radius: 9px 9px 2px 2px; background: #2b2420; }
@@ -208,11 +208,11 @@
 }
 #fb-tv span { justify-self: center; padding: 6px 16px; background: #d0021b; font: 800 clamp(.8rem, 2.2vw, 1.1rem)/1 system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; animation: fb-slide .6s var(--fb-ease) calc(.5s - var(--fb-skip)) both; }
 
-/* Filtro vintage sulla scena (non sulla cornice BisQuiz): seppia, grana e bordi scuri */
+/* Filtro vintage su tutto lo schermo (cornice compresa): seppia, grana e bordi caldi */
 #fb-vintage {
-  position: absolute; inset: 0; overflow: hidden; z-index: 50; pointer-events: none;
+  position: fixed; inset: 0; overflow: hidden; z-index: 50; pointer-events: none;
   -webkit-backdrop-filter: sepia(.55) saturate(.8) contrast(1.04); backdrop-filter: sepia(.55) saturate(.8) contrast(1.04);
-  background: radial-gradient(ellipse at center, transparent 52%, #1a0d0099 100%);
+  background: radial-gradient(ellipse at center, transparent 55%, color-mix(in srgb, var(--bq-cocoa) 35%, transparent) 100%);
 }
 #fb-vintage::after {
   content: ""; position: absolute; inset: -50%; opacity: .16; mix-blend-mode: multiply;
