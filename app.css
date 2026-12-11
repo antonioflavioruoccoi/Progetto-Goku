@@ -1923,9 +1923,9 @@ body.culture-quiz.lobby #lobby,
 body.culture-final #app #results {
   position: relative;
   isolation: isolate;
-  border: 1px solid #536487;
+  border: var(--bq-stroke-thin) solid var(--bq-stroke-color);
   border-radius: clamp(12px, 2.15vw, 26px);
-  background: #151d33;
+  background: var(--bq-surface-2);
 }
 
 /* ---------- Lobby ---------- */
