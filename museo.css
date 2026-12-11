@@ -48,10 +48,10 @@ body.culture-quiz.puzzle-quiz {
   border: var(--bq-stroke) solid var(--bq-stroke-color);
   border-radius: var(--bq-radius-l);
   box-shadow: var(--bq-shadow-pop-lg);
-  /* parete di carta da parati giallina a righe, sul fondo crema */
+  /* parete color biscotto a righe: la cornice dorata risalta */
   background:
-    repeating-linear-gradient(90deg, #ffffff59 0 18px, #0000 18px 36px),
-    radial-gradient(130% 90% at 50% 8%, var(--bq-cream-2), color-mix(in srgb, var(--scene-accent) 60%, var(--bq-cream)));
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--bq-cocoa) 10%, transparent) 0 18px, #0000 18px 36px),
+    radial-gradient(130% 90% at 50% 8%, color-mix(in srgb, var(--bq-cookie) 45%, var(--bq-cream)), var(--bq-cookie));
 }
 #puzzle-hall > * { --fw: clamp(10px, 4.2cqmin, 44px); --plaque: clamp(46px, 11cqh, 96px); --rope: clamp(20px, 6cqh, 56px); --top: calc(var(--fw) * 1.1); --gap: clamp(6px, 2cqh, 18px); }
 /* Faretto: alone caldo sulla parete quando si gira la prima tessera */
