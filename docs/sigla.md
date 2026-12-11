@@ -2,7 +2,7 @@
 
 Cartone anni '30 di ~37 s con 11 manche (timeline `endOf(n)` = 23,8 + 0,8·n s × `SLOW` = 1,18; ogni scritta resta ≥ 1 s + 0,4 s a parola, una carta ogni 2 battiti; storyboard in [sigla-storyboard.md](sigla-storyboard.md); palette prugna/cioccolato/biscotto/miele/crema, esportato da `sigla-audio.js`: `timeScale(1/SLOW)`, musica più lenta, cue di `sigla.js` moltiplicati per `SLOW`) con Biscotto presentatore: sipario, logo, carte-manche, 3-2-1, "SI COMINCIA!", iride che si riapre sul cartello della manche 1.
 
-- File: `sigla.js` (scene GSAP), `sigla.css` (palette carta/velluto, pellicola, iride), `sigla-audio.js` (musica swing e rumori sintetizzati con WebAudio, nessun file audio).
+- File: `sigla.js` (scene GSAP), `sigla.css` (palette carta/velluto, pellicola, iride), `sigla-audio.js` (musica swing e rumori sintetizzati con Tone.js, nessun file audio).
 - Server (`server/worker-index.js`): entrando nell'intro della manche 1 salva `r.sigla_at`; `publicRoom` manda `sigla` = manche che si giocheranno davvero (id + nome) solo in quell'intro. Comando `skip_sigla` (solo host) sposta `sigla_at` nel passato: tutti gli schermi chiudono insieme.
 - Client: `src/10-partita-fasi.js` chiama `window.goSigla(snap, can_control, tools)` a ogni render. Il tempo della sigla = `server_now - sigla_at`, quindi TV e telefoni vanno insieme e un ricaricamento riprende al punto giusto. Icone dalle tabella `vi` di app.js.
 - Audio solo sull'host; con "riduci animazioni" la sigla non parte.
@@ -18,3 +18,10 @@ Cartone anni '30 di ~37 s con 11 manche (timeline `endOf(n)` = 23,8 + 0,8·n s �
 - 3-2-1 dentro un disco da inizio pellicola (`.sg-leader`) con spicchio che gira; lampo crema e pioggia di briciole su "SI COMINCIA!".
 - Suoni nuovi in `sigla-audio.js`: `projector`, `applause`, `spot`, `roll`.
 - Prova locale: `mockup/sigla-prova.html` (non va online); `?t=12` parte dal secondo 12, `?n=7` cambia il numero di manche. Nel pannello nascosto metti in pausa la timeline e usa `tl.time(t)` (non pausarla prima che giri un fotogramma).
+
+## Versione 4 (dicembre 2026)
+- Audio con **Tone.js** (`assets/vendor/tone.min.js`, v15.1.22, build/Tone.js di npm): `sigla-audio.js` lo carica da solo e solo sull'host alla prima sigla (i telefoni non scaricano i 345 KB); il tempo perso a caricarlo viene recuperato (`late`). Band: tromba con vibrato, sezione ottoni, sax, pianoforte stride, contrabbasso pizzicato a passeggio (MonoSynth + PluckSynth), spazzole, ride, charleston, cassa felpata; riverbero da sala come mandata, compressore e limitatore. Strumenti nuovi a ogni avvio, `stopSigla` sfuma e li butta via (`token` ferma un avvio ancora in caricamento).
+- Mix misurato con una registrazione offline (Tone.Offline): RMS ≈ -20 dB, picco -0,4 dBFS, nessun salto > 6 dB ai cue tranne "SI COMINCIA!" dopo la pausa (voluto).
+- Orizzontale: il logo restava sotto la mantovana e tagliato nel primo piano (non voluto); ora `logoY` lo tiene sotto la mantovana e `logoZoom` lo rimpicciolisce durante lo zoom. Ventaglio un po' più in basso (`fanY`).
+- Palco: assi in prospettiva con toni alterni e venature, luce calda al centro e ribalta con lampadine (solo CSS, `.sg-floor::before/::after`); in orizzontale è più alto così Biscotto ci sta sopra.
+- Controllo visivo con Playwright (fuori dal progetto): screenshot ai secondi 0-35 in 1280×720 e 390×844 di `mockup/sigla-prova.html` + errori della console.

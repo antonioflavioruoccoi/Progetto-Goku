@@ -676,6 +676,7 @@ assets/sushi/tavolo-rosso.png
 assets/sushi/telefono.png
 assets/vendor/Draggable.min.js
 assets/vendor/gsap.min.js
+assets/vendor/tone.min.js
 atlante.css
 atlante.js
 audio/musica/accel1.m4a
