@@ -2,8 +2,10 @@
    Schermo: tavola 16:9 misurata in --u (1/1280 della larghezza), come la bozza da 1280x720. Telefono: colonna verticale. */
 
 #identikit-stage {
-  --ink: #0e0c18; --night: #17131f; --cream: #f3eee2; --lilac: #c9bfe6; --muted: #8f86b3; --dim: var(--bq-dusk);
-  --slot: #2c2744; --edge: #3a3360; --yellow: #f5c542; --green: #5fd38d; --red: #e2413b;
+  /* muro notturno = scena; il lilla è l'unico colore proprio, giallo e crema vengono da brand.css */
+  --scene-accent: #c9bfe6;
+  --ink: #0e0c18; --night: #17131f; --cream: var(--bq-surface-2); --lilac: var(--scene-accent); --muted: #8f86b3; --dim: var(--bq-dusk);
+  --slot: #2c2744; --edge: #3a3360; --yellow: var(--bq-accent); --green: #5fd38d; --red: #e2413b;
   --pixel: var(--bq-font-pixel);
   --arcade: "Press Start 2P", ui-monospace, monospace;
   grid-area: stage;
@@ -24,8 +26,9 @@
   margin: 0 auto;
   overflow: hidden;
   container-type: inline-size;
-  border: 4px solid var(--ink);
-  box-shadow: 0 0 0 3px var(--edge);
+  border: var(--bq-stroke) solid var(--bq-stroke-color);
+  border-radius: var(--bq-radius-l);
+  box-shadow: var(--bq-shadow-pop-lg);
   /* muro di mattoni di notte: solo blocchi netti, niente sfumature */
   background:
     linear-gradient(#0000 calc(100% - 4px), #110e1d 0) 0 0 / calc(var(--u) * 96) calc(var(--u) * 48),
@@ -160,7 +163,7 @@
 #identikit-stage[data-paused] .ik-worth { animation: ik-blink 1s steps(2) infinite; }
 
 /* ---------- Telefono ---------- */
-.ik-phone { display: flex; flex-direction: column; gap: 12px; width: min(100%, 440px); margin: 0 auto; padding: 14px; box-sizing: border-box; background: var(--ink); border: 4px solid var(--edge); border-radius: 18px; }
+.ik-phone { display: flex; flex-direction: column; gap: 12px; width: min(100%, 440px); margin: 0 auto; padding: 14px; box-sizing: border-box; background: var(--ink); border: var(--bq-stroke) solid var(--bq-stroke-color); border-radius: var(--bq-radius-l); box-shadow: var(--bq-shadow-pop-lg); }
 .ik-ph-top { display: flex; justify-content: space-between; align-items: center; font: 12px var(--arcade); color: var(--lilac); }
 .ik-hearts { display: flex; gap: 6px; }
 .ik-hearts svg { width: 26px; height: 24px; fill: var(--red); }
@@ -182,8 +185,6 @@
 .ik-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .ik-form label { grid-column: 1 / -1; color: var(--lilac); font-size: 15px; }
 #identikit-stage .ik-form input { min-width: 0; height: 48px; font: 16px var(--pixel); background: var(--cream); color: var(--night); border: 3px solid var(--yellow); border-radius: 0; padding: 0 10px; }
-#identikit-stage .ik-form button { min-height: 48px; padding: 0 16px; font: 12px var(--arcade); color: var(--night); background: var(--yellow); border: 3px solid var(--ink); border-radius: 0; box-shadow: 0 4px 0 var(--ink); }
-.ik-form button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .ik-form :disabled { opacity: .55; }
 .ik-shake { animation: ik-shake .4s steps(6); }
 .ik-ph-badges { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
