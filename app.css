@@ -1914,8 +1914,8 @@ body.culture-quiz #skip-hint {
   transition: opacity .2s ease;
 }
 body.culture-quiz #controls:hover #skip-hint, body.culture-quiz #controls:focus-within #skip-hint { opacity: .65; }
-body.culture-quiz #error:not(:empty) { background: var(--cg-bad-bg); color: #ffd9d9; border: 1px solid var(--cg-bad); }
-body.culture-quiz #notice:not(:empty) { background: var(--cg-panel); color: var(--cg-ink); border: 1px solid var(--cg-line); border-radius: 8px; padding: 6px 10px; }
+body.culture-quiz #app > #error:not(:empty) { background: var(--cg-bad-bg); color: var(--bq-text); border: var(--bq-stroke-thin) solid var(--cg-bad); }
+body.culture-quiz #app > #notice:not(:empty) { background: var(--cg-panel); color: var(--cg-ink); border: 1px solid var(--cg-line); border-radius: 8px; padding: 6px 10px; }
 
 /* Cornice del palco: un bordo solo, fondo pieno (niente doppio filo, puntini o aloni). */
 body.culture-quiz.host :is(#question, #chronology-stage),

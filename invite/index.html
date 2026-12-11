@@ -175,11 +175,11 @@
   <div id="pv-fx" aria-hidden="true"></div>
 </section>
 <section id="music-stage" aria-labelledby="mu-title" hidden>
-  <div id="mu-hud"><div><h2 id="mu-title">Moooseca! <span id="mu-round"></span></h2><p id="mu-phase" role="status"></p></div><p id="mu-score"><b id="mu-points">0</b> punti</p></div>
+  <div id="mu-hud"><div><h2 id="mu-title" class="bq-sr">Moooseca! <span id="mu-round"></span></h2><p id="mu-phase" role="status"></p></div><p id="mu-score"><b id="mu-points">0</b> punti</p></div>
   <ol id="mu-layers" aria-label="Strumenti"></ol>
   <div id="mu-deck">
     <div class="mu-tt" aria-hidden="true"><div class="mu-platter"><div class="mu-disc"><div class="mu-label"><span>Moooseca!</span></div></div><div class="mu-sheen"></div></div><div class="mu-arm"><i></i></div><div class="mu-knob"></div></div>
-    <div id="mu-time" role="timer"><i></i><span></span></div>
+    <div id="mu-time" role="timer"><i></i><span class="bq-timer"></span></div>
     <div id="mu-reveal" hidden><p class="t"></p><p class="a"></p></div>
   </div>
   <div id="mu-msg" role="status"></div>
@@ -190,12 +190,11 @@
       <input id="mu-q" type="search" placeholder="Cerca titolo o artista" autocomplete="off" enterkeyhint="search" aria-label="Cerca la canzone" aria-controls="mu-suggest" disabled>
       <button type="button" id="mu-clear" aria-label="Cancella" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 7l10 10M17 7 7 17"/></svg></button>
     </div>
-    <button id="mu-send" disabled>Invia</button>
+    <button id="mu-send" class="bq-btn" disabled>Invia</button>
   </form>
   <ol id="mu-board" aria-label="Chi ha indovinato"></ol>
   <div id="mu-count" aria-hidden="true"></div>
   <div id="mu-fire" role="status"></div>
-  <div id="mu-burst" aria-hidden="true"></div>
   <button id="mu-audio" type="button" hidden>Attiva l'audio</button>
 </section>
 <section id="cartolina-stage" aria-labelledby="ct-title" hidden>

@@ -1,7 +1,7 @@
 /* Manche 10 "Moooseca!": giradischi, strumenti che entrano uno alla volta, ricerca della canzone sul telefono. Logica in music.js. */
 #music-stage {
   --bg: #0e0e0f; --s1: #171718; --s2: #222224; --s3: #2e2e31; --tx: #f4f4f1; --mu: #a5a5a1;
-  --ac: #1fdf64; --ac-ink: #06210f; --warm: #ffb547; --ease: cubic-bezier(.16, 1, .3, 1);
+  --scene-accent: #1fdf64; --ac: var(--scene-accent); --ac-ink: #06210f; --warm: var(--bq-accent); --ease: cubic-bezier(.16, 1, .3, 1);
   grid-area: stage;
   position: relative;
   display: grid;
@@ -10,7 +10,9 @@
   gap: clamp(10px, 1.8svh, 18px);
   min-height: 0;
   padding: clamp(12px, 2svh, 22px);
-  border-radius: 22px;
+  border-radius: var(--bq-radius-xl);
+  border: var(--bq-stroke) solid var(--bq-stroke-color);
+  box-shadow: var(--bq-shadow-pop-lg);
   background: radial-gradient(120% 80% at 50% 0%, #1c2a20, var(--bg) 60%);
   color: var(--tx);
   font-family: var(--cg-text, system-ui);
@@ -21,13 +23,10 @@
   column-gap: clamp(24px, 3vw, 48px);
   padding: clamp(18px, 3svh, 32px) clamp(20px, 3vw, 40px);
 }
-.music-quiz .scoreboard #round { display: none; }
 #music-stage svg { width: 1em; height: 1em; }
 
 /* HUD */
 #mu-hud { grid-area: hud; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#music-stage h2#mu-title { margin: 0; font: 900 clamp(1.4rem, 6vw, 2.4rem)/1 var(--cg-title, system-ui); letter-spacing: -.03em; color: var(--tx); }
-#mu-round { font: 700 .55em/1 var(--cg-text, system-ui); color: var(--mu); font-variant-numeric: tabular-nums; }
 #mu-phase { margin: 6px 0 0; color: var(--mu); font: 600 clamp(.9rem, 3.6vw, 1.1rem)/1.3 var(--cg-text, system-ui); }
 #mu-score { font-weight: 700; color: var(--mu); white-space: nowrap; }
 #mu-score b { font-size: 1.5rem; font-weight: 900; color: var(--tx); font-variant-numeric: tabular-nums; }
@@ -42,7 +41,7 @@
   font-weight: 600; transition: background .4s, color .4s, transform .5s var(--ease);
 }
 #mu-layers li::before { content: counter(l); font-variant-numeric: tabular-nums; font-weight: 800; width: 1.2em; opacity: .7; }
-#mu-layers li.locked { background: transparent; box-shadow: inset 0 0 0 1px var(--s2); color: #6b6b68; }
+#mu-layers li.locked { background: transparent; box-shadow: inset 0 0 0 1px var(--s3); color: var(--mu); }
 #mu-layers li.done { color: var(--tx); }
 #mu-layers li.now { background: var(--ac); color: var(--ac-ink); font-weight: 800; transform: scale(1.03); }
 #mu-layers li.now::after { content: ""; margin-left: auto; width: 16px; height: 14px; background: linear-gradient(currentColor 0 0) 0 100%/3px 40% no-repeat, linear-gradient(currentColor 0 0) 6px 100%/3px 100% no-repeat, linear-gradient(currentColor 0 0) 12px 100%/3px 60% no-repeat; animation: mu-eq .9s ease-in-out infinite alternate; }
@@ -92,7 +91,7 @@
 #mu-time.live i::after { background: var(--ac); }
 #mu-time.write i::after { background: var(--warm); }
 #mu-time.write::before { content: "Scrivi"; color: var(--warm); font-weight: 800; }
-#mu-time span { font-weight: 700; color: var(--mu); min-width: 3.2em; text-align: right; }
+#mu-time span { min-width: 3.2em; }
 
 #mu-reveal { text-align: center; display: grid; gap: .3rem; justify-items: center; animation: mu-rise .7s var(--ease); }
 #mu-reveal .t { margin: 0; font: 900 clamp(1.5rem, 3.4vw, 3rem)/1.05 var(--cg-title, system-ui); letter-spacing: -.03em; text-wrap: balance; }
@@ -171,13 +170,7 @@
 #mu-suggest b, #mu-suggest span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #mu-suggest span { color: var(--mu); font-size: .88rem; font-weight: 600; }
 #mu-suggest .empty { display: block; color: var(--mu); padding: .8rem; cursor: default; }
-#mu-send { width: 100%; border: 0; border-radius: 999px; padding: 1rem; background: var(--ac); color: var(--ac-ink); font: 800 1.15rem/1 var(--cg-text, system-ui); cursor: pointer; transition: transform .2s var(--ease); }
-#mu-send:active:not(:disabled) { transform: scale(.97); }
-#mu-send:disabled { background: var(--s3); color: var(--mu); cursor: default; }
-
-#mu-burst { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
-#mu-burst svg { position: absolute; left: 50%; top: 45%; width: 1.6rem; height: 1.6rem; color: var(--ac); animation: mu-fly 1.6s var(--ease) forwards; }
-@keyframes mu-fly { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); opacity: 0; } }
+#mu-send { width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   #music-stage *, #music-stage *::before, #music-stage *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -201,3 +194,4 @@
 .player .mu-dj { grid-area: hud; justify-self: end; align-self: end; width: 140px; }
 .player .mu-dj-say { display: none; }
 .player #mu-hud { padding-right: 144px; }
+.player #mu-phase { display: none; } /* il telefono lo dice già in grande (#mu-msg) */
