@@ -2,7 +2,7 @@
 #music-stage {
   /* fondo crema/giallino e testo cioccolato come il logo; scuri restano solo gli oggetti (giradischi, consolle) */
   --bg: var(--bq-surface-2); --s1: var(--bq-surface); --s2: var(--bq-surface-3); --s3: var(--bq-cream-line); --tx: var(--bq-text); --mu: var(--bq-text-muted);
-  --scene-accent: #1fdf64; --ac: var(--scene-accent); --ac-ink: #06210f; --warm: var(--bq-accent); --ease: cubic-bezier(.16, 1, .3, 1);
+  --scene-accent: var(--bq-accent); --ac: var(--scene-accent); --ac-ink: var(--bq-plum); --warm: var(--bq-accent); --ease: cubic-bezier(.16, 1, .3, 1);
   grid-area: stage;
   position: relative;
   display: grid;
@@ -189,7 +189,7 @@
 .mu-desk { position: absolute; inset: auto 0 0; height: 32%; display: flex; align-items: center; justify-content: space-around; padding: 0 5%; border-radius: 10px 10px 4px 4px; background: linear-gradient(#37323f, #1b1822); box-shadow: inset 0 2px 0 #5d566a, 0 10px 20px -10px #000; }
 .mu-dk { height: 78%; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#ffffff40 0 6%, #0000 6% 50%, #ffffff26 50% 56%, #0000 56%), radial-gradient(circle, #e6399b 0 15%, #0b0b0d 16% 100%); box-shadow: 0 0 0 2px #4a4456; will-change: transform; }
 .mu-mix { height: 70%; width: 24%; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 8%; border-radius: 6px; background: #0e0c13; }
-.mu-mix b { width: 16%; height: 78%; border-radius: 2px; background: linear-gradient(#e6399b, var(--warm) 45%, var(--ac)); transform-origin: bottom; transform: scaleY(.3); }
+.mu-mix b { width: 16%; height: 78%; border-radius: 2px; background: linear-gradient(var(--bq-cookie), var(--warm) 60%, var(--bq-amber)); transform-origin: bottom; transform: scaleY(.3); }
 .mu-dj-say { position: absolute; left: 0; top: 2%; z-index: 3; margin: 0; max-width: 50%; padding: .45em .75em; border-radius: 12px; background: var(--bq-surface-2); color: var(--bq-text); border: var(--bq-stroke-thin) solid var(--bq-stroke-color); font: 800 clamp(.8rem, 1.2vw, 1.1rem)/1.2 var(--cg-text, system-ui); opacity: 0; text-wrap: balance; }
 .mu-dj-say::after { content: ""; position: absolute; left: 70%; top: 100%; border: 7px solid transparent; border-top-color: var(--bq-stroke-color); border-bottom: 0; }
 .player .mu-dj { grid-area: hud; justify-self: end; align-self: end; width: 140px; }
