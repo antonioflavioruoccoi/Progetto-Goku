@@ -154,8 +154,8 @@
 </section>
 <section id="punti-stage" aria-labelledby="pv-title" hidden>
   <div id="pv-hud">
-    <div><h2 id="pv-title">Punti di vista <span id="pv-round"></span></h2><p id="pv-phase" role="status"></p></div>
-    <div id="pv-clock" role="timer" aria-label="Secondi rimanenti"><span id="pv-seconds"></span><small>s</small></div>
+    <div><h2 id="pv-title" class="bq-sr">Punti di vista <span id="pv-round"></span></h2><p id="pv-phase" role="status"></p></div>
+    <div id="pv-clock" class="bq-timer" role="timer" aria-label="Secondi rimanenti"><span id="pv-seconds"></span><small>s</small></div>
     <div id="pv-progress" aria-hidden="true"><span></span></div>
   </div>
   <div id="pv-view" role="img" aria-label="Le due sagome sulla stessa scala">
@@ -168,7 +168,7 @@
   <div id="pv-picker">
     <p id="pv-est"><span id="pv-est-l">La tua stima</span><b id="pv-est-v"></b></p>
     <div id="pv-slider"><button type="button" id="pv-minus" aria-label="Più piccola">−</button><input id="pv-range" type="range" min="0" max="1000" value="500" aria-label="Grandezza della sagoma rosa"><button type="button" id="pv-plus" aria-label="Più grande">+</button></div>
-    <button id="pv-send" type="button">Invia</button>
+    <button id="pv-send" class="bq-btn" type="button">Invia</button>
   </div>
   <div id="pv-result" role="status" hidden></div>
   <div id="pv-side"><p id="pv-count"></p><div id="pv-verdict" hidden><p class="truth"></p><p class="note"></p></div><ol id="pv-board" aria-label="Classifica del paragone"></ol></div>
