@@ -126,8 +126,8 @@
 <section id="sushi-stage" aria-label="All you can quiz" hidden></section>
 <section id="flashback-stage" aria-labelledby="fb-title" hidden>
   <div id="fb-hud">
-    <div><h2 id="fb-title">Flashback <span id="fb-round"></span></h2><p id="fb-phase" role="status"></p></div>
-    <div id="fb-clock" role="timer" aria-label="Secondi rimanenti"><span id="fb-seconds"></span><small>s</small></div>
+    <div><h2 id="fb-title" class="bq-sr">Flashback <span id="fb-round"></span></h2><p id="fb-phase" role="status"></p></div>
+    <div id="fb-clock" class="bq-timer" role="timer" aria-label="Secondi rimanenti"><span id="fb-seconds"></span><small>s</small></div>
     <div id="fb-progress" aria-hidden="true"><span></span></div>
   </div>
   <div id="fb-desk">
@@ -137,7 +137,6 @@
       <p id="fb-sub" class="fb-sub"></p>
       <p id="fb-date" class="fb-date"></p>
       <div class="fb-cols" aria-hidden="true"><i></i><i></i><i></i></div>
-      <p id="fb-stamp" class="fb-stamp" hidden></p>
     </article>
   </div>
   <div id="fb-timeline"><div id="fb-axis" role="img"></div></div>
@@ -145,7 +144,7 @@
     <output id="fb-year" for="fb-range">1900</output>
     <input id="fb-range" type="range" min="1600" max="2026" step="1" value="1900" aria-label="Anno">
     <div id="fb-steps"><button type="button" data-step="-10">−10</button><button type="button" data-step="-1">−1</button><button type="button" data-step="1">+1</button><button type="button" data-step="10">+10</button></div>
-    <button id="fb-send" type="button">Invia</button>
+    <button id="fb-send" class="bq-btn" type="button">Invia</button>
     <p id="fb-done"><b id="fb-sent-year"></b><span>Anno inviato<small>Aspetta la soluzione sul maxischermo</small></span></p>
   </div>
   <p id="fb-result" role="status"></p>

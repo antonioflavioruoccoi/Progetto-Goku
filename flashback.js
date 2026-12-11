@@ -1,6 +1,6 @@
 // Manche 8 di Cultura generale: "Flashback: Edizione Straordinaria". Si legge una notizia e si indovina l'anno.
 // app.js chiama window.goFlashback (a ogni aggiornamento dello stato) e window.goFlashbackTick (10 volte al secondo).
-import { calm, el, h as make, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
+import { bqReward, calm, el, h as make, pad2, sendAnswer, setText, tone, vibrate } from "./round-kit.js";
 import { createPresenter } from "./presenter.js";
 import { flashbackVerdict } from "./flashback-verdict.js";
 const stage = el("flashback-stage");
@@ -69,7 +69,6 @@ function setupRound(s) {
   setText(el("fb-day"), x.day);
   setText(el("fb-year-slot"), "????");
   setText(el("fb-date"), "");
-  el("fb-stamp").hidden = true;
   range.min = x.min_year;
   range.max = x.max_year;
   // Si parte sempre dal 1900: nessun vantaggio per chi non tocca nulla
@@ -84,30 +83,6 @@ function setupRound(s) {
   showYear();
 }
 
-function stamp(kind, text) {
-  const node = el("fb-stamp");
-  node.dataset.kind = kind;
-  node.textContent = text;
-  node.hidden = false;
-}
-
-// Coriandoli di carta di giornale per l'anno esatto
-function paperConfetti() {
-  if (calm()) return;
-  const box = make("div", "fb-confetti");
-  box.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 46; i++) {
-    const bit = make("i");
-    bit.style.setProperty("--x", `${Math.round(Math.random() * 100)}%`);
-    bit.style.setProperty("--d", `${(Math.random() * .9).toFixed(2)}s`);
-    bit.style.setProperty("--t", `${(2.2 + Math.random() * 1.6).toFixed(2)}s`);
-    bit.style.setProperty("--r", `${Math.round(Math.random() * 900 - 450)}deg`);
-    bit.style.setProperty("--w", `${10 + Math.round(Math.random() * 16)}px`);
-    box.append(bit);
-  }
-  stage.append(box);
-  setTimeout(() => box.remove(), 4500);
-}
 
 // Tempi in ms della soluzione a puntate, uguali su telefono e maxischermo
 const FIRST_DOT = 500;
@@ -189,17 +164,8 @@ function verdict(s, player) {
   }
   const mine = me.choice;
   const diff = mine ? Math.abs(mine - x.year) : null;
-  if (diff === 0) {
-    stamp("scoop", "SCOOP!");
-    vibrate(700);
-    paperConfetti();
-  } else if (diff !== null && diff <= 5) {
-    stamp("ok", "Notizia verificata");
-    vibrate([40, 60, 120]);
-  } else if (diff !== null && diff >= 50) {
-    stamp("fake", "Bufala");
-    vibrate([80, 50, 80]);
-  } else vibrate(40);
+  // premio comune: anno in pieno = esatto, entro 5 anni o con qualche punto = quasi
+  bqReward({ kind: diff === 0 ? "esatto" : diff !== null && (diff <= 5 || me.points > 0) ? "quasi" : "mancato", points: me.points });
   biscotto.say(diff === null ? "Niente anno? Linea alla pubblicità." : diff === 0 ? "Scoop! Anno in pieno." : diff <= 5 ? "Notizia verificata, bravo." : diff >= 50 ? "Bufala! Smentita in diretta." : "Fonte così così…");
   react(diff !== null && diff <= 5 ? "scoop" : diff === null || diff >= 50 ? "fake" : "");
   setText(el("fb-result"), mine === null || mine === undefined ? `Era il ${x.year}. Nessun anno inviato · 0 punti`
