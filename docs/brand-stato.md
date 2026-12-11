@@ -23,7 +23,7 @@ Tutte le 11 manche hanno token `--bq-*`, una sola `--scene-accent`, timer `.bq-t
 Regola dell'utente (11 dic): **mai prugna né scuro come sfondo, sempre crema o giallino; scritte come il logo** (miele con contorno prugna). Già fatto: Il Museo (parete giallina), Moooseca! (pannello crema, giradischi scuro solo come oggetto), cartina di Cartolina (color carta, `cartolina/cartolina-map.js`), spiegazioni delle manche (schede con bordo prugna spesso, titolo miele), stacco (logo di nuovo miele: `.bq-stacco p` lo sovrascriveva).
 
 ## Prossima tappa
-- **Sfondi scuri rimasti**: Per un pelo sul maxischermo (tappetino verde `--pelo-mat` con scritte gesso), scene pixel art di Identikit (notte), Sushi (bancone) e la TV di Flashback: chiedere all'utente se le scene illustrate restano o diventano chiare.
+- **Scene illustrate scure restano** (decisione dell'utente, 11 dic): tappetino verde di Per un pelo, pixel art di Identikit (notte) e Sushi (bancone), TV di Flashback. La regola "mai sfondi scuri" vale per pannelli e interfaccia, non per queste illustrazioni.
 - 50 Sfumature (`shades`): non c'è più nell'ordine delle manche (`culture_order: 2`), resta solo per stanze vecchie: probabile codice morto, non toccata.
 - app.css (parti di cultura), bonus Imprevisto, classifica, finale.
 - Popolazione sul telefono 375×812 scorreva di 13 px (da ricontrollare).
