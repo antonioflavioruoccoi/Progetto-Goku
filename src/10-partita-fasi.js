@@ -122,6 +122,7 @@ function xi(e, t, n) {
     ((o.dataset.kind = a),
     o.style.setProperty("--opening-icon", `url('/assets/interface/${r.icon}.svg')`),
     (w("culture-opening-title").textContent = r.title),
+    t.sigla?.length || window.goStacco?.(r.title.split(":")[0], t.manche, t.manche_total, `${t.id}/${t.manche}`),
     e === "shades" && window.goShadesTitle?.(w("culture-opening-title")),
     w("culture-opening-rules").replaceChildren(...r.rules.map((s) => D("li", s))),
     (w("culture-opening-wait").textContent = n
@@ -275,6 +276,8 @@ function Xe() {
     P("population-match", l),
     P("paused", e.phase === "paused" && !l),
     (w("room-code").textContent = e.code),
+    // cornice BisQuiz: nome corto della manche in corso (solo Cultura generale)
+    (w("manche-name").textContent = i && !o ? (vi[$.chronology ? "chronology" : ki(e)]?.title ?? "").split(":")[0] : ""),
     (w("round").textContent = o
       ? "Lobby"
       : r
@@ -288,7 +291,7 @@ function Xe() {
               : i && a
                 ? "Partita conclusa"
                 : i
-                  ? qr(e, $.chronology?.total)
+                  ? `${qr(e, $.chronology?.total).replace(/^\D+/, "").split(" \xB7")[0]} \xB7 manche ${e.manche}/${e.manche_total}` // nome nella cornice (#manche-name)
                   : `Carta ${e.round}/6`));
   let v = u ? "" : `${$.received}/${p?.participants ?? $.players.length} risposte inviate`;
   if (

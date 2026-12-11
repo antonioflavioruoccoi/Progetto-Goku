@@ -203,3 +203,49 @@
 }
 .bq-pixels::before { top: calc(var(--bq-pixel) * -1.5); right: calc(var(--bq-pixel) * -1.5); }
 .bq-pixels::after { bottom: calc(var(--bq-pixel) * -1.5); left: calc(var(--bq-pixel) * -1.5); rotate: 180deg; }
+
+/* ---------- Cornice BisQuiz: barra in alto uguale in tutte le manche di Cultura generale ---------- */
+.bq-wordmark, #manche-name { display: none; }
+body.culture-quiz #room > .scoreboard {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 12px;
+  border: var(--bq-stroke-thin) solid var(--bq-stroke-color);
+  border-radius: var(--bq-radius-m);
+  background: var(--bq-surface);
+  color: var(--bq-text-muted);
+  box-shadow: var(--bq-shadow-pop);
+  font: 600 clamp(.85rem, 1.1vw, 1.3rem)/1.2 var(--bq-font-text);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+body.culture-quiz #room > .scoreboard strong { color: var(--bq-text); }
+body.culture-quiz #room > .scoreboard .bq-wordmark {
+  display: inline-block; flex: none;
+  font: 400 1.5em/1 var(--bq-font-title);
+  color: var(--bq-accent);
+  -webkit-text-stroke: 4px var(--bq-stroke-color);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 var(--bq-stroke-color);
+}
+body.culture-quiz #room > .scoreboard #manche-name {
+  display: block; flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 400 1.25em/1.1 var(--bq-font-title);
+  color: var(--bq-text);
+}
+body.culture-quiz #room > .scoreboard #round { flex: none; margin-left: auto; white-space: nowrap; }
+body.culture-quiz.player #room > .scoreboard .scoreboard-pin { display: none; }
+
+/* ---------- Stacco di manche: cartello di ~1,8 s, uguale per tutte (sigla.js → window.goStacco) ---------- */
+.bq-stacco {
+  position: fixed; inset: 0; z-index: 950;
+  display: grid; place-content: center; justify-items: center; gap: 12px;
+  padding: 24px;
+  background: var(--bq-surface);
+  color: var(--bq-text);
+  text-align: center;
+  pointer-events: none;
+}
+.bq-stacco .bq-title { font-size: clamp(3rem, 16vw, 8rem); -webkit-text-stroke-width: 8px; }
+.bq-stacco p { margin: 0; font: 700 clamp(1rem, 3.6vw, 1.6rem)/1.2 var(--bq-font-text); color: var(--bq-text-muted); font-variant-numeric: tabular-nums; }
+.bq-stacco h2 { margin: 0; font: 400 clamp(2rem, 9vw, 4.5rem)/1.05 var(--bq-font-title); color: var(--bq-text); max-width: 16ch; text-wrap: balance; }
