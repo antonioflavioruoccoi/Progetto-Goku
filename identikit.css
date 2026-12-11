@@ -2,7 +2,7 @@
    Schermo: tavola 16:9 misurata in --u (1/1280 della larghezza), come la bozza da 1280x720. Telefono: colonna verticale. */
 
 #identikit-stage {
-  --ink: #0e0c18; --night: #17131f; --cream: #f3eee2; --lilac: #c9bfe6; --muted: #8f86b3; --dim: #5e567f;
+  --ink: #0e0c18; --night: #17131f; --cream: #f3eee2; --lilac: #c9bfe6; --muted: #8f86b3; --dim: var(--bq-dusk);
   --slot: #2c2744; --edge: #3a3360; --yellow: #f5c542; --green: #5fd38d; --red: #e2413b;
   --pixel: var(--bq-font-pixel);
   --arcade: "Press Start 2P", ui-monospace, monospace;
@@ -42,7 +42,7 @@
   display: flex; flex-direction: column; justify-content: space-between;
   border-left: 3px solid #3a3360; border-right: 3px solid #3a3360;
 }
-.ik-meter span { border-top: 3px solid #3a3360; color: #4b4470; font-size: calc(var(--u) * 13); padding-left: 6px; }
+.ik-meter span { border-top: 3px solid var(--edge); color: var(--dim); font-size: calc(var(--u) * 13); padding-left: 6px; }
 .ik-tape { z-index: 3;
   left: -20px; right: -20px; top: calc(var(--u) * 20); height: calc(var(--u) * 44);
   transform: rotate(-1.2deg); display: flex; align-items: center; justify-content: center;

@@ -21,9 +21,9 @@ html:has(body.cartolina-quiz.player), body.cartolina-quiz.player { overflow: hid
 
 /* HUD come nelle altre manche */
 #ct-hud { grid-area: hud; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 14px; }
-#cartolina-stage h2#ct-title { margin: 0; font: 800 clamp(1.4rem, 2.7vw, 3.4rem)/1 var(--cg-title, system-ui); letter-spacing: -.03em; color: var(--ink); }
-#ct-round { font: 700 .55em/1 var(--cg-text, system-ui); color: var(--muted); font-variant-numeric: tabular-nums; }
-#ct-phase { margin: 6px 0 0; color: var(--muted); font: 600 clamp(.9rem, 1.4vw, 1.5rem)/1.3 var(--cg-text, system-ui); }
+#cartolina-stage h2#ct-title { margin: 0; font: 800 clamp(1.4rem, 2.7vw, 3.4rem)/1 var(--cg-title, system-ui); letter-spacing: -.03em; color: var(--bq-text); }
+#ct-round { font: 700 .55em/1 var(--cg-text, system-ui); color: var(--bq-text-muted); font-variant-numeric: tabular-nums; }
+#ct-phase { margin: 6px 0 0; color: var(--bq-text-muted); font: 600 clamp(.9rem, 1.4vw, 1.5rem)/1.3 var(--cg-text, system-ui); }
 #ct-me { display: none; }
 #ct-clock { display: flex; align-items: baseline; gap: 2px; padding: 8px 14px; border-radius: 14px; background: var(--gold); color: var(--gold-ink); font: 800 clamp(1.6rem, 2.6vw, 3rem)/1 var(--cg-title, system-ui); font-variant-numeric: tabular-nums; }
 #ct-clock small { font-size: .5em; }
