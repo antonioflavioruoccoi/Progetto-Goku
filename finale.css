@@ -1,8 +1,8 @@
 /* Gran finale di Cultura generale: livello a tutto schermo con Biscotto presentatore. Logica in finale.js. */
 #finale {
-  --night: var(--bq-surface); --plum: var(--bq-surface-2); --ink: var(--bq-text); --muted: var(--bq-text-muted);
-  --gold: var(--bq-accent); --cookie: var(--bq-accent-deep); --choc: var(--bq-stroke-color); --cream: var(--bq-paper);
-  --silver: #c9d3e6; --bronze: #d08a52; --good: var(--bq-correct); --bad: var(--bq-wrong);
+  --night: #0f1629; --plum: #2a1d3a; --ink: #fff6e6; --muted: #cdbfa8;
+  --gold: #e8cb77; --cookie: #e9a94f; --choc: #3a1d10; --cream: #fff4dc;
+  --silver: #c9d3e6; --bronze: #d08a52; --good: #52cc8d; --bad: #ef7474;
   --ease: var(--bq-ease-out); --pop: var(--bq-ease-pop);
   position: fixed;
   inset: 0;

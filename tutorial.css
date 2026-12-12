@@ -1,0 +1,72 @@
+/* Tutorial delle manche (tutorial.js): stessa sala della sigla (.sg dà palette, pellicola, iride e "Salta").
+   TV e telefono sono disegnati a misura fissa (640×360 e 300×600) e scalati con --tvs / --phs: le scene lavorano in px fissi. */
+.tu { background: var(--night); font-family: var(--bq-font-title); }
+.tu-paper {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, transparent 40%, rgb(59 29 14 / .4) 100%), var(--paper);
+}
+
+/* in alto: "Come si gioca" + 3 pallini delle sezioni; sotto, la scritta del momento */
+.tu-head {
+  position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 10px; color: var(--ink);
+}
+.tu-tag { margin: 0; font: 400 clamp(.95rem, 2.6vmin, 1.3rem)/1 var(--bq-font-title); letter-spacing: .04em; text-transform: uppercase; }
+.tu-dots { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tu-dots li { width: 14px; height: 14px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); overflow: hidden; }
+.tu-dots i { display: block; width: 100%; height: 100%; background: var(--gold); transform: scale(0); }
+
+.tu-say {
+  position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 40px); width: min(92vw, 40rem);
+  height: 0; translate: -50% 0; pointer-events: none;
+}
+.tu-line {
+  position: absolute; left: 0; right: 0; top: 0; margin: 0; padding: .45em .8em; visibility: hidden;
+  font-size: clamp(1.15rem, 5vmin, 2rem); line-height: 1.15; text-align: center; text-wrap: balance; color: var(--ink);
+  background: var(--paper); border: 4px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ink);
+}
+.tu-shout { font-size: clamp(1.8rem, 8vmin, 3.4rem); color: var(--red); }
+.tu-word { display: inline-block; }
+.tu-key { padding: 0 .16em; border-radius: .25em; background: var(--gold); box-shadow: 0 .1em 0 var(--ink); }
+
+/* Biscotto: piccolo in basso a sinistra (verticale), in basso al centro tra TV e telefono (orizzontale) */
+.tu-host { position: absolute; left: 2vw; bottom: max(1svh, env(safe-area-inset-bottom)); }
+.tu-host canvas { display: block; height: clamp(110px, 17svh, 200px); image-rendering: pixelated; }
+.tu[data-layout="wide"] .tu-host { left: 50%; margin-left: calc(clamp(110px, 24svh, 260px) * -.39); }
+.tu[data-layout="wide"] .tu-host canvas { height: clamp(110px, 24svh, 260px); }
+
+/* schermi: il contenitore ha la misura scalata, l'interno è a misura di disegno.
+   Centrati con i margini, non con `translate`: GSAP lo assorbe nei suoi transform e perde la parte verticale */
+.tu-dev { position: absolute; left: 50%; top: 56%; }
+.tu-tv { width: calc(640px * var(--tvs)); height: calc(360px * var(--tvs)); margin: calc(-180px * var(--tvs)) 0 0 calc(-320px * var(--tvs)); }
+.tu-phone { width: calc(300px * var(--phs)); height: calc(600px * var(--phs)); margin: calc(-300px * var(--phs)) 0 0 calc(-150px * var(--phs)); top: 54%; }
+.tu[data-layout="wide"] .tu-tv { left: 27%; top: 50%; }
+.tu[data-layout="wide"] .tu-phone { left: 78%; top: 57%; }
+.tu-dev-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tu-tv .tu-dev-in { transform: scale(var(--tvs)); }
+.tu-phone .tu-dev-in { transform: scale(var(--phs)); }
+.tu-screen { position: absolute; inset: 0; overflow: hidden; font-family: var(--bq-font-text); }
+/* TV: mobile di legno con schermo scuro; telefono: corpo cioccolato con schermo crema */
+/* la cornice è un'ombra (fuori dal riquadro): dentro, le coordinate delle scene e del dito coincidono */
+.tu-tv .tu-screen { background: var(--night); color: var(--paper); border-radius: 12px; box-shadow: 0 0 0 12px var(--cookie), 0 0 0 16px var(--ink), 0 10px 0 16px var(--ink); }
+.tu-phone .tu-screen { background: var(--paper); color: var(--ink); border-radius: 26px; box-shadow: 0 0 0 10px var(--cookie-2), 0 0 0 14px var(--ink), 0 8px 0 14px var(--ink); }
+
+/* dito, onda del tocco, timbro */
+.tu-finger { position: absolute; left: 0; top: 0; width: 64px; height: 84px; margin: -2px 0 0 -22px; transform-origin: 22px 2px; visibility: hidden; pointer-events: none; z-index: 5; }
+.tu-finger svg { display: block; width: 100%; height: 100%; }
+.tu-ripple { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border: 5px solid var(--gold); border-radius: 50%; visibility: hidden; z-index: 4; }
+.tu-stamp { position: absolute; left: 0; top: 0; margin: 0; visibility: hidden; z-index: 6; font-size: 2.2rem; white-space: nowrap; }
+
+/* pezzi pronti per le scene */
+.tu-card { position: absolute; display: grid; place-items: center; padding: 8px 12px; text-align: center; font: 400 22px/1.1 var(--bq-font-title); color: var(--ink); background: var(--paper); border: 4px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ink); }
+.tu-btn { position: absolute; display: grid; place-items: center; font: 400 22px/1 var(--bq-font-title); color: var(--ink); background: var(--gold); border: 4px solid var(--ink); border-radius: 999px; box-shadow: 0 5px 0 var(--ink); }
+.tu-field { position: absolute; display: flex; align-items: center; padding: 0 12px; font: 700 22px/1 var(--bq-font-text); color: var(--ink); background: #fff8ec; border: 3px solid var(--ink); border-radius: 12px; white-space: pre; overflow: hidden; }
+.tu-num { font: 400 40px/1 var(--bq-font-title); color: var(--gold); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; font-variant-numeric: tabular-nums; }
+.tu-timer { position: absolute; height: 12px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); overflow: hidden; }
+.tu-timer i { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; }
+
+.tu-kb { position: absolute; left: 0; right: 0; bottom: 0; /* top: da tutorial.js */ padding: 8px 0 14px; background: var(--paper-2); border-top: 3px solid var(--ink); }
+.tu-kb-row { display: flex; justify-content: center; gap: 2px; height: 46px; padding-top: 6px; }
+.tu-kb-row span { display: grid; place-items: center; width: 28px; height: 38px; font: 700 15px/1 var(--bq-font-text); background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; }
+.tu-kb-num .tu-kb-row { gap: 8px; height: 48px; }
+.tu-kb-num .tu-kb-row span { width: 88px; height: 40px; font-size: 20px; }

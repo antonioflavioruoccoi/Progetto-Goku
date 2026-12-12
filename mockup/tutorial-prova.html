@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prova tutorial manche</title>
+<link rel="stylesheet" href="../brand.css">
+<link rel="stylesheet" href="../sigla.css">
+<link rel="stylesheet" href="../tutorial.css">
+<script src="../assets/vendor/gsap.min.js"></script>
+<style>
+  body { margin: 0; min-height: 100svh; display: grid; place-content: center; gap: 8px; background: var(--bq-night); font-family: var(--bq-font-title); }
+  nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: min(92vw, 720px); }
+  nav button { min-height: 48px; font: inherit; font-size: 1.05rem; color: var(--bq-cocoa); background: var(--bq-cream); border: 3px solid var(--bq-plum); border-radius: 12px; }
+  h1 { margin: 0 0 8px; color: var(--bq-cream); text-align: center; }
+</style>
+</head>
+<body>
+<h1>Tutorial delle manche</h1>
+<nav id="menu"></nav>
+<script type="module">
+// Pagina di prova locale (non va online). ?m=3 apre il tutorial della manche 3 · ?t=5 parte dal secondo 5 ·
+// ?ferma=1 congela quel fotogramma. Senza ?m mostra il menù delle 11 manche. Audio come sull'host.
+import { openTutorial, loadScene } from '../tutorial.js';
+import { prepareSigla } from '../sigla-audio.js';
+const M = [['population', 'Popolazione'], ['chronology', 'Cronologia'], ['puzzle', 'Il Museo'], ['meadow', 'Prato fiorito'],
+  ['vault', 'Per un pelo'], ['identikit', 'Identikit'], ['sushi', 'All you can quiz'], ['flashback', 'Flashback'],
+  ['punti', 'Punti di vista'], ['cartolina', 'Cartolina'], ['music', 'Moooseca!']];
+const q = new URLSearchParams(location.search);
+async function play(i, from = 0) {
+  const mod = await loadScene(M[i][0]);
+  window.__total = openTutorial(mod, { isHost: !q.has('telefono'), from, hold: q.has('ferma') });
+}
+if (!q.has('telefono')) prepareSigla(); // come l'host: la band si accorda prima del tutorial (durante lo stacco)
+window.__play = play; // test: avvio senza clic
+document.getElementById('menu').append(...M.map(([, name], i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = `${i + 1}. ${name}`;
+  b.addEventListener('click', () => play(i));
+  return b;
+}));
+if (q.has('m')) play(Math.min(11, Math.max(1, Number(q.get('m')))) - 1, Number(q.get('t')) || 0);
+</script>
+</body>
+</html>

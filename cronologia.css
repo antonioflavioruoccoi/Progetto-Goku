@@ -191,10 +191,10 @@ body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) {
   --cg-accent: var(--scene-accent);
   --cg-accent-ink: var(--bq-surface);
   --cg-title: var(--bq-font-title);
-  color-scheme: dark;
+  color-scheme: light;
 }
 body.atlas #chronology-stage {
-  --chrono-tick: #5fd4d659;
+  --chrono-tick: color-mix(in srgb, var(--scene-accent) 35%, transparent);
   --chrono-step: 260ms;
 }
 /* host: via il pannello blu notte di app.css, resta la carta avorio */
@@ -203,10 +203,10 @@ body.culture-quiz.atlas.host #chronology-stage { background: transparent; border
 /* ---------- Fondo: notte con reticolo appena visibile e alone del nucleo ---------- */
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) {
   background:
-    radial-gradient(70% 55% at 22% 45%, #5fd4d614, transparent 70%),
-    radial-gradient(120% 90% at 50% 120%, #0f2433, transparent 60%),
-    repeating-linear-gradient(90deg, #8fb4cc0a 0 1px, transparent 1px 48px),
-    repeating-linear-gradient(0deg, #8fb4cc0a 0 1px, transparent 1px 48px),
+    radial-gradient(70% 55% at 22% 45%, color-mix(in srgb, var(--scene-accent) 8%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, color-mix(in srgb, var(--scene-accent) 12%, transparent), transparent 60%),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--bq-plum) 4%, transparent) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--bq-plum) 4%, transparent) 0 1px, transparent 1px 48px),
     var(--atlas-paper);
 }
 /* ambiente, dietro al contenuto: anello graduato che gira piano e poche particelle che salgono */
@@ -224,8 +224,8 @@ body.culture-quiz.atlas:has(#chronology-stage:not([hidden]))::before {
   height: 68vmin;
   border-radius: 50%;
   background:
-    repeating-conic-gradient(#5fd4d62e 0 .5deg, transparent .5deg 6deg),
-    repeating-conic-gradient(#5fd4d659 0 1.2deg, transparent 1.2deg 30deg);
+    repeating-conic-gradient(color-mix(in srgb, var(--scene-accent) 18%, transparent) 0 .5deg, transparent .5deg 6deg),
+    repeating-conic-gradient(color-mix(in srgb, var(--scene-accent) 35%, transparent) 0 1.2deg, transparent 1.2deg 30deg);
   -webkit-mask: radial-gradient(closest-side, transparent 84%, #000 85% 97%, transparent 98%);
   mask: radial-gradient(closest-side, transparent 84%, #000 85% 97%, transparent 98%);
   animation: chrono-dial 120s linear infinite;
@@ -260,11 +260,11 @@ body.atlas #chronology-stage .chronology-items {
   border: 1px solid var(--chrono-line);
   border-radius: 14px;
   background:
-    linear-gradient(#5fd4d680, #5fd4d680) 19.5px 18px / 1px calc(100% - 36px) no-repeat,
-    repeating-linear-gradient(#5fd4d6b3 0 1px, transparent 1px 40px) 9px 18px / 10px calc(100% - 36px) no-repeat,
+    linear-gradient(color-mix(in srgb, var(--scene-accent) 50%, transparent), color-mix(in srgb, var(--scene-accent) 50%, transparent)) 19.5px 18px / 1px calc(100% - 36px) no-repeat,
+    repeating-linear-gradient(color-mix(in srgb, var(--scene-accent) 70%, transparent) 0 1px, transparent 1px 40px) 9px 18px / 10px calc(100% - 36px) no-repeat,
     repeating-linear-gradient(var(--chrono-tick) 0 1px, transparent 1px 8px) 13px 18px / 6px calc(100% - 36px) no-repeat,
-    linear-gradient(180deg, #0e1724cc, #0a1019e6);
-  box-shadow: inset 0 1px 0 #ffffff0d, 0 24px 48px -28px #000;
+    linear-gradient(180deg, var(--bq-surface-2), var(--bq-surface-3));
+  box-shadow: inset 0 1px 0 #ffffff0d, 0 24px 48px -28px color-mix(in srgb, var(--bq-plum) 35%, transparent);
 }
 /* PRIMA e DOPO: pseudo del tabellone posati nell'area del pannello, accanto al righello */
 body.atlas #chronology-stage .chronology-board::before,
@@ -305,9 +305,9 @@ body.atlas #chronology-stage .chronology-card {
   --hook: var(--atlas-sheet);
   /* ritardo al reveal: lo slot N si accende dopo N passi (--reveal arriva dal JS sulla capsula) */
   --chrono-at: calc(var(--reveal, 0) * var(--chrono-step) + .25s);
-  --corner: #5fd4d6b3;
+  --corner: color-mix(in srgb, var(--scene-accent) 70%, transparent);
   position: relative;
-  border: 1px solid #5fd4d62e;
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 18%, transparent);
   border-radius: 6px;
   /* reperto digitalizzato: quattro angoli da mirino sopra un vetro scuro */
   background:
@@ -319,11 +319,11 @@ body.atlas #chronology-stage .chronology-card {
     linear-gradient(var(--corner), var(--corner)) 0 100% / 1.5px 10px,
     linear-gradient(var(--corner), var(--corner)) 100% 100% / 10px 1.5px,
     linear-gradient(var(--corner), var(--corner)) 100% 100% / 1.5px 10px,
-    linear-gradient(100deg, #132131, #0d1520 60%);
+    linear-gradient(100deg, var(--bq-surface-2), var(--bq-surface-2) 60%);
   background-repeat: no-repeat;
   color: var(--atlas-ink);
   font-size: clamp(.8rem, 3.9vw, 1rem);
-  box-shadow: 0 10px 22px -14px #000;
+  box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--bq-plum) 35%, transparent);
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -340,25 +340,25 @@ body.atlas #chronology-stage .chronology-card::before {
   width: 23px;
   height: 10px;
   background:
-    radial-gradient(circle at 5px 50%, var(--hook) 0 2.5px, #5fd4d6b3 3px 4px, transparent 4.5px),
-    linear-gradient(#5fd4d666, #5fd4d666) 10px 50% / 13px 1px no-repeat;
+    radial-gradient(circle at 5px 50%, var(--hook) 0 2.5px, color-mix(in srgb, var(--scene-accent) 70%, transparent) 3px 4px, transparent 4.5px),
+    linear-gradient(color-mix(in srgb, var(--scene-accent) 40%, transparent), color-mix(in srgb, var(--scene-accent) 40%, transparent)) 10px 50% / 13px 1px no-repeat;
   pointer-events: none;
 }
 body.atlas #chronology-stage .chronology-card:focus-visible { outline: 3px solid var(--atlas-teal); outline-offset: 3px; }
 @media (hover: hover) {
   body.atlas.player #chronology-stage .chronology-card:enabled { cursor: grab; }
-  body.atlas.player #chronology-stage .chronology-card:enabled:hover { --corner: var(--atlas-teal); border-color: #5fd4d659; }
+  body.atlas.player #chronology-stage .chronology-card:enabled:hover { --corner: var(--atlas-teal); border-color: color-mix(in srgb, var(--scene-accent) 35%, transparent); }
 }
 @media (hover: none) {
-  body.atlas.player #chronology-stage .chronology-card:enabled:hover { --corner: #5fd4d6b3; }
+  body.atlas.player #chronology-stage .chronology-card:enabled:hover { --corner: color-mix(in srgb, var(--scene-accent) 70%, transparent); }
 }
 
 /* il numero di posizione è il quadrante dello slot */
 body.atlas #chronology-stage .chronology-position {
   width: 2.1rem;
-  border: 1px solid #5fd4d659;
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 35%, transparent);
   border-radius: 4px;
-  background: #05090f;
+  background: var(--bq-surface);
   box-shadow: none;
   color: var(--atlas-teal);
   font: 700 1rem/1 var(--atlas-mono);
@@ -370,10 +370,10 @@ body.atlas #chronology-stage .chronology-detail { font-family: var(--atlas-mono)
 body.atlas #chronology-stage .chronology-year:not(:empty) {
   justify-self: start;
   padding: 0 .35em;
-  border: 1px solid #f3b24a80;
+  border: 1px solid var(--bq-plum);
   border-radius: 3px;
-  background: #f3b24a14;
-  color: var(--chrono-amber);
+  background: var(--bq-accent);
+  color: var(--bq-accent-ink);
   animation:
     chrono-roll .3s steps(4, end) var(--chrono-at) backwards,
     chrono-stamp .3s cubic-bezier(.2, 1.4, .4, 1) calc(var(--chrono-at) + .28s) backwards;
@@ -386,8 +386,8 @@ body.atlas #chronology-stage .chronology-card[data-dragging] {
   --corner: var(--atlas-teal);
   z-index: 3;
   scale: 1.03;
-  border-color: #5fd4d699;
-  box-shadow: 0 0 0 1px #5fd4d633, 0 22px 34px -16px #000;
+  border-color: color-mix(in srgb, var(--scene-accent) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--scene-accent) 20%, transparent), 0 22px 34px -16px color-mix(in srgb, var(--bq-plum) 35%, transparent);
   cursor: grabbing;
 }
 /* scansione: una banda di luce attraversa il reperto preso o appena agganciato */
@@ -396,7 +396,7 @@ body.atlas #chronology-stage .chronology-card:is([data-dragging], .chrono-snap):
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, transparent 35%, #5fd4d640 48%, #e9fffd66 50%, #5fd4d640 52%, transparent 65%) no-repeat;
+  background: linear-gradient(90deg, transparent 35%, color-mix(in srgb, var(--scene-accent) 25%, transparent) 48%, #ffffff99 50%, color-mix(in srgb, var(--scene-accent) 25%, transparent) 52%, transparent 65%) no-repeat;
   background-size: 300% 100%;
   pointer-events: none;
   animation: chrono-scan .9s cubic-bezier(.4, 0, .2, 1) infinite;
@@ -429,17 +429,17 @@ body.atlas #chronology-stage[data-phase="reveal"] .chronology-position {
 /* premio: giusta = bordo petrolio, lampo e 6 scintille; sbagliata = scossone, bordo e anno in rosso */
 body.atlas.player #chronology-stage .chronology-card[data-result="correct"] {
   --corner: var(--atlas-teal);
-  border-color: #5fd4d6b3;
+  border-color: color-mix(in srgb, var(--scene-accent) 70%, transparent);
   animation: chrono-flash .45s ease-out calc(var(--chrono-at) + .5s);
 }
 body.atlas.player #chronology-stage .chronology-card[data-result="wrong"] {
   --hook: var(--atlas-red);
   --corner: var(--atlas-red);
-  border-color: #ff6b5a99;
+  border-color: color-mix(in srgb, var(--bq-wrong) 60%, transparent);
   animation: chrono-shake .32s ease-out calc(var(--chrono-at) + .5s);
 }
-body.atlas.player #chronology-stage [data-result="correct"] :is(.chronology-year, .chronology-detail) { color: var(--atlas-teal); border-color: #5fd4d680; background: #5fd4d614; }
-body.atlas.player #chronology-stage [data-result="wrong"] :is(.chronology-year, .chronology-detail) { color: var(--atlas-red); border-color: #ff6b5a80; background: #ff6b5a14; }
+body.atlas.player #chronology-stage [data-result="correct"] :is(.chronology-year, .chronology-detail) { color: var(--atlas-teal); border-color: color-mix(in srgb, var(--scene-accent) 50%, transparent); background: color-mix(in srgb, var(--scene-accent) 8%, transparent); }
+body.atlas.player #chronology-stage [data-result="wrong"] :is(.chronology-year, .chronology-detail) { color: var(--atlas-red); border-color: color-mix(in srgb, var(--bq-wrong) 50%, transparent); background: color-mix(in srgb, var(--bq-wrong) 8%, transparent); }
 body.atlas.player #chronology-stage [data-result="wrong"] .chronology-position { background: var(--atlas-red); border-color: var(--atlas-red); }
 body.atlas.player #chronology-stage .chronology-card[data-result="correct"]::after {
   content: '';
@@ -463,21 +463,21 @@ body.atlas.player #chronology-stage .chronology-card[data-result="correct"]::aft
 /* ---------- Nucleo temporale (SVG; anelli, lancette e rulli li muove cronologia.js) ---------- */
 body.atlas #chronology-stage .chrono-machine { grid-area: mach; min-width: 0; min-height: 0; line-height: 0; pointer-events: none; }
 .chrono-machine svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.chrono-machine .cm-body { fill: #5fd4d608; stroke: #5fd4d633; stroke-width: 1; }
-.chrono-machine .cm-face { fill: url(#cm-core); filter: drop-shadow(0 0 10px #5fd4d673); }
+.chrono-machine .cm-body { fill: color-mix(in srgb, var(--scene-accent) 3%, transparent); stroke: color-mix(in srgb, var(--scene-accent) 20%, transparent); stroke-width: 1; }
+.chrono-machine .cm-face { fill: url(#cm-core); filter: drop-shadow(0 0 10px color-mix(in srgb, var(--scene-accent) 45%, transparent)); }
 .chrono-machine .cm-ring { fill: none; }
-.chrono-machine .cm-ring-a { stroke: #5fd4d680; stroke-width: 5; }
+.chrono-machine .cm-ring-a { stroke: color-mix(in srgb, var(--scene-accent) 50%, transparent); stroke-width: 5; }
 .chrono-machine .cm-ring-b { stroke: var(--atlas-teal); stroke-width: 1.5; }
 .chrono-machine .cm-ring-c { stroke: var(--chrono-amber); stroke-width: 2.5; opacity: .8; }
 .chrono-machine .cm-hand { fill: none; stroke: #04161b; stroke-width: 3; stroke-linecap: round; opacity: .75; }
 .chrono-machine .cm-hand-short { stroke: #04161b; }
 .chrono-machine .cm-hub { fill: #04161b; }
-.chrono-machine .cm-flash { fill: #e9fffd; opacity: 0; }
-.chrono-machine .cm-counter { fill: #05090f; stroke: #5fd4d633; stroke-width: 1; }
+.chrono-machine .cm-flash { fill: #fff; opacity: 0; }
+.chrono-machine .cm-counter { fill: #05090f; stroke: color-mix(in srgb, var(--scene-accent) 20%, transparent); stroke-width: 1; }
 .chrono-machine .cm-win { fill: #0c131d; }
 .chrono-machine .cm-drum { fill: var(--chrono-amber); font: 700 20px var(--atlas-mono); text-anchor: middle; }
-.chrono-machine .cm-line { fill: none; stroke: #5fd4d659; stroke-width: 1; }
-.chrono-machine .cm-lamp { fill: #0c131d; stroke: #5fd4d680; stroke-width: 1; transition: fill .3s ease-out; }
+.chrono-machine .cm-line { fill: none; stroke: color-mix(in srgb, var(--scene-accent) 35%, transparent); stroke-width: 1; }
+.chrono-machine .cm-lamp { fill: #0c131d; stroke: color-mix(in srgb, var(--scene-accent) 50%, transparent); stroke-width: 1; transition: fill .3s ease-out; }
 /* l'arco di scansione gira attorno al nucleo mentre le risposte viaggiano */
 .chrono-machine .cm-glass { fill: none; stroke: var(--atlas-teal); stroke-width: 2.5; stroke-linecap: round; opacity: 0; transform-box: view-box; transform-origin: 100px 96px; transition: opacity .4s ease-out; }
 #chronology-stage[data-phase="waiting"] .chrono-machine .cm-lamp { animation: chrono-lamp 1.2s infinite; animation-delay: calc(var(--i) * .4s); }
@@ -492,7 +492,7 @@ body.atlas #chronology-stage .chrono-machine { grid-area: mach; min-width: 0; mi
   height: 240vmax;
   margin: -120vmax 0 0 -120vmax;
   border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 93%, #5fd4d64d 96%, #e9fffd99 98.5%, transparent 100%);
+  background: radial-gradient(closest-side, transparent 93%, color-mix(in srgb, var(--scene-accent) 30%, transparent) 96%, #ffffffcc 98.5%, transparent 100%);
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -505,10 +505,10 @@ body.atlas #chronology-stage .chrono-say {
   min-width: 0;
   margin: 0;
   padding: 5px 12px 6px;
-  border: 1px solid #5fd4d64d;
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 30%, transparent);
   border-radius: 12px;
-  background: #0e1724e6;
-  box-shadow: 0 10px 20px -12px #000;
+  background: var(--bq-surface-2);
+  box-shadow: 0 10px 20px -12px color-mix(in srgb, var(--bq-plum) 35%, transparent);
   color: var(--atlas-ink);
   font: 700 1.2rem/1.1 var(--atlas-hand);
   display: -webkit-box;
@@ -525,7 +525,7 @@ body.atlas #chronology-stage .chrono-say::before {
   top: calc(50% - 6px);
   width: 10px;
   height: 12px;
-  background: #5fd4d680;
+  background: color-mix(in srgb, var(--scene-accent) 50%, transparent);
   clip-path: polygon(100% 0, 0 50%, 100% 100%);
 }
 body.atlas #chronology-stage .chrono-say:empty { visibility: hidden; }
@@ -546,9 +546,9 @@ body.atlas.player #chronology-stage .chronology-items { align-self: stretch; }
   body.atlas.player #chronology-stage .chronology-items {
     gap: clamp(8px, 1.6svh, 14px);
     background:
-      linear-gradient(#5fd4d680, #5fd4d680) 19.5px 18px / 1px calc(100% - 36px) no-repeat,
-      repeating-linear-gradient(#5fd4d6b3 0 1px, transparent 1px 40px) 9px 18px / 10px calc(100% - 36px) no-repeat,
-      linear-gradient(180deg, #0e1724cc, #0a1019e6);
+      linear-gradient(color-mix(in srgb, var(--scene-accent) 50%, transparent), color-mix(in srgb, var(--scene-accent) 50%, transparent)) 19.5px 18px / 1px calc(100% - 36px) no-repeat,
+      repeating-linear-gradient(color-mix(in srgb, var(--scene-accent) 70%, transparent) 0 1px, transparent 1px 40px) 9px 18px / 10px calc(100% - 36px) no-repeat,
+      linear-gradient(180deg, var(--bq-surface-2), var(--bq-surface-3));
   }
   body.atlas.player #chronology-stage #chronology-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* col fiato corto del pulsante di scommessa, il fumetto non ci sta: tace finché la scommessa è disponibile */
@@ -607,11 +607,11 @@ body.atlas.host #chronology-stage .chronology-position { width: 1.7em; font-size
 @keyframes chrono-dust { from { transform: translateY(4vh); opacity: 0; } 20%, 75% { opacity: .22; } to { transform: translateY(-10vh); opacity: 0; } }
 @keyframes chrono-breathe { from { opacity: .2; } to { opacity: .75; } }
 @keyframes chrono-pulse { from { transform: scaleY(0); opacity: 1; } 80% { transform: scaleY(1); opacity: 1; } to { transform: scaleY(1); opacity: 0; } }
-@keyframes chrono-slot-on { from { background-color: #05090f; border-color: #5fd4d659; color: var(--atlas-teal); } }
+@keyframes chrono-slot-on { from { background-color: var(--bq-surface); border-color: color-mix(in srgb, var(--scene-accent) 35%, transparent); color: var(--atlas-teal); } }
 @keyframes chrono-snap { from { scale: 1.03; } 55% { scale: .985; } }
 @keyframes chrono-roll { from { translate: 0 -.6em; opacity: 0; } 50% { opacity: 1; } }
 @keyframes chrono-stamp { from { scale: 1.5; opacity: .3; } 70% { scale: .95; opacity: 1; } }
-@keyframes chrono-flash { 35% { box-shadow: 0 0 0 4px #5fd4d640, 0 0 24px -4px #5fd4d673; } }
+@keyframes chrono-flash { 35% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--scene-accent) 25%, transparent), 0 0 24px -4px color-mix(in srgb, var(--scene-accent) 45%, transparent); } }
 @keyframes chrono-shake { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
 @keyframes chrono-sparks { from { opacity: 1; scale: .35; } to { opacity: 0; scale: 1.5; } }
 @keyframes chrono-lamp { 0%, 30% { fill: var(--atlas-teal); } 34%, 100% { fill: var(--atlas-paper); } }
@@ -633,24 +633,11 @@ body.atlas.host #chronology-stage .chronology-position { width: 1.7em; font-size
 }
 
 /* ---------- Pulsanti, barra del tempo e premio al buio ---------- */
-body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#chronology-send, [data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"]) {
-  border: 1px solid var(--atlas-teal);
-  background: var(--atlas-teal);
-  color: var(--cg-accent-ink);
-  box-shadow: 0 0 0 4px #5fd4d61a, 0 10px 24px -10px #5fd4d699;
-  font-family: var(--cg-title);
-  font-weight: 800;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#chronology-send, [data-command="start"], [data-command="resume"], [data-command="advance"], [data-command="next"]):hover:enabled { border-color: #8be6e7; background: #8be6e7; }
-body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app #chronology-send:active:enabled { transform: scale(.97); box-shadow: 0 0 0 2px #5fd4d633; }
-body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#chronology-send, [data-command]):disabled { border-color: var(--cg-line); background: var(--cg-panel-2); color: var(--cg-muted); box-shadow: none; }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #app :is(#controls button, #fullscreen):hover:enabled { background: var(--cg-panel-2); }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) #chronology-progress span { background: linear-gradient(90deg, var(--atlas-teal), var(--chrono-amber)); }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-row { border-color: var(--cg-line); background: var(--atlas-sheet); }
 body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-row[aria-current] { border-color: var(--atlas-teal); }
-body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-delta { color: var(--chrono-amber); }
+body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking-delta { color: var(--bq-ok); }
 /* Musica della manche (musica.js): pulsante muto, solo sull'host */
 .musica-muto {
   position: fixed;
@@ -696,10 +683,10 @@ body.culture-quiz.atlas:has(#chronology-stage:not([hidden])) .chronology-ranking
 /* spia come quelle della macchina: spenta, poi accesa */
 .chronology-bet::before { content: ''; flex: none; width: 10px; height: 10px; border: 1.5px solid currentColor; border-radius: 50%; transition: background-color .15s, box-shadow .2s; }
 .chronology-bet:active:enabled { scale: .96; }
-.chronology-bet[aria-pressed="true"] { background: var(--chrono-amber); color: #1a1204; box-shadow: 0 0 0 4px #f3b24a26, 0 10px 24px -10px #f3b24acc; animation: chrono-bet-on .35s cubic-bezier(.2, 1.4, .4, 1); }
+.chronology-bet[aria-pressed="true"] { background: var(--chrono-amber); color: #1a1204; box-shadow: 0 0 0 4px color-mix(in srgb, var(--bq-amber) 15%, transparent), 0 10px 24px -10px color-mix(in srgb, var(--bq-amber) 80%, transparent); animation: chrono-bet-on .35s cubic-bezier(.2, 1.4, .4, 1); }
 .chronology-bet[aria-pressed="true"]::before { background: currentColor; box-shadow: 0 0 8px 1px #fff7; }
 .chronology-bet:disabled { opacity: .5; }
-@media (hover: hover) { .chronology-bet[aria-pressed="false"]:hover:enabled { background: #1c2a3a; } }
+@media (hover: hover) { .chronology-bet[aria-pressed="false"]:hover:enabled { background: var(--bq-surface-3); } }
 @keyframes chrono-bet-on { from { scale: .92; } }
 .chronology-bets { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0 0; }
 .chronology-bets:empty { display: none; }

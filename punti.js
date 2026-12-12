@@ -283,8 +283,24 @@ window.goPunti = (s, isHost, tools) => {
   else update();
 };
 
+// Riga in più nell'HUD: pallini dei round + legenda delle due sagome (blu = riferimento, rosa = da misurare)
+function hudMeta(s) {
+  let m = el("pv-meta");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "pv-meta";
+    m.innerHTML = '<ol id="pv-pips" aria-hidden="true"></ol><span class="pv-chip ref"></span><span class="pv-chip tgt">da misurare</span>';
+    el("pv-phase").after(m);
+  }
+  const total = s.punti.total, round = s.room.round, pips = m.firstElementChild;
+  if (pips.children.length !== total) pips.replaceChildren(...Array.from({ length: total }, () => document.createElement("li")));
+  [...pips.children].forEach((li, i) => { li.className = i + 1 < round ? "done" : i + 1 === round ? "now" : ""; });
+  m.querySelector(".ref").textContent = document.querySelector(".ref-name")?.textContent || "";
+}
+
 window.goPuntiTick = (s, remaining, untilStart) => {
   if (!s.punti || `${s.room.id}/${s.room.round}` !== roundKey) return;
+  hudMeta(s);
   const revealed = s.punti.tgt.m !== undefined, intro = !revealed && untilStart > 0, paused = s.room.phase === "paused";
   stage.toggleAttribute("data-intro", intro);
   view.classList.toggle("paused", paused);
