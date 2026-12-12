@@ -14,6 +14,11 @@ function loadTone() {
     const s = document.createElement('script');
     s.src = TONE_URL;
     s.onload = () => {
+      // buffer audio più grande della latenza minima: sui PC/TV lenti l'audio non gracchia e non salta.
+      // Le note sono programmate con 1 s di anticipo, quindi la latenza in più non sposta la sincronia.
+      const T = globalThis.Tone, first = T.getContext();
+      T.setContext(new T.Context({ latencyHint: 'playback' }));
+      first.dispose(); // il contesto di serie non serve più
       // il browser accende l'audio solo dentro un gesto: riprovo a ogni tocco/clic/tasto finché non è acceso
       // (su iPhone/iPad il pointerdown non basta, serve pointerup/touchend; dopo una lunga attesa il browser può sospenderlo)
       const unlock = () => { const c = globalThis.Tone.getContext(); if (c.state !== 'running') c.resume(); };
@@ -171,6 +176,13 @@ function sfx(T, x, b, kind, t, c) {
     case 'spot': // l'interruttore dell'occhio di bue e il ronzio della lampada
       noise(x.clonk, .05, 900, 600);
       return x.hum.triggerAttackRelease(60, .8, t, .7);
+    // tutorial: il dito tocca, la risposta è giusta o sbagliata, i punti cadono
+    case 'tap': return noise(x.clonk, .03, 1900, 1500, .7);
+    case 'type': return noise(x.tick, .015, 3200, 2800, .5);
+    case 'ding': return b.piano.triggerAttackRelease([hz(84), hz(91)], .4, t, .7);
+    case 'coin': return [88, 93].forEach((m, i) => at(i * .07, (u) => x.pop.triggerAttackRelease(hz(m), .05, u, .8)));
+    case 'buzz': // trombone che scende: wa-wa-waaa
+      return [58, 57, 56, 55].forEach((m, i) => b.brass.triggerAttackRelease(hz(m - 12), i < 3 ? .16 : .5, t + i * .19, .6));
     case 'roll': { // rullo di tamburi sempre più forte
       const n = Math.round(c.dur / .035);
       for (let i = 0; i < n; i++) at(i * .035, (u) => { x.roll.f.frequency.setValueAtTime(2000, u); x.roll.n.triggerAttackRelease(.04, u, .2 + .8 * (i / n)); });
@@ -200,7 +212,7 @@ function walk(e) {
 }
 
 function music(b, cue, from, now, push) {
-  const L = cue.until - cue.t;
+  const L = cue.until - cue.t, lead = cue.lead ?? L; // lead: melodia e ottoni solo all'inizio (tutorial), poi tappeto ritmico
   // pianifica solo ciò che cade dopo `from` e prima della fine
   const at = (e, len, fn) => {
     const rel = et(e);
@@ -210,6 +222,13 @@ function music(b, cue, from, now, push) {
   };
   for (let e = 0; et(e) < L; e++) {
     const ch = chordAt(e), beat = e >> 1, back = beat % 2; // back: 2 e 4
+    if (et(e) >= lead) { // dopo il jingle: tappeto leggero di spazzole e contrabbasso (meno note = meno lavoro sui PC lenti)
+      if (!(e % 2)) {
+        at(e, 2, (t) => (back ? b.tap.triggerAttackRelease(.09, t, .6) : b.sweep.triggerAttackRelease(.3, t, .55)));
+        at(e, 2, (t, d) => b.bass.triggerAttackRelease(hz(walk(e)), d * .9, t, .8));
+      }
+      continue;
+    }
     // spazzole: strofinata sull'1 e sul 3, colpetto sul 2 e sul 4, ghost note sugli "e" in swing
     if (e % 2) { at(e, 1, (t) => b.tap.triggerAttackRelease(.05, t, .25)); if (beat % 2) at(e, 1, (t) => b.ride.triggerAttackRelease(400, .5, t, .45)); continue; }
     at(e, 2, (t) => (back ? b.tap.triggerAttackRelease(.09, t, .85) : b.sweep.triggerAttackRelease(.3, t, .8)));
@@ -223,10 +242,10 @@ function music(b, cue, from, now, push) {
     if (!back && e % 4 === 0) at(e, 4, (t, d) => b.sax.triggerAttackRelease(ch.s.map((m) => hz(m - 12)), d, t, .5));
   }
   // ottoni: stacco in anticipo sull'"e" del 4 (8 ottavi)
-  for (let e = 7; et(e) < L; e += 8) at(e, 1, (t, d) => b.brass.triggerAttackRelease(chordAt(e + 1).s.map(hz), d, t, .7));
+  for (let e = 7; et(e) < Math.min(L, lead); e += 8) at(e, 1, (t, d) => b.brass.triggerAttackRelease(chordAt(e + 1).s.map(hz), d, t, .7));
   for (let p = 0; et(p * 32) < L; p++) {
     for (const [e, m, n] of [...MA, ...(p % 2 ? MEND_B : MEND_A)]) {
-      at(p * 32 + e, n, (t, d) => b.lead.triggerAttackRelease(hz(m), d, t, n > 1 ? .85 : .7));
+      if (et(p * 32 + e) < lead) at(p * 32 + e, n, (t, d) => b.lead.triggerAttackRelease(hz(m), d, t, n > 1 ? .85 : .7));
     }
   }
   // bottone finale: accordo di Fa e poi silenzio
@@ -241,13 +260,16 @@ function music(b, cue, from, now, push) {
 }
 
 // ---------- riproduzione ----------
-export function stopSigla() {
+// keep: la band non si butta, diventa quella pronta per il prossimo avvio (tutorial dopo la sigla)
+export function stopSigla(keep) {
   token++;
   if (!run) return;
-  const { ctx, out, rev, parts, timer } = run, T = globalThis.Tone;
+  const r = run, { ctx, out, rev, parts, timer } = r, T = globalThis.Tone;
   run = null;
   ctx.clearInterval(timer);
   for (const g of [out, rev]) { g.gain.cancelScheduledValues(T.immediate()); g.gain.rampTo(0, .08); }
+  // si tiene solo una band senza note già programmate (es. sigla saltata a metà: suonerebbero sopra al tutorial)
+  if (keep && !spare && !(r.last > T.immediate())) { spare = r; return; }
   setTimeout(() => [...parts, out, rev].forEach((n) => n.dispose()), 200);
 }
 
@@ -306,7 +328,7 @@ export async function playSigla(cues, from = 0) {
   let i = 0;
   const pump = (until, max = Infinity) => {
     const skip = T.immediate(); // una nota già passata (scheda in pausa, blocco) si salta, non si accavalla
-    for (let n = 0; i < queue.length && queue[i][0] < until && n < max; i++) if (queue[i][0] >= skip) { queue[i][1](); n++; }
+    for (let n = 0; i < queue.length && queue[i][0] < until && n < max; i++) if (queue[i][0] >= skip) { queue[i][1](); r.last = queue[i][0]; n++; }
   };
   if (T.getContext().isOffline) return pump(Infinity); // registrazione di prova: tutto subito
   // poche note per volta (al massimo 40 ogni 100 ms) con 1 s di anticipo: niente picchi che fanno scattare

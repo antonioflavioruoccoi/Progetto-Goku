@@ -26,6 +26,15 @@
 #punti-stage h2#pv-title { margin: 0; font: 800 clamp(1.4rem, 6vw, 2.4rem)/1 var(--cg-title, system-ui); letter-spacing: -.03em; color: var(--cg-ink); }
 #pv-round { font: 700 .55em/1 var(--cg-text, system-ui); color: var(--cg-muted); font-variant-numeric: tabular-nums; }
 #pv-phase { margin: 6px 0 0; color: var(--cg-muted); font: 600 clamp(.9rem, 3.6vw, 1.1rem)/1.3 var(--cg-text, system-ui); }
+#pv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+#pv-pips { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+#pv-pips li { width: 14px; height: 14px; border-radius: 50%; border: var(--bq-stroke-thin) solid var(--bq-stroke-color); background: var(--bq-surface-2); }
+#pv-pips li.done { background: var(--bq-accent); }
+#pv-pips li.now { background: var(--bq-accent); transform: scale(1.3); box-shadow: 0 2px 0 var(--bq-stroke-color); }
+.pv-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; border: var(--bq-stroke-thin) solid var(--bq-stroke-color); background: var(--bq-surface-2); color: var(--bq-text); font: 700 .8rem/1.2 var(--cg-text, system-ui); }
+.pv-chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ref); }
+.pv-chip.tgt::before { background: var(--tgt); }
+.pv-chip:empty { display: none; }
 #pv-clock:not(.bq-timer) { display: flex; align-items: baseline; gap: 2px; padding: 8px 14px; border-radius: 14px; background: #fff; color: var(--ink); font: 800 clamp(1.6rem, 7vw, 2.4rem)/1 var(--cg-title, system-ui); font-variant-numeric: tabular-nums; }
 #pv-clock small { font-size: .5em; }
 #punti-stage[data-urgent] #pv-clock { animation: pv-beat 1s ease-in-out infinite; }

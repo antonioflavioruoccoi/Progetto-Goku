@@ -8,6 +8,7 @@ import { playSigla, prepareSigla, stopSigla, SLOW } from './sigla-audio.js';
 // durata in tempo-timeline (a schermo × SLOW): cresce con il numero di manche, una carta ogni .8
 // (+.8 perché la prima e l'ultima carta durano 1,2)
 const endOf = (n) => 23.8 + n * .8;
+export const siglaSeconds = (n) => endOf(n) * SLOW; // durata a schermo: il tutorial della manche 1 parte qui
 const st = { key: '', root: null, tl: null, raf: 0, t0: 0, drawn: -1, sprite: null, poses: [], talks: [], counts: [] };
 
 // ---------- scena ----------
@@ -267,34 +268,36 @@ function measure(n) {
 }
 
 // ---------- Biscotto: posa ricavata dal tempo della timeline (regge seek e ricaricamenti) ----------
-function poseAt(t) {
+// `s`: stato della scena (sigla o tutorial.js), con poses/talks/counts
+export function poseAt(t, s = st) {
   let state = 'idle';
-  for (const [at, s] of st.poses) if (at <= t) state = s;
+  for (const [at, x] of s.poses) if (at <= t) state = x;
   const p = { state, time: t };
-  if (st.talks.some(([a, b]) => t >= a && t < b)) p.mouth = Math.floor(t * 11) % 2 ? 'o' : 'smile';
-  const c = [...st.counts].reverse().find(at => t >= at);
+  if (s.talks.some(([a, b]) => t >= a && t < b)) p.mouth = Math.floor(t * 11) % 2 ? 'o' : 'smile';
+  const c = [...s.counts].reverse().find(at => t >= at);
   if (state === 'count' && c !== undefined) p.beat = Math.max(0, 1 - (t - c) / .5);
   if (state === 'idle' && t % 3.1 < .12) p.blink = true;
   return p;
 }
 
-function frame() {
-  if (!st.tl) return;
+// Usato anche da tutorial.js con il suo stato (s.slow = 1: il tutorial non è rallentato)
+export function frame(s = st) {
+  if (!s.tl) return;
   // dopo un blocco (GSAP rallenta per non saltare) la timeline resta indietro: la riallineo all'orologio, così TV e telefoni restano insieme
-  const want = (performance.now() - st.t0) / 1000 / SLOW;
-  if (Math.abs(st.tl.time() - want) > .1) st.tl.time(want);
-  if (!st.tl) return; // la sigla è finita durante il riallineamento
+  const want = (performance.now() - s.t0) / 1000 / (s.slow ?? SLOW);
+  if (Math.abs(s.tl.time() - want) > .1) s.tl.time(want);
+  if (!s.tl) return; // la scena è finita durante il riallineamento
   // Biscotto a 12 disegni al secondo, come i cartoni d'epoca: ogni disegno costa (luce di contorno pixel per pixel)
-  const k = Math.floor(st.tl.time() * 12);
-  if (k !== st.drawn) { st.drawn = k; st.sprite.draw(poseAt(st.tl.time())); }
-  st.raf = requestAnimationFrame(frame);
+  const k = Math.floor(s.tl.time() * 12);
+  if (k !== s.drawn) { s.drawn = k; s.sprite.draw(poseAt(s.tl.time(), s)); }
+  s.raf = requestAnimationFrame(() => frame(s));
 }
 
 function close() {
   if (!st.root) return;
   st.tl?.kill();
   cancelAnimationFrame(st.raf);
-  stopSigla();
+  stopSigla(true); // la band resta accordata per il tutorial della manche 1, che parte subito dopo
   st.root.remove();
   Object.assign(st, { root: null, tl: null, poses: [], talks: [], counts: [] });
 }

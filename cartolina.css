@@ -232,3 +232,6 @@ html:has(body.cartolina-quiz.player), body.cartolina-quiz.player { overflow: hid
 .ct-zoom-x { position: absolute; top: 8px; right: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--gold); color: var(--gold-ink); font: 800 .9rem/1 var(--cg-text, system-ui); }
 .ct-zoom[hidden], .ct-postino[hidden] { display: none; }
 :is(#ct-year, #ct-result .truth, #ct-result .pts, #ct-count3) { color: var(--bq-accent); -webkit-text-stroke: 4px var(--bq-stroke-color); paint-order: stroke fill; }
+
+/* telefono in orizzontale: la cornice in alto si sovrapponeva alla mappa; il round resta nel conteggio (#ct-round) */
+@media (max-height: 520px) { body.cartolina-quiz.player #room > .scoreboard { display: none; } }
