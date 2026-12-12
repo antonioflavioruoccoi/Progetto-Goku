@@ -554,6 +554,7 @@ function Le() {
   if (
     (e.quiz === "culture" && xi(e.phase === "intro" ? ki(e) : "", e, $.can_control),
     window.goSigla?.($, $.can_control, { rpc: V, refresh: ne, error: Z, icon: (id) => vi[id]?.icon }),
+    window.goTutorial?.($, $.can_control, { rpc: V, refresh: ne, error: Z, id: e.quiz === "culture" && ki(e) }),
     $.population && e.phase !== "finished")
   ) {
     We(w("seconds"), `${r}s`);

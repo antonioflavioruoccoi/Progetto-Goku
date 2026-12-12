@@ -162,31 +162,16 @@ function renderRecap(s, k) {
   once(`fan:${roundKey}`, SFX.fanfare);
 }
 
-/* ---------- Presentazione: regole di Biscotto, tavoli uno alla volta, 3-2-1 (maxischermo e telefono) ---------- */
-const RULES = [
-  ["Benvenuti all'All you can quiz! Sono Biscotto, lo chef. Qui non si mangia: si serve!", "3 ondate da 40 secondi, 3 tavoli a ondata."],
-  ["Sul nastro girano parole: trascina ogni piatto sul tavolo giusto.", "Oppure tocca il piatto e poi il tavolo. +25 punti, dal 4° di fila +35!"],
-  ["Occhio alle esche! Sembrano buone, ma non vanno su nessun tavolo.", "Esca, tavolo sbagliato o sushi semplice: −15. Lasciateli girare!"],
-  ["Il nigiri d'oro raddoppia i punti del tavolo che lo riceve, per 10 secondi.", "Il wasabi invece scotta: 5 secondi con la bocca in fiamme. Non assaggiatelo!"],
-  ["12 ordini giusti e la tua cucina è pulita. Il miglior chef dell'ondata prende +75.", "A ogni ondata il nastro corre di più. Grembiuli allacciati?"],
-];
+/* ---------- Presentazione: tavoli uno alla volta, 3-2-1 (maxischermo e telefono) ---------- */
 // A che punto della presentazione siamo, da quanto manca alla partenza del nastro
 function introStep(k, untilStart) {
   if (untilStart <= k.count_ms) return { kind: "count", i: Math.max(1, Math.ceil(untilStart / 1000)) };
-  const tablesLeft = untilStart - k.count_ms;
-  if (tablesLeft <= 3 * k.table_ms || !k.rules_ms) return { kind: "table", i: Math.max(0, 3 - Math.ceil(tablesLeft / k.table_ms)) };
-  const left = tablesLeft - 3 * k.table_ms;
-  return { kind: "rule", i: Math.max(0, RULES.length - Math.ceil(left / (k.rules_ms / RULES.length))) };
+  return { kind: "table", i: Math.max(0, 3 - Math.ceil((untilStart - k.count_ms) / k.table_ms)) };
 }
 function introCard(s, step) {
   const k = s.sushi, card = h("div", "ayc-intro-card");
   card.dataset.kind = step.kind;
-  if (step.kind === "rule") {
-    const [text, sub] = RULES[step.i];
-    const dots = h("span", "ayc-intro-dots");
-    RULES.forEach((_, i) => dots.append(h("i", i <= step.i ? "on" : "")));
-    card.append(img("biscotto-saluta", "ayc-intro-chef", "Biscotto chef"), h("p", "ayc-intro-text", text), h("small", "", sub), dots);
-  } else if (step.kind === "table") {
+  if (step.kind === "table") {
     const sign = h("div", "ayc-intro-sign");
     sign.style.backgroundImage = `url(${A}${TABLE_IMG[step.i]}.png)`;
     sign.append(h("strong", "", k.tables[step.i]));

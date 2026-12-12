@@ -33,3 +33,10 @@ Cartone anni '30 di ~37 s con 11 manche (timeline `endOf(n)` = 23,8 + 0,8·n s �
 - Misura: `perf` con Playwright e `Emulation.setCPUThrottlingRate` (4× e 6×): ritardo della timeline costante, nessun blocco oltre ~0,2 s dopo l'avvio.
 - Audio che spesso non si sentiva: lo sblocco ascoltava un solo `pointerdown` (su iPhone/iPad non vale come gesto; dopo una lunga attesa in sala il browser può sospendere l'audio). Ora `loadTone` riprova `resume()` a ogni pointerdown/pointerup/touchend/click/keydown finché l'audio non è acceso. Le note passano a Tone.js con 1 s di anticipo (max 40 ogni 100 ms) tramite l'orologio di Tone (`ctx.setInterval`, in un worker), che non rallenta come `setInterval` a pagina occupata o in secondo piano.
 - Gli avvisi "AudioContext is suspended" al caricamento vengono dalla prova a volume zero degli strumenti: innocui.
+
+## Condivisi col tutorial delle manche (12 dicembre 2026)
+- `frame(s)` e `poseAt(t, s)` lavorano su uno stato passato da fuori (`s.slow = 1` per il tutorial); `siglaSeconds(n)` = durata a schermo, il tutorial della manche 1 parte lì ([tutorial.md](tutorial.md)).
+- `stopSigla(true)` non butta la band: resta pronta per il tutorial che segue (niente blocco all'avvio).
+- `music` accetta `lead`: melodia e ottoni solo nei primi `lead` secondi, poi tappeto di spazzole e contrabbasso. Effetti nuovi: `tap`, `type`, `ding`, `coin`, `buzz`.
+- Misura: anche la sigla ha un blocco di ~1,3 s all'avvio dell'audio con CPU 4× (solo host).
+- Audio che si inceppava o si fermava (12 dicembre): Tone.js ora usa un contesto con `latencyHint: 'playback'` (buffer più grande: niente buchi sui PC/TV lenti; le note sono già programmate 1 s prima, la sincronia non cambia). `stopSigla(true)` tiene la band solo se non ha note ancora in arrivo (`r.last`): saltando la sigla a metà, la sua musica non suona più sopra al tutorial.

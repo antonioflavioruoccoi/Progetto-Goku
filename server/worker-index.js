@@ -635,6 +635,7 @@ var Goku = class {
     if (quizOf(r) === "culture" && r.round === 0 && r.phase !== "intro") {
       r.phase = "intro";
       if ((r.manche || 1) === 1) r.sigla_at ??= now; // la sigla di Biscotto parte prima della manche 1
+      r.tutorial_at = now; // tutorial animato della manche (tutorial.js): dopo la sigla o dopo lo stacco
       r.remaining_ms = 0;
       r.deadline = null;
       r.answers = {};
@@ -1349,6 +1350,10 @@ var Goku = class {
         r.finished_at = now;
       } else if (c === "skip_sigla" && r.phase === "intro" && r.sigla_at) {
         r.sigla_at = now - 6e5; // tutti gli schermi chiudono la sigla insieme
+        r.tutorial_at = now; // e il tutorial della manche 1 parte subito
+      } else if (c === "skip_tutorial" && r.phase === "intro" && r.tutorial_at) {
+        r.tutorial_at = now - 6e5; // tutti gli schermi chiudono il tutorial insieme (e la sigla, se c'era)
+        if (r.sigla_at) r.sigla_at = now - 6e5;
       } else if (c === "skip_show" && r.phase === "finished") {
         r.ended_at ??= r.finished_at;
         r.finished_at = now - 6e5; // i telefoni saltano alla fine dello show della classifica

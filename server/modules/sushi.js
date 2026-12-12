@@ -27,12 +27,10 @@ var SUSHI_TABLES = [
 ];
 var SUSHI_ROUNDS = 3;
 var SUSHI_DURATION = 4e4;
-// Presentazione: regole di Biscotto (solo 1ª ondata), un tavolo annunciato alla volta, conto alla rovescia
-var SUSHI_RULES_MS = 2.2e4;
+// Presentazione: un tavolo annunciato alla volta, conto alla rovescia (le regole le mostra il tutorial, tutorial/sushi.js)
 var SUSHI_TABLE_MS = 1800;
 var SUSHI_COUNT_MS = 3e3;
 var SUSHI_INTRO = 3 * SUSHI_TABLE_MS + SUSHI_COUNT_MS;
-var SUSHI_INTRO_FIRST = SUSHI_RULES_MS + SUSHI_INTRO;
 var SUSHI_REVEAL = 1e4;
 var SUSHI_REVEAL_LAST = 14e3;
 var SUSHI_RIGHT = 25;
@@ -90,7 +88,6 @@ function sushiSnapshot(r, wave, revealed, userId) {
     tables: names,
     plates: wave.plates.map((p) => p.k === "esca" ? { k: "word", w: p.w } : p.k === "word" ? { k: "word", w: p.w } : { k: p.k }),
     cross_ms: SUSHI_CROSS[r.round - 1] ?? SUSHI_CROSS[0],
-    rules_ms: r.round === 1 ? SUSHI_RULES_MS : 0,
     table_ms: SUSHI_TABLE_MS,
     count_ms: SUSHI_COUNT_MS,
     gold_ms: SUSHI_GOLD_MS,
@@ -114,7 +111,7 @@ export { SUSHI_TABLES, SUSHI_ROUNDS, SUSHI_DURATION, drawSushi, sushiServe, sush
 
 export var sushiRound = {
   question: (r) => r.sushiOrder[r.round - 1],
-  intro: (round) => round === 1 ? SUSHI_INTRO_FIRST : SUSHI_INTRO,
+  intro: () => SUSHI_INTRO,
   reveal: (r) => r.round === SUSHI_ROUNDS ? SUSHI_REVEAL_LAST : SUSHI_REVEAL,
   presence: true,
   answer({ r, p, id, now, answer, q }) {

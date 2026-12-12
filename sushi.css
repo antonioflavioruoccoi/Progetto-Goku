@@ -178,9 +178,6 @@ html:has(body.sushi-quiz.player), body.sushi-quiz.player { overflow: hidden; ove
 .ayc-intro-card small { font-size: 16px; line-height: 1.3; color: #f7d9b8; }
 .ayc-intro-chef { width: 128px; height: 165px; animation: ayc-bob 1s steps(2) infinite; }
 .ayc-intro-text { margin: 0; padding: 14px; font-size: 20px; font-weight: 700; line-height: 1.2; background: var(--cream); color: var(--bq-text); box-shadow: 0 0 0 4px var(--ink), 4px 6px 0 4px #0007; }
-.ayc-intro-dots { display: flex; gap: 8px; }
-.ayc-intro-dots i { width: 10px; height: 10px; background: #5a3a40; }
-.ayc-intro-dots i.on { background: var(--yellow); }
 .ayc-intro-sign { width: 100%; aspect-ratio: 5 / 3; display: grid; place-items: center; background: center / 100% 100% no-repeat; box-shadow: 0 0 0 4px var(--ink), 0 0 24px 6px #ffd34d88; animation: ayc-slam .45s steps(5); }
 .ayc-intro-sign strong { padding: 8px 14px; font-size: 38px; line-height: 1.05; background: var(--cream); color: var(--bq-text); box-shadow: 0 0 0 3px var(--ink); }
 @keyframes ayc-slam { from { transform: scale(2) rotate(-8deg); opacity: 0; } }
@@ -193,8 +190,7 @@ html:has(body.sushi-quiz.player), body.sushi-quiz.player { overflow: hidden; ove
 .ayc-hall .ayc-intro-sign strong { font-size: 64px; }
 .ayc-hall .ayc-intro-card[data-kind="table"] .ayc-intro-chef { display: none; }
 .ayc-hall .ayc-intro-num { font-size: 240px; }
-.ayc-hall .ayc-intro-dots i { width: 16px; height: 16px; }
-
+.ayc-hall 
 .ayc-ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; --p: 80px; width: 80px; height: 80px; filter: drop-shadow(4px 6px 0 #0006); }
 .ayc-ghost .ayc-plate { top: 0; margin: 0; transform: scale(1.15) rotate(-6deg); }
 /* "translate" e non "transform": l'animazione non deve cancellare la posizione del piatto in mano */
