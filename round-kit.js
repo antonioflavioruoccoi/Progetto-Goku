@@ -22,7 +22,7 @@ let ac = null;
 export function tone(freq, dur, { type = "square", vol = .05, at = 0, to } = {}) {
   const v = Number(el("volume")?.value ?? 70) / 100;
   if (!v) return;
-  try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); } catch { return; }
+  try { ac ??= (window.bqAC ||= new AudioContext()); if (ac.state === "suspended") ac.resume(); } catch { return; }
   const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
   o.type = type;
   o.frequency.setValueAtTime(freq, t0);

@@ -58,7 +58,7 @@ const setPose = (p, ms = 0) => { mascot.pose = p; mascot.until = ms ? performanc
 let audio = null;
 function bip() {
   try {
-    audio ??= new AudioContext();
+    audio ??= (window.bqAC ||= new AudioContext());
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
     o.type = "square";
     o.frequency.value = 480 + Math.random() * 220;

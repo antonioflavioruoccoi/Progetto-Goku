@@ -212,7 +212,7 @@ function playerView(s, revealed) {
   else if (got) feedback(`Pittore giusto! Ora il titolo vale i punti pieni · ${tries}`, "silver");
   else if (me.result === "wrong") feedback(`No, non è giusto · ${tries}`, "bad");
   else feedback("");
-  input.placeholder = got === "artist" ? "Ora il titolo…" : "Titolo del quadro o pittore";
+  input.placeholder = got === "artist" ? "Ora il titolo…" : "Titolo o pittore";
 
   // Biglietto: grado, timbro, punti o soluzione; dopo l'ultimo quadro, la collezione.
   const book = remember(s, got), final = revealed && room.round === p.total;

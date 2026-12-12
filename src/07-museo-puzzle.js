@@ -70,7 +70,7 @@ async function kr() {
   else {
     let e = window.AudioContext || window.webkitAudioContext;
     if (!e) throw Error("Audio non disponibile su questo dispositivo.");
-    ((Ae ??= new e()), await Ae.resume());
+    ((Ae ??= window.bqAC ||= new e()), await Ae.resume());
   }
 }
 function Je() {

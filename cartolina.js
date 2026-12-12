@@ -70,7 +70,7 @@ const sfx = {
   bonus: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.08, 0.5, "triangle", 0.15)),
 };
 // Il browser fa partire l'audio solo dopo un tocco: sul maxischermo c'è già stato (Avanti), sul telefono al primo tocco
-const audioOn = () => { try { ctx ||= new AudioContext(); ctx.resume?.(); } catch {} };
+const audioOn = () => { try { ctx ||= (window.bqAC ||= new AudioContext()); ctx.resume?.(); } catch {} };
 addEventListener("pointerdown", () => !stage.hidden && audioOn(), { passive: true });
 
 function countUp(node, to, prefix = "", ms = 900) {

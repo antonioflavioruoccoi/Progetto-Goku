@@ -58,10 +58,10 @@ html:has(body.sushi-quiz.player), body.sushi-quiz.player { overflow: hidden; ove
 @keyframes ayc-flicker { 0%, 46%, 50%, 100% { opacity: 1; } 47%, 49% { opacity: .35; } }
 
 .ayc-orders { left: 32px; top: 184px; display: flex; gap: 12px; }
-.ayc-order { width: 100px; height: 184px; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; background: var(--cream); color: var(--bq-text);
+.ayc-order { width: 116px; height: 184px; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; background: var(--cream); color: var(--bq-text);
   box-shadow: 0 0 0 4px var(--ink), 4px 6px 0 4px #0005; transform-origin: 50% 0; animation: ayc-sway 5s ease-in-out infinite alternate; }
 .ayc-order small { font: 8px var(--arcade); color: var(--muted); }
-.ayc-order b { font-size: 21px; line-height: 1; overflow-wrap: anywhere; }
+.ayc-order b { font-size: 17px; line-height: 1.05; overflow-wrap: normal; }
 .ayc-order p { margin: 0; flex: 1; font-size: 15px; color: var(--okgreen); letter-spacing: .05em; line-height: 1.2; }
 .ayc-order strong { font: 9px var(--arcade); color: var(--red); border-top: 3px dashed #d8c7a6; padding-top: 8px; }
 

@@ -122,7 +122,7 @@ function lineFor(step, i, after) {
 /* ---------- Suoni (WebAudio, niente file) ---------- */
 let ac = null;
 function audio() {
-  try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); return ac; } catch { return null; }
+  try { ac ??= (window.bqAC ||= new AudioContext()); if (ac.state === "suspended") ac.resume(); return ac; } catch { return null; }
 }
 function tone(freq, dur, { type = "square", vol = .04, at = 0, to } = {}) {
   const a = audio();

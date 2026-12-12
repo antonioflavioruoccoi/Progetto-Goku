@@ -277,3 +277,10 @@ body.culture-quiz.player #room > .scoreboard .scoreboard-pin { display: none; }
   paint-order: stroke fill;
   text-shadow: 0 4px 0 var(--bq-stroke-color);
 }
+
+/* Correzioni 12/12: PIN leggibile in lobby; nome manche mai troncato sul telefono */
+body.culture-quiz.lobby #big-code { color: var(--bq-plum); }
+@media (max-width: 480px) {
+  body.culture-quiz #room > .scoreboard .bq-wordmark { font-size: 1.2em; }
+  body.culture-quiz #room > .scoreboard #manche-name { font-size: 1em; white-space: normal; text-wrap: balance; -webkit-text-stroke-width: 2px; }
+}

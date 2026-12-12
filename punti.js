@@ -142,7 +142,7 @@ let ac = null;
 function balloonSound(dur) {
   const vol = Number(el("volume")?.value ?? 70) / 100;
   if (!vol) return;
-  try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); } catch { return; }
+  try { ac ??= (window.bqAC ||= new AudioContext()); if (ac.state === "suspended") ac.resume(); } catch { return; }
   const t0 = ac.currentTime, end = t0 + dur;
   const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -175,7 +175,7 @@ function balloonSound(dur) {
 function shutterSound() {
   const vol = Number(el("volume")?.value ?? 70) / 100;
   if (!vol) return;
-  try { ac ??= new AudioContext(); if (ac.state === "suspended") ac.resume(); } catch { return; }
+  try { ac ??= (window.bqAC ||= new AudioContext()); if (ac.state === "suspended") ac.resume(); } catch { return; }
   const t0 = ac.currentTime, len = Math.ceil(ac.sampleRate * .03);
   const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
