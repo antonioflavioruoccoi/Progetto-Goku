@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f1629">
   <title>50 Sfumature · Dr. Goku</title>
-  <link rel="stylesheet" href="solo.css">
-  <script src="game.js?v=sfumature" defer></script>
+  <link rel="stylesheet" href="solo.css?v=sfumature-2">
+  <script src="game.js?v=sfumature-2" defer></script>
 </head>
 <body data-screen="home">
   <main id="app">
     <!-- Schermata iniziale -->
     <section id="home" class="screen" aria-labelledby="home-title">
-      <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="fan" aria-hidden="true"><i style="--k:-2;--h:8"></i><i style="--k:-1;--h:42"></i><i style="--k:0;--h:150"></i><i style="--k:1;--h:212"></i><i style="--k:2;--h:318"></i></div>
       <h1 id="home-title" class="rainbow">50 Sfumature</h1>
       <p class="lead">Una parte del disegno è <b>bianca</b>. Mescola Tinta, Intensità e Luce e ricrea il colore originale.</p>
       <ul class="rules">
@@ -39,15 +39,17 @@
       <div class="easel">
         <p class="label"><span id="g-category"></span><strong id="g-name"></strong><span id="g-part"></span></p>
         <figure id="g-canvas"><div id="g-art"><img id="g-img" alt="" draggable="false"><i id="g-fill" aria-hidden="true"></i></div><span id="g-count" aria-hidden="true"></span></figure>
-        <div id="g-swatches"><figure id="g-mine"><i></i><figcaption>Il tuo</figcaption></figure><figure id="g-answer"><i></i><figcaption>Originale <b id="g-hex"></b></figcaption></figure></div>
-        <p id="g-result" role="status"></p>
-        <p id="g-hint"></p>
       </div>
       <div class="tools">
+        <div id="g-report">
+          <div id="g-swatches"><figure id="g-mine" class="chip"><i></i><figcaption><b>Il tuo</b><span id="g-mine-hex"></span></figcaption></figure><figure id="g-answer" class="chip"><i></i><figcaption><b>Originale</b><span id="g-hex"></span></figcaption></figure></div>
+          <p id="g-result" role="status"></p>
+          <p id="g-hint"></p>
+        </div>
         <div id="mixer">
-          <div class="slider" data-bar="h"><label for="bar-h">Tinta</label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-h" type="range" min="0" max="359" step="1" value="180"></div>
-          <div class="slider" data-bar="s"><label for="bar-s">Intensità</label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-s" type="range" min="0" max="100" step="1" value="50"></div>
-          <div class="slider" data-bar="v"><label for="bar-v">Luce</label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-v" type="range" min="0" max="100" step="1" value="50"></div>
+          <div class="slider" data-bar="h"><label for="bar-h">Tinta<span class="val" id="val-h"></span></label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-h" type="range" min="0" max="359" step="1" value="180"></div>
+          <div class="slider" data-bar="s"><label for="bar-s">Intensità<span class="val" id="val-s"></span></label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-s" type="range" min="0" max="100" step="1" value="50"></div>
+          <div class="slider" data-bar="v"><label for="bar-v">Luce<span class="val" id="val-v"></span></label><div class="track" aria-hidden="true"><i></i></div><input class="sr" id="bar-v" type="range" min="0" max="100" step="1" value="50"></div>
         </div>
         <button id="send" class="cta" type="button"><i aria-hidden="true"></i>Consegna il colore</button>
         <button id="next" class="cta" type="button" hidden>Prossimo disegno</button>

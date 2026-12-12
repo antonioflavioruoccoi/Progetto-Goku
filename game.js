@@ -90,7 +90,15 @@ function paintBars() {
   set("--pick-h", c.h / 359);
   set("--pick-s", c.s / 100);
   set("--pick-v", c.v / 100);
-  for (const k of "hsv") bars[k].setAttribute("aria-valuetext", `${NAMES[k]} ${c[k]}${k === "h" ? "°" : "%"}`);
+  // La striscia Tinta mostra le tinte con l'Intensità e la Luce scelte (mai del tutto spenta, per orientarsi)
+  const hue = (h) => hsvToHex({ h, s: Math.max(c.s, 35), v: Math.max(c.v, 40) });
+  set("--hues", `linear-gradient(90deg, ${[0, 60, 120, 180, 240, 300, 359].map(hue).join(", ")})`);
+  set("--hue-end", hue(0));
+  for (const k of "hsv") {
+    const text = `${c[k]}${k === "h" ? "°" : "%"}`;
+    bars[k].setAttribute("aria-valuetext", `${NAMES[k]} ${text}`);
+    el(`val-${k}`).textContent = text;
+  }
 }
 
 // Ogni partita: 2 disegni per categoria (loghi, cartoni, bandiere), in ordine sparso
@@ -193,9 +201,15 @@ function finishRound() {
   game.style.setProperty("--mine", mine || "transparent");
   el("g-mine").toggleAttribute("data-empty", !mine);
   el("g-hex").textContent = x.color.toUpperCase();
+  el("g-mine-hex").textContent = mine ? mine.toUpperCase() : "";
   el("g-phase").textContent = "Ecco il colore giusto";
   const s = stars(accuracy);
-  el("g-result").textContent = mine ? `${"★".repeat(s)}${"☆".repeat(3 - s)} Precisione ${accuracy}% · +${points}` : "Tempo scaduto · 0 punti";
+  // Stelle disegnate una per una (piene e vuote), poi precisione e punti
+  const starRow = document.createElement("span");
+  starRow.className = "stars";
+  starRow.setAttribute("aria-label", `${s} stelle su 3`);
+  starRow.append(...[0, 1, 2].map((i) => { const b = document.createElement("i"); if (i < s) b.dataset.on = ""; b.style.setProperty("--i", i); return b; }));
+  el("g-result").replaceChildren(...(mine ? [starRow, `Precisione ${accuracy}% · +${points}`] : ["Tempo scaduto · 0 punti"]));
   el("g-hint").textContent = mine ? hint(mine, x.color) : "La prossima volta premi Consegna prima dello scadere.";
   el("g-result").dataset.stars = s;
   addPoints(points);
@@ -305,7 +319,12 @@ for (const track of mixer.querySelectorAll(".track")) {
   const at = (event) => {
     const r = track.getBoundingClientRect(), inset = r.height / 2;
     const value = Math.round(clamp01((event.clientX - r.left - inset) / (r.width - 2 * inset)) * +bar.max);
-    if (+bar.value !== value) { bar.value = value; paintBars(); }
+    if (+bar.value !== value) {
+      // Piccolo scatto sotto il dito ogni dodicesimo di striscia: si sente quanto ci si sposta
+      if (Math.floor(value / (+bar.max / 12)) !== Math.floor(+bar.value / (+bar.max / 12))) vibrate(4);
+      bar.value = value;
+      paintBars();
+    }
     touched = true;
   };
   track.addEventListener("pointerdown", (event) => {
